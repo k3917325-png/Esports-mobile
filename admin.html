@@ -2169,16 +2169,18 @@ function board(chips){
     const bd = lbpBoard(), rank = bd ? bd.rank : -1;
     const top = bd ? bd.list : [];
     const LB_PRIZE = lbPrizeTable();
-    const medal = {1:"👑",2:"🥈",3:"🥉"};
-    const rows = top.length ? top.map((b,i)=>{ const rk=i+1, prize=LB_PRIZE[rk], gold = rk===1;
-      return `<div class="lb" style="${b.me?"border:1px solid var(--acc)":gold?"border:1px solid var(--gold);box-shadow:0 0 14px rgba(245,163,0,.35)":""}">
+    const maxPrize = Math.max(0,...Object.keys(LB_PRIZE).map(Number).filter(k=>LB_PRIZE[k]>0));
+    const nRows = bd ? Math.max(top.length, maxPrize) : 0;   // prize ranks hamesha dikhte hain (khali slot = "—")
+    const cell = (rk,b)=>{ const prize = LB_PRIZE[rk], gold = rk===1;
+      return `<div class="lb" style="${b&&b.me?"border:1px solid var(--acc);":""}${gold?"border:1px solid var(--gold);box-shadow:0 0 14px rgba(245,163,0,.35);":""}${b?"":"opacity:.75;"}">
         <b style="${gold?"color:var(--gold);font-size:17px":""}">${medal[rk]||rk}</b>
-        <span class="n">${esc(b.name)}${b.me?" (You)":""}</span>
-        <span style="display:flex;flex-direction:column;align-items:center;gap:2px">
-          <span class="p">💜 ${b.rp}</span>
-          ${prize?`<span style="background:linear-gradient(135deg,#ffe488,#f5a300);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;font-size:14px;text-shadow:0 0 12px rgba(245,163,0,.5)">🪙 ${prize.toLocaleString()}</span>`:""}
-        </span></div>`;
-    }).join("") : `<div class="card mut" style="text-align:center">${bd ? "Abhi koi player RP ke saath nahi hai. Games khelo aur #1 bano!" : (LBP.err ? "Leaderboard load nahi hua, thodi der baad try karo" : "Leaderboard load ho raha hai…")}</div>`;
+        <span class="n" style="${b?"":"color:var(--muted);font-weight:500"}">${b ? esc(b.name)+(b.me?" (You)":"") : "— khali —"}</span>
+        <span class="p" style="min-width:78px;white-space:nowrap;text-align:right">${b ? "💜 "+b.rp : "—"}</span>
+        <span style="width:74px;text-align:right;font-weight:900;font-size:14px;color:var(--gold)">${prize ? "🪙 "+prize.toLocaleString() : "—"}</span></div>`; };
+    const medal = {1:"👑",2:"🥈",3:"🥉"};
+    const head = `<div class="lb" style="background:transparent;border:none;padding:4px 14px;margin-bottom:2px;color:var(--muted);font-size:12px;font-weight:700"><b style="width:26px">#</b><span class="n">Name</span><span style="min-width:78px;text-align:right">RP</span><span style="width:74px;text-align:right">Coin</span></div>`;
+    let rowsHtml = ""; for(let i=0;i<nRows;i++) rowsHtml += cell(i+1, top[i]);
+    const rows = bd ? head + rowsHtml : `<div class="card mut" style="text-align:center">${LBP.err ? "Leaderboard load nahi hua, thodi der baad try karo" : "Leaderboard load ho raha hai…"}</div>`;
     const youRow = (bd && !top.some(b=>b.me)) ? `<div class="lb" style="border:1px solid var(--acc);margin-top:6px"><b>${rank>=0?"#"+(rank+1):"—"}</b><span class="n">${esc(lbpName())} (You)</span><span class="p">💜 ${myRP}</span></div>` : "";
     const loadMore = (bd && bd.more) ? `<button class="btn" style="width:100%;margin:10px 0" onclick="lbMore()">Aur dikhao ▾ (Top ${bd.N.toLocaleString("en-IN")} tak)</button>` : "";
     const payoutCard = `<div class="card" style="text-align:center">
