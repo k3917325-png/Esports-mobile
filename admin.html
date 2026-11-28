@@ -1747,7 +1747,7 @@ function runRpAmt(sc){ sc = sc===undefined ? ((G&&G.runSc)||0) : sc; return Math
 // Reward = the Winning-Report rank prize for the score (same table the player sees under "Winning Report"). Only that rank's prize, nothing cumulative.
 function runRankOf(sc){ const l = genReport(G.t), i = l.findIndex(e=>sc>=e.score); return i<0 ? 0 : i+1; }   // 0 = outside Top 50
 function runRankTxt(sc){ const r = runRankOf(sc); return r ? "Rank #"+r : "Top 50 se bahar"; }
-function x2Html(sc){ const s2 = sc*2; return '🎬 2X Score → '+s2+'<br><span style="font-size:12px;font-weight:800">'+runRankTxt(s2)+' • 💜 '+runReward(G.t,s2)+' RP</span>'; }
+function x2Html(sc){ const s2 = sc*2; return '🎬 2X Score → '+s2+'<br><span style="font-size:12px;font-weight:800">'+runRankTxt(s2)+'</span>'; }
 function claimBase(){
   if(!G || !G.eligible || G.claimed || G.adBusy || !earnOk()) return 0;
   G.claimed = true; const amt = runReward(G.t, G.runSc);
@@ -1765,7 +1765,7 @@ function exitRun(){
   G.over = true; cancelAnimationFrame(G.raf);
   gameOver();
 }
-function skipRun(){ const a = claimBase(); if(a) gToast("✅ +"+a+" RP mile"); playAgain(); }
+function skipRun(){ const a = claimBase(); if(a) gToast("✅ Reward add ho gaya"); closeGame(); }   // Skip = credit + straight out of the game
 function closeRun(){ claimBase(); closeGame(); }
 function claimRun(){   // 2X: watch ad -> double
   if(!earnOk()) return earnBlockMsg();
@@ -1773,13 +1773,13 @@ function claimRun(){   // 2X: watch ad -> double
   const btn = $("#boostBtn"); if(btn){ btn.disabled = true; btn.textContent = "⏳ Ad load ho raha hai..."; }
   const sc2 = (G.runSc||0)*2, amt = runReward(G.t, sc2);
   G.adBusy = true;
-  watchAd("Ad khatam hone par score 2X ("+sc2+") — "+amt+" RP milega", ()=>{
+  watchAd("Ad khatam hone par aapka score 2X ho jayega ("+sc2+")", ()=>{
     if(!G || G.claimed) return; G.adBusy = false; G.claimed = true;
     S.best[G.t.id] = Math.max(S.best[G.t.id]||0, sc2); S.rp = (S.rp||0) + amt; save(); try{ lbpPush(); cloudScore(G.t, sc2, 2, G.elapsedSec||0.5); }catch(e){}
     const gsEl = $("#gs"); if(gsEl) gsEl.textContent = "Score: "+sc2; const skEl = $("#skipBtn"); if(skEl) skEl.style.display = "none";
     const bl = $(".bal"); if(bl) bl.textContent = balText();
-    const sb = $("#runScore"); if(sb) sb.textContent = "🏆 "+sc2+" (2X)"; const rb = $("#runRp"); if(rb) rb.textContent = runRankTxt(sc2)+" • 💜 "+amt+" RP";
-    const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.innerHTML = "✅ Score 2X! +"+amt+" RP mile"; b.style.background = "linear-gradient(180deg,#86efac,#22c55e)"; b.style.color = "#06290f"; gToast("✅ Score 2X! +"+amt+" RP mile"); setTimeout(()=>{ if(G && G.claimed) playAgain(); }, 1200); }
+    const sb = $("#runScore"); if(sb) sb.textContent = "🏆 "+sc2+" (2X)"; const rb = $("#runRp"); if(rb) rb.textContent = runRankTxt(sc2);
+    const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.innerHTML = "✅ Score 2X ho gaya!"; b.style.background = "linear-gradient(180deg,#86efac,#22c55e)"; b.style.color = "#06290f"; gToast("✅ Score 2X! Reward add ho gaya"); setTimeout(()=>{ if(G && G.claimed) closeGame(); }, 1300); }
   }, {onFail: ()=>{ if(G) G.adBusy = false; const b = $("#boostBtn"); if(b){ b.disabled = false; b.innerHTML = x2Html(G.runSc||0); } }});
 }
 function runReward(t, sc){
@@ -1812,7 +1812,7 @@ function estimateRank(myScore){
   if(myScore <= LB_MIN) return LB_TOTAL-1;
   return Math.min(LB_TOTAL-1, Math.max(LB_TOP_N, Math.round(LB_TOP_N + Math.log(LB_MID/myScore)/LB_K2)));
 }
-let LBP = {n:100, far:0, list:null, at:0, busy:false, err:false, sig:"", payAt:0, payBusy:false};
+let LBP = {n:50, far:0, list:null, at:0, busy:false, err:false, sig:"", payAt:0, payBusy:false};
 function lbpName(){ return (String(S&&S.name||"Player").trim().split(/\s+/)[0]||"Player").slice(0,14); }
 async function lbpPush(){
   if(!SHEETS_URL || !S || S.isGuest || !acctOf(S.phone)) return;
@@ -1822,11 +1822,11 @@ async function lbpPush(){
 }
 async function lbpFetch(force){
   if(LBP.busy || !SHEETS_URL || !S || S.isGuest) return LBP.list;
-  if(!force && Date.now()-LBP.at < 30000) return LBP.list;
+  if(!force && Date.now()-LBP.at < 60000) return LBP.list;
   LBP.busy = true;
   try{
     await lbpPush();
-    const lim = Math.max(100, Math.min(lbTopN(), LBP.n||100));
+    const lim = Math.max(50, Math.min(lbTopN(), LBP.n||50));
     LBP.list = (await runQuery("user", {from:[{collectionId:"lbp"}], orderBy:[{field:{fieldPath:"rp"}, direction:"DESCENDING"}], limit:lim})).filter(b=>b.rp>0);
     LBP.lim = lim; LBP.far = 0;
     const mine = Math.floor(S.rp||0);
@@ -1841,7 +1841,7 @@ async function lbpFetch(force){
 // Real players only: top-50 list with my live RP merged in. rank = 0-based position, -1 = not in top 50.
 function lbpBoard(){
   if(!LBP.list) return null;
-  const N = lbTopN(), lim = LBP.lim||100;
+  const N = lbTopN(), lim = LBP.lim||50;
   const me = {uid:S.phone, name:lbpName(), rp:S.rp||0, me:true};
   const others = LBP.list.filter(b=>b.uid!==S.phone);
   const all = others.concat(me.rp>0 ? [me] : []).sort((a,b)=>b.rp-a.rp || String(a.uid).localeCompare(String(b.uid))).slice(0,lim);
@@ -1861,7 +1861,7 @@ function lbPrizeTable(){
     for(let r=f;r<=e;r++) t[r] = c; });
   return t;
 }
-function lbMore(){ LBP.n = Math.min(lbTopN(), (LBP.n||100)+100); lbpFetch(true).then(()=>{ if(tab==="play" && sub==="board" && !$("#gm")) render(); }); render(); }
+function lbMore(){ LBP.n = Math.min(lbTopN(), (LBP.n||50)+50); lbpFetch(true).then(()=>{ if(tab==="play" && sub==="board" && !$("#gm")) render(); }); render(); }
 function genLeaderboardTop(count){
   const list = [];
   for(let i=0;i<count;i++){
@@ -2193,8 +2193,8 @@ function board(chips){
   const v = $("#view");
 
     const myRP = S.rp||0;
-    if(!LBP.list && !LBP.busy && Date.now()-LBP.at>=30000) lbpFetch().then(()=>{ if(tab==="play" && sub==="board" && !$("#gm")) render(); });
-    else if(LBP.list && Date.now()-LBP.at>=30000 && !LBP.busy) lbpFetch().then(()=>{ if(tab==="play" && sub==="board" && !$("#gm")) render(); });
+    if(!LBP.list && !LBP.busy && Date.now()-LBP.at>=60000) lbpFetch().then(()=>{ if(tab==="play" && sub==="board" && !$("#gm")) render(); });
+    else if(LBP.list && Date.now()-LBP.at>=60000 && !LBP.busy) lbpFetch().then(()=>{ if(tab==="play" && sub==="board" && !$("#gm")) render(); });
     const bd = lbpBoard(), rank = bd ? bd.rank : -1;
     const top = bd ? bd.list : [];
     const LB_PRIZE = lbPrizeTable();
@@ -3444,12 +3444,12 @@ function gameOver(){
     ${confetti}
     <button onclick="closeRun()" style="position:absolute;top:10px;right:10px;background:#ffffff22;border:none;color:#fff;border-radius:8px;width:30px;height:30px;font-size:16px">✕</button>
     <div style="font-size:26px;font-weight:900;color:#ffd54a;text-shadow:0 2px 0 #7c3f00,0 0 16px rgba(255,213,74,.6);margin:8px 0 16px">🎉 NICE GAME! 🎉</div>
-    <div style="background:#bbf7d0;border-radius:12px;padding:10px;margin-bottom:14px"><div style="font-size:10px;color:#14532d;font-weight:800;letter-spacing:.5px">AAPKA SCORE</div><div id="runScore" style="font-size:24px;font-weight:900;color:#14532d">🏆 ${sc}</div><div id="runRp" style="font-size:14px;font-weight:800;color:#166534;margin-top:2px">${runRankTxt(sc)} • 💜 ${runReward(t,sc)} RP</div><div style="font-size:10px;color:#166534;margin-top:2px">Best: ${S.best[t.id]||sc}</div></div>
+    <div style="background:#bbf7d0;border-radius:12px;padding:10px;margin-bottom:14px"><div style="font-size:10px;color:#14532d;font-weight:800;letter-spacing:.5px">AAPKA SCORE</div><div id="runScore" style="font-size:24px;font-weight:900;color:#14532d">🏆 ${sc}</div><div id="runRp" style="font-size:14px;font-weight:800;color:#166534;margin-top:2px">${runRankTxt(sc)}</div><div style="font-size:10px;color:#166534;margin-top:2px">Best: ${S.best[t.id]||sc}</div></div>
     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px">
       <button class="btn" id="boostBtn" style="background:linear-gradient(180deg,#ffe488,#f5a300);color:#3a1f00;font-weight:900;font-size:16px;flex:1;max-width:260px;line-height:1.25;padding:8px 10px" onclick="claimRun()">${x2Html(sc)}</button>
       <div style="background:#22c55e;color:#fff;font-size:11px;font-weight:800;padding:5px 10px;border-radius:8px;display:flex;align-items:center;gap:3px">🎬 ADS</div>
     </div>
-    <button class="btn" id="skipBtn" style="width:100%;margin-top:10px;background:#ffffff26;border:1px solid #ffffff44;color:#fff;font-weight:900;font-size:15px" onclick="skipRun()">⏭ Skip — ${runReward(t,sc)} RP lo</button>
+    <button class="btn" id="skipBtn" style="width:100%;margin-top:10px;background:#ffffff26;border:1px solid #ffffff44;color:#fff;font-weight:900;font-size:15px" onclick="skipRun()">⏭ Skip</button>
   </div>`;
   }
 function rpAdLeft(){ return 0; } // cooldown removed
