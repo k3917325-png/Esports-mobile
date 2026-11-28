@@ -1741,17 +1741,29 @@ function runTimeLbl(sec){ sec = sec===undefined ? runSecs() : sec; return Math.f
 function runMinsTxt(){ const m = runSecs()/60; return (Number.isInteger(m)?m:+m.toFixed(1))+" min"; }
 function rpScoreVal(){ const v = Number(tv("runRpScore")); return v>0 ? v : 50; }   // RP per score point (per country group)
 function runRpAmt(sc){ sc = sc===undefined ? ((G&&G.runSc)||0) : sc; return Math.max(1, Math.round(sc * rpScoreVal())); }   // RP reward (per country group)
-function claimRun(){
+// Run end: score collected is always credited (Skip / close). "2X" = watch ad -> score & RP doubled. Leaderboard ranks by RP (more score = higher rank).
+function claimBase(){
+  if(!G || !G.eligible || G.claimed || G.adBusy || !earnOk()) return 0;
+  G.claimed = true; const amt = runRpAmt(G.runSc);
+  S.rp = (S.rp||0) + amt; save(); try{ lbpPush(); }catch(e){}
+  const bl = $(".bal"); if(bl) bl.textContent = balText();
+  return amt;
+}
+function skipRun(){ const a = claimBase(); if(a) gToast("✅ +"+a+" RP mile"); playAgain(); }
+function closeRun(){ claimBase(); closeGame(); }
+function claimRun(){   // 2X: watch ad -> double
   if(!earnOk()) return earnBlockMsg();
-  if(!G || !G.eligible || G.claimed) return;
+  if(!G || !G.eligible || G.claimed || G.adBusy) return;
   const btn = $("#boostBtn"); if(btn){ btn.disabled = true; btn.textContent = "⏳ Ad load ho raha hai..."; }
-  const amt = runRpAmt(G.runSc);
-  watchAd("Ad khatam hone par "+amt+" RP milega", ()=>{
-    if(!G || G.claimed) return; G.claimed = true;
+  const base = runRpAmt(G.runSc), amt = base*2, sc2 = (G.runSc||0)*2;
+  G.adBusy = true;
+  watchAd("Ad khatam hone par score 2X — "+amt+" RP milega", ()=>{
+    if(!G || G.claimed) return; G.adBusy = false; G.claimed = true;
     S.rp = (S.rp||0) + amt; save(); try{ lbpPush(); }catch(e){}
     const bl = $(".bal"); if(bl) bl.textContent = balText();
-    const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.textContent = "✅ +"+amt+" RP mile"; b.style.background = "linear-gradient(180deg,#86efac,#22c55e)"; b.style.color = "#06290f"; gToast("✅ +"+amt+" RP mile"); setTimeout(()=>{ if(G && G.claimed) playAgain(); }, 500); }
-  }, {onFail: ()=>{ const b = $("#boostBtn"); if(b){ b.disabled = false; b.textContent = "🎁 Claim "+amt+" RP"; } }});
+    const sb = $("#runScore"); if(sb) sb.textContent = "🏆 "+sc2+" (2X)"; const rb = $("#runRp"); if(rb) rb.textContent = "💜 "+amt+" RP";
+    const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.textContent = "✅ 2X! +"+amt+" RP mile"; b.style.background = "linear-gradient(180deg,#86efac,#22c55e)"; b.style.color = "#06290f"; gToast("✅ Score 2X! +"+amt+" RP mile"); setTimeout(()=>{ if(G && G.claimed) playAgain(); }, 1200); }
+  }, {onFail: ()=>{ if(G) G.adBusy = false; const b = $("#boostBtn"); if(b){ b.disabled = false; b.textContent = "🎬 2X Claim "+amt+" RP"; } }});
 }
 function runReward(t, sc){
   if(!earnOk() || sc<=0) return 0;
@@ -2293,7 +2305,7 @@ function adFailToast(){
   document.body.appendChild(d); setTimeout(()=>d.remove(), 3500);
 }
 function noAd(done){ done(); }
-function adOffToast(){ gToast ? gToast('📺 Ads abhi available nahi — thodi der baad try karo') : 0; const b = $('#boostBtn'); if(b){ b.disabled = false; b.textContent = '🎁 Claim '+runRpAmt()+' RP'; } }
+function adOffToast(){ gToast ? gToast('📺 Ads abhi available nahi — thodi der baad try karo') : 0; const b = $('#boostBtn'); if(b){ b.disabled = false; b.textContent = '🎬 2X Claim '+(runRpAmt()*2)+' RP'; } }
 function watchAd(subtext, onDone, opts){
   opts = opts || {};
   if(S && S.adConfig && (S.adConfig.on===false || S.adConfig.rewardedOn===false)){ adOffToast(); if(opts.onFail) opts.onFail(); return; }   // ads switched off by admin: NO reward without a real ad
@@ -3418,14 +3430,14 @@ function gameOver(){
   const confetti = [0,1,2,3,4,5].map(i=>`<div style="position:absolute;top:${5+i*4}%;left:${8+i*15}%;font-size:18px;transform:rotate(${i*35}deg)">${["🎈","🎊","⭐","🎶","🎉","✨"][i]}</div>`).join("");
   gh.innerHTML = `<div style="position:relative;background:linear-gradient(180deg,#7c3aed,#3a1578);border-radius:20px;padding:20px 16px 16px;margin:0 14px;text-align:center;overflow:hidden">
     ${confetti}
-    <button onclick="closeGame()" style="position:absolute;top:10px;right:10px;background:#ffffff22;border:none;color:#fff;border-radius:8px;width:30px;height:30px;font-size:16px">✕</button>
+    <button onclick="closeRun()" style="position:absolute;top:10px;right:10px;background:#ffffff22;border:none;color:#fff;border-radius:8px;width:30px;height:30px;font-size:16px">✕</button>
     <div style="font-size:26px;font-weight:900;color:#ffd54a;text-shadow:0 2px 0 #7c3f00,0 0 16px rgba(255,213,74,.6);margin:8px 0 16px">🎉 NICE GAME! 🎉</div>
-    <div style="background:#bbf7d0;border-radius:12px;padding:10px;margin-bottom:14px"><div style="font-size:10px;color:#14532d;font-weight:800;letter-spacing:.5px">BEST SCORE</div><div style="font-size:22px;font-weight:900;color:#14532d">🏆 ${S.best[t.id]||sc}</div></div>
+    <div style="background:#bbf7d0;border-radius:12px;padding:10px;margin-bottom:14px"><div style="font-size:10px;color:#14532d;font-weight:800;letter-spacing:.5px">AAPKA SCORE</div><div id="runScore" style="font-size:24px;font-weight:900;color:#14532d">🏆 ${sc}</div><div id="runRp" style="font-size:14px;font-weight:800;color:#166534;margin-top:2px">💜 ${runRpAmt(sc)} RP</div><div style="font-size:10px;color:#166534;margin-top:2px">Best: ${S.best[t.id]||sc}</div></div>
     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px">
-      <button class="btn" id="boostBtn" style="background:linear-gradient(180deg,#ffe488,#f5a300);color:#3a1f00;font-weight:900;font-size:18px;flex:1;max-width:220px" onclick="claimRun()">🎁 Claim ${runRpAmt(sc)} RP</button>
+      <button class="btn" id="boostBtn" style="background:linear-gradient(180deg,#ffe488,#f5a300);color:#3a1f00;font-weight:900;font-size:18px;flex:1;max-width:220px" onclick="claimRun()">🎬 2X Claim ${runRpAmt(sc)*2} RP</button>
       <div style="background:#22c55e;color:#fff;font-size:11px;font-weight:800;padding:5px 10px;border-radius:8px;display:flex;align-items:center;gap:3px">🎬 ADS</div>
     </div>
-    <button class="btn" id="skipBtn" style="width:100%;margin-top:10px;background:#ffffff26;border:1px solid #ffffff44;color:#fff;font-weight:900;font-size:15px" onclick="playAgain()">⏭ Skip Ads</button>
+    <button class="btn" id="skipBtn" style="width:100%;margin-top:10px;background:#ffffff26;border:1px solid #ffffff44;color:#fff;font-weight:900;font-size:15px" onclick="skipRun()">⏭ Skip — ${runRpAmt(sc)} RP lo</button>
   </div>`;
   }
 function rpAdLeft(){ return 0; } // cooldown removed
