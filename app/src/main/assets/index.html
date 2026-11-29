@@ -1747,20 +1747,22 @@ function exitRun(){
 }
 function skipRun(){ const a = claimBase(); if(a) gToast("✅ Reward add ho gaya"); closeGame(); }   // Skip = credit + straight out of the game
 function closeRun(){ claimBase(); closeGame(); }
-function claimRun(){   // 2X: watch ad -> double
+function claimRun(){   // BOOST SCORE: needle stops on x2..x5 -> watch ad -> score x multiplier
   if(!earnOk()) return earnBlockMsg();
   if(!G || !G.eligible || G.claimed || G.adBusy) return;
-  const btn = $("#boostBtn"); if(btn){ btn.disabled = true; btn.textContent = "⏳ Ad load ho raha hai..."; }
-  const sc2 = (G.runSc||0)*2, amt = runReward(G.t, sc2);
+  const si = bstIndex(BST.ang), m = BST_SEGS[si].m; cancelAnimationFrame(BST.raf);
+  const seg = $("#bstSeg"+si); if(seg){ seg.setAttribute("stroke","#fff"); seg.setAttribute("stroke-width","4"); seg.setAttribute("fill","#fff3a3"); }
+  const btn = $("#boostBtn"); if(btn){ btn.disabled = true; btn.innerHTML = '<span class="bst-bt">x'+m+' • Ad load...</span>'; }
+  const sc2 = (G.runSc||0)*m, amt = runReward(G.t, sc2);
   G.adBusy = true;
-  watchAd("Ad khatam hone par aapka score 2X ho jayega ("+sc2+")", ()=>{
+  watchAd("Ad khatam hone par aapka score x"+m+" ho jayega ("+sc2+")", ()=>{
     if(!G || G.claimed) return; G.adBusy = false; G.claimed = true;
     S.best[G.t.id] = Math.max(S.best[G.t.id]||0, sc2); S.rp = (S.rp||0) + amt; save(); try{ lbpPush(); cloudScore(G.t, sc2, 2, G.elapsedSec||0.5); }catch(e){}
     const gsEl = $("#gs"); if(gsEl) gsEl.textContent = "Score: "+sc2; const skEl = $("#skipBtn"); if(skEl) skEl.style.display = "none";
     const bl = $(".bal"); if(bl) bl.textContent = balText();
-    const sb = $("#runScore"); if(sb) sb.textContent = "🏆 "+sc2+" (2X)"; const rb = $("#runRp"); if(rb) rb.textContent = runRankTxt(sc2);
-    const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.innerHTML = "✅ Score 2X ho gaya!"; b.style.background = "linear-gradient(180deg,#86efac,#22c55e)"; b.style.color = "#06290f"; gToast("✅ Score 2X! Reward add ho gaya"); setTimeout(()=>{ if(G && G.claimed) closeGame(); }, 1300); }
-  }, {onFail: ()=>{ if(G) G.adBusy = false; const b = $("#boostBtn"); if(b){ b.disabled = false; b.innerHTML = x2Html(G.runSc||0); } }});
+    const sb = $("#runScore"); if(sb) sb.textContent = sc2; const rb = $("#runRp"); if(rb) rb.textContent = runRankOf(sc2)||"50+";
+    const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.innerHTML = '<span class="bst-bt">✅ Score x'+m+'!</span>'; gToast("✅ Score x"+m+"! Reward add ho gaya"); setTimeout(()=>{ if(G && G.claimed) closeGame(); }, 1800); }
+  }, {onFail: ()=>{ if(G) G.adBusy = false; const b = $("#boostBtn"); if(b){ b.disabled = false; b.innerHTML = bstBtn("Boost Score"); } const sg = $("#bstSeg"+si); if(sg){ sg.setAttribute("stroke","#3b2e5a"); sg.setAttribute("stroke-width","1.5"); sg.setAttribute("fill",BST_SEGS[si].c); } bstRun(); }});
 }
 function runReward(t, sc){
   if(!earnOk() || sc<=0) return 0;
@@ -2302,7 +2304,7 @@ function adFailToast(){
   document.body.appendChild(d); setTimeout(()=>d.remove(), 3500);
 }
 function noAd(done){ done(); }
-function adOffToast(){ gToast ? gToast('📺 Ads abhi available nahi — thodi der baad try karo') : 0; const b = $('#boostBtn'); if(b){ b.disabled = false; b.innerHTML = x2Html((G&&G.runSc)||0); } }
+function adOffToast(){ gToast ? gToast('📺 Ads abhi available nahi — thodi der baad try karo') : 0; const b = $('#boostBtn'); if(b){ b.disabled = false; b.innerHTML = bstBtn("Boost Score"); } }
 function watchAd(subtext, onDone, opts){
   opts = opts || {};
   if(S && S.adConfig && (S.adConfig.on===false || S.adConfig.rewardedOn===false)){ adOffToast(); if(opts.onFail) opts.onFail(); return; }   // ads switched off by admin: NO reward without a real ad
@@ -3426,31 +3428,78 @@ function gameRestart(o){
 function goLater(ms){ const g = G; setTimeout(()=>{ if(G && G===g) gameOver(); }, ms); }
 function gToast(t){ const d = document.createElement("div"); d.style.cssText = "position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:130;background:#2a1560e6;color:#fff;padding:10px 18px;border-radius:14px;font-size:13.5px;font-weight:800;max-width:86vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)"; d.textContent = t; document.body.appendChild(d); setTimeout(()=>d.remove(), 2200); }
 function playAgain(){ const t = G && G.t; if(!t) return; closeGame(); openGame(t); }
+/* ===== Result screen: "NICE GAME" + Boost gauge (needle x2..x5, tap BOOST SCORE -> rewarded ad -> score x multiplier) ===== */
+const BST_SEGS = [{m:2,c:"#FDE696"},{m:3,c:"#BCEFD0"},{m:4,c:"#FDD29A"},{m:5,c:"#FFE066"},{m:4,c:"#FDD29A"},{m:3,c:"#BCEFD0"},{m:2,c:"#FDE696"}];
+const BST = {raf:0, ang:0, t0:null};
+const BST_AD_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" style="filter:drop-shadow(0 1px 2px rgba(145,58,0,.45))"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>';
+function bstBtn(label){ return '<span class="bst-bt">'+label+'</span><span class="bst-ad">'+BST_AD_SVG+'<b>ADS</b></span>'; }
+function bstPolar(cx,cy,r,a){ const q=(a-90)*Math.PI/180; return {x:cx+r*Math.cos(q), y:cy+r*Math.sin(q)}; }
+function bstWedge(a1,a2,rIn,rOut){ const cx=170, cy=175, p1=bstPolar(cx,cy,rOut,a1), p2=bstPolar(cx,cy,rOut,a2), p3=bstPolar(cx,cy,rIn,a2), p4=bstPolar(cx,cy,rIn,a1);
+  return "M "+p1.x.toFixed(2)+" "+p1.y.toFixed(2)+" A "+rOut+" "+rOut+" 0 0 1 "+p2.x.toFixed(2)+" "+p2.y.toFixed(2)+" L "+p3.x.toFixed(2)+" "+p3.y.toFixed(2)+" A "+rIn+" "+rIn+" 0 0 0 "+p4.x.toFixed(2)+" "+p4.y.toFixed(2)+" Z"; }
+function bstGauge(){
+  const rO = 150, rI = 58, st = -75, sw = 150, sa = sw/BST_SEGS.length;
+  let g = '<path d="'+bstWedge(st-2.5, st+sw+2.5, rI-5, rO+7)+'" fill="url(#bstRim)" stroke="#9e5c00" stroke-width="2" stroke-linejoin="round"/>';
+  BST_SEGS.forEach((s,i)=>{ const a1 = st+i*sa, a2 = a1+sa, mid = (a1+a2)/2, tp = bstPolar(170,175,(rI+rO)/2+4,mid);
+    g += '<path id="bstSeg'+i+'" d="'+bstWedge(a1,a2,rI,rO)+'" fill="'+s.c+'" stroke="#3b2e5a" stroke-width="1.5"/>'
+      + '<text x="'+tp.x.toFixed(2)+'" y="'+tp.y.toFixed(2)+'" text-anchor="middle" dominant-baseline="central" fill="#191438" font-family="Fredoka,Inter,sans-serif" font-size="'+(s.m===5?22:19)+'" font-weight="700" transform="rotate('+mid.toFixed(2)+' '+tp.x.toFixed(2)+' '+tp.y.toFixed(2)+')">x'+s.m+'</text>'; });
+  return '<svg viewBox="0 0 340 200" style="width:100%;height:auto;overflow:visible;filter:drop-shadow(0 8px 16px rgba(21,6,70,.4))"><defs><linearGradient id="bstRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE169"/><stop offset="1" stop-color="#F59E0B"/></linearGradient><linearGradient id="bstNd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD452"/><stop offset=".55" stop-color="#FF9B1A"/><stop offset="1" stop-color="#E66400"/></linearGradient></defs>'
+    + g + '<g id="bstNeedle" transform="translate(170,175) rotate(0)"><polygon points="0,-132 10,-22 0,14 -10,-22" fill="url(#bstNd)" stroke="#3b1605" stroke-width="2.5" stroke-linejoin="round"/></g></svg>';
+}
+function bstIndex(a){ return Math.max(0, Math.min(BST_SEGS.length-1, Math.floor((a+75)/(150/BST_SEGS.length)))); }
+function bstRun(){
+  cancelAnimationFrame(BST.raf); BST.t0 = null;
+  const step = ts => { const n = $("#bstNeedle"); if(!n || !G || G.claimed || G.adBusy) return;
+    if(BST.t0===null) BST.t0 = ts; BST.ang = Math.cos(((ts-BST.t0)/2200)*Math.PI*2)*68;
+    n.setAttribute("transform","translate(170,175) rotate("+BST.ang.toFixed(2)+")"); BST.raf = requestAnimationFrame(step); };
+  BST.raf = requestAnimationFrame(step);
+}
+function bstCss(){
+  if(document.getElementById("bst-css")) return;
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap"; document.head.appendChild(l);
+  const s = document.createElement("style"); s.id = "bst-css";
+  s.textContent = ".bst{position:relative;width:min(300px,94%);margin:0 auto;font-family:'Fredoka','Inter',sans-serif;text-align:center}"
+   +".bst-x{position:absolute;top:-4px;right:-2px;width:30px;height:30px;border-radius:9px;background:#fff;border:none;box-shadow:0 3px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;z-index:3}"
+   +".bst-nice{display:inline-block;position:relative;background:linear-gradient(180deg,#1b1749,#100d33);border:3px solid #ffd44d;border-radius:14px;padding:5px 20px 7px;transform:rotate(-2deg);box-shadow:0 6px 0 #261263,0 12px 20px rgba(0,0,0,.4);margin:6px 0 20px}"
+   +".bst-nice:after{content:'';position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-top:11px solid #ffd44d}"
+   +".bst-nice span{font-size:28px;font-weight:700;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;background:linear-gradient(180deg,#fff 35%,#d6e4ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #130b2e)}"
+   +".bst-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}"
+   +".bst-card{border-radius:13px;padding:8px 8px 10px;border:1.5px solid rgba(255,255,255,.65);box-shadow:0 6px 14px rgba(17,6,56,.35),inset 0 2px 0 rgba(255,255,255,.7)}"
+   +".bst-card.s{background:linear-gradient(180deg,#dcebff,#a4c9ff)}.bst-card.r{background:linear-gradient(180deg,#dcffe6,#98f0b5)}"
+   +".bst-card i{display:block;font-style:normal;font-family:'Inter',sans-serif;font-size:10px;font-weight:800;letter-spacing:.6px;color:#191a45;text-transform:uppercase;margin-bottom:4px}"
+   +".bst-card div{display:flex;align-items:center;justify-content:center;gap:6px;font-size:26px;font-weight:700;color:#19184a;line-height:1}.bst-card.r div{color:#144d2a}"
+   +".bst-boost{position:relative;width:100%;height:52px;border:none;border-radius:999px;background:linear-gradient(180deg,#ffe066,#ffa91b 52%,#f07605);box-shadow:0 5px 0 #c15000,0 10px 18px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;transition:transform .08s,box-shadow .08s}"
+   +".bst-boost:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #c15000,0 5px 10px rgba(0,0,0,.3)}.bst-boost:disabled{opacity:.8}"
+   +".bst-bt{font-size:19px;font-weight:700;letter-spacing:.8px;color:#fff;text-shadow:0 2px 3px rgba(145,58,0,.55);text-transform:uppercase}"
+   +".bst-ad{position:absolute;right:16px;display:flex;align-items:center;gap:4px;color:#fff}.bst-ad b{font-family:'Inter',sans-serif;font-size:10px;font-weight:800;letter-spacing:.5px;text-shadow:0 1px 2px rgba(145,58,0,.6)}"
+   +".bst-skip{width:100%;height:44px;border:none;border-radius:999px;background:linear-gradient(180deg,#f5f1ff,#e4dcff);box-shadow:0 4px 0 #b7a6f2,0 8px 16px rgba(0,0,0,.28);font-family:'Inter',sans-serif;font-size:15px;font-weight:700;color:#261b5c;margin-top:12px}";
+  document.head.appendChild(s);
+}
 function gameOver(){
   if(G && G.tl!==undefined && G.tl>0.1 && !G.ending){ if(!G.rs){ G.rs = true; const o = G; G.rsT = setTimeout(()=>gameRestart(o), 450); } return; }
   try{ fxSound("over"); navigator.vibrate && navigator.vibrate([60,40,90]); }catch(e){}
   const t = G.t, sc = bank(), gh = $("#gh");
   G.runSc = sc; G.eligible = earnOk() && sc>=runMin() && (G.tl===undefined || G.tl<=0.1);   // min score AND the full timer finished
-  if(!G.eligible){   // 100 score not reached (or earning off): no reward, straight back into a fresh game
+  if(!G.eligible){   // min score not reached (or earning off): no reward, straight back into a fresh game
     gToast(earnOk() ? "🎯 Score banao — dobara shuru" : "🎮 Dobara shuru");
     const gg = G; setTimeout(()=>{ if(G && G===gg) playAgain(); }, 700); return;
   }
-  gh.style.bottom = "auto"; gh.style.top = "30px"; gh.style.pointerEvents = "auto";
-  const list = genReport(t);
-  let rank = list.findIndex(e=>sc>=e.score); if(rank===-1) rank = list.length;
-  const confetti = [0,1,2,3,4,5].map(i=>`<div style="position:absolute;top:${5+i*4}%;left:${8+i*15}%;font-size:18px;transform:rotate(${i*35}deg)">${["🎈","🎊","⭐","🎶","🎉","✨"][i]}</div>`).join("");
-  gh.innerHTML = `<div style="position:relative;background:linear-gradient(180deg,#7c3aed,#3a1578);border-radius:20px;padding:20px 16px 16px;margin:0 14px;text-align:center;overflow:hidden">
-    ${confetti}
-    <button onclick="closeRun()" style="position:absolute;top:10px;right:10px;background:#ffffff22;border:none;color:#fff;border-radius:8px;width:30px;height:30px;font-size:16px">✕</button>
-    <div style="font-size:26px;font-weight:900;color:#ffd54a;text-shadow:0 2px 0 #7c3f00,0 0 16px rgba(255,213,74,.6);margin:8px 0 16px">🎉 NICE GAME! 🎉</div>
-    <div style="background:#bbf7d0;border-radius:12px;padding:10px;margin-bottom:14px"><div style="font-size:10px;color:#14532d;font-weight:800;letter-spacing:.5px">AAPKA SCORE</div><div id="runScore" style="font-size:24px;font-weight:900;color:#14532d">🏆 ${sc}</div><div id="runRp" style="font-size:14px;font-weight:800;color:#166534;margin-top:2px">${runRankTxt(sc)}</div><div style="font-size:10px;color:#166534;margin-top:2px">Best: ${S.best[t.id]||sc}</div></div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px">
-      <button class="btn" id="boostBtn" style="background:linear-gradient(180deg,#ffe488,#f5a300);color:#3a1f00;font-weight:900;font-size:16px;flex:1;max-width:260px;line-height:1.25;padding:8px 10px" onclick="claimRun()">${x2Html(sc)}</button>
-      <div style="background:#22c55e;color:#fff;font-size:11px;font-weight:800;padding:5px 10px;border-radius:8px;display:flex;align-items:center;gap:3px">🎬 ADS</div>
+  bstCss();
+  // no coloured panel: the result screen floats straight over the game (only a soft dark veil keeps it readable)
+  gh.style.cssText = "position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:auto;opacity:1;font-size:13px;background:radial-gradient(120% 90% at 50% 45%,rgba(8,4,28,.62),rgba(8,4,28,.82))";
+  const rk = runRankOf(sc);
+  gh.innerHTML = `<div class="bst">
+    <button class="bst-x" onclick="closeRun()" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#1f1746" stroke-width="3" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+    <div class="bst-nice"><span>NICE GAME!</span></div>
+    <div class="bst-row">
+      <div class="bst-card s"><i>You scored</i><div><svg width="22" height="24" viewBox="0 0 28 30" fill="none"><path d="M8 2H14L17 11H11L8 2Z" fill="#E63946"/><path d="M20 2H14L11 11H17L20 2Z" fill="#C1121F"/><circle cx="14" cy="19" r="9" fill="#FFB703" stroke="#D97706" stroke-width="1.5"/><circle cx="14" cy="19" r="6" fill="#FFD166"/><path d="M14 15L15.1 17.5L17.8 17.8L15.8 19.6L16.3 22.3L14 20.9L11.7 22.3L12.2 19.6L10.2 17.8L12.9 17.5L14 15Z" fill="#E07A00"/></svg><span id="runScore">${sc}</span></div></div>
+      <div class="bst-card r"><i>Current rank</i><div><svg width="22" height="22" viewBox="0 0 28 28" fill="none"><path d="M8 5H20V12C20 15.3 17.3 18 14 18C10.7 18 8 15.3 8 12V5Z" fill="#FFB703" stroke="#CC7A00" stroke-width="1.5"/><path d="M8 7H5C4.5 7 4 7.5 4 8V10.5C4 12.2 5.3 13.5 7 13.5H8" stroke="#E08E00" stroke-width="2"/><path d="M20 7H23C23.5 7 24 7.5 24 8V10.5C24 12.2 22.7 13.5 21 13.5H20" stroke="#E08E00" stroke-width="2"/><rect x="12.5" y="18" width="3" height="4" fill="#D97706"/><rect x="9" y="22" width="10" height="3" rx="1" fill="#CC7A00"/></svg><span id="runRp">${rk||"50+"}</span></div></div>
     </div>
-    <button class="btn" id="skipBtn" style="width:100%;margin-top:10px;background:#ffffff26;border:1px solid #ffffff44;color:#fff;font-weight:900;font-size:15px" onclick="skipRun()">⏭ Skip</button>
+    <div style="margin:10px auto 8px;width:100%">${bstGauge()}</div>
+    <button class="bst-boost" id="boostBtn" onclick="claimRun()">${bstBtn("Boost Score")}</button>
+    <button class="bst-skip" id="skipBtn" onclick="skipRun()">Skip</button>
   </div>`;
-  }
+  bstRun();
+}
 function rpAdLeft(){ return 0; } // cooldown removed
 let rpAdIv = null;
 function rpAdTick(){
