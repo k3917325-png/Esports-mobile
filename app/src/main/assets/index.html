@@ -585,7 +585,7 @@ function defaultConfig(){ return {
   paytmEnabled: true, phonepeEnabled: true, googleplayEnabled: true, amazonEnabled: true, phonepegiftEnabled: true,
   tourDurationMin: 30,
   gamesEnabled: {arctic:true,hoop:true,blockfit:true,tilematch:true,bricksmash:true,colortubes:true,bubbleshoot:true,zigzag:true},
-  gamesOrder: ["arctic","hoop","blockfit","tilematch","bricksmash","colortubes","bubbleshoot","zigzag"],
+  gamesOrder2: ["zigzag","bubbleshoot","arctic","hoop","blockfit","tilematch","bricksmash","colortubes"],
   lbResetHour: 5,
   lbResetMode: "daily", lbResetDays: [0,1,2,3,4,5,6], lbResetIntervalDays: 1, // mode: "daily" (har din), "days" (sirf selected weekdays par; 0=Sun...6=Sat), ya "interval" (har N din mein ek baar)
   lbTopN: 100000,
@@ -602,7 +602,7 @@ function defaultConfig(){ return {
     100,100,100,100,100,100,100,100,100,100,
     65,65,65,65,65,65,65,65,65,65];
     const t = {}; p.forEach((v,i)=>t[i+1]=v); return t; })(),
-  rpPerCent: 100000, rpCoins: 15, premiumCountries: ["US","CA","GB","AU","NZ","DE","CH","NO","SE"], rpPremiumUsd: 0.10, premium2Countries: [], runScore: 100, runMins: 3, runRp: 5000, runRpScore: 50, // rpPerCent RP = rpCoins coins (shown on the Games screen; admin can change). 15 coins = $0.01 at the default rate
+  rpPerCent: 100000, rpCoins: 15, premiumCountries: ["US","CA","GB","AU","NZ","DE","CH","NO","SE"], rpPremiumUsd: 0.10, premium2Countries: [], runScore: 100, runMins: 2, runRp: 5000, runRpScore: 50, // rpPerCent RP = rpCoins coins (shown on the Games screen; admin can change). 15 coins = $0.01 at the default rate
   dailyBonusRp: 500,
   dailyBonusIntervalDays: 1, // 1=roz, 2=har 2 din mein ek baar, 3=har 3 din mein ek baar, etc.
   dailyBonusTimeEnabled: false, dailyBonusTimeStart: "18:00", dailyBonusTimeEnd: "22:00", // sirf is window mein claim available
@@ -1535,7 +1535,7 @@ const GAME_CANON = {
   bubbleshoot:{id:19,g:"bubbleshoot",name:"Bubble Shooter",split:"Top 50",pool:20000},
   zigzag:{id:20,g:"zigzag",name:"Zigzag River Boat",split:"Top 50",pool:20000}
 };
-function gamesOrderAll(c){ const o = ((c&&c.gamesOrder)||[]).filter(g=>GAME_CANON[g]); Object.keys(GAME_CANON).forEach(g=>{ if(!o.includes(g)) o.push(g); }); return o; }
+function gamesOrderAll(c){ const o = ((c&&c.gamesOrder2)||[]).filter(g=>GAME_CANON[g]); Object.keys(GAME_CANON).forEach(g=>{ if(!o.includes(g)) o.push(g); }); return o; }
 function seedT(){
   const t = now(), c = cfg(), dur = (c.tourDurationMin||30)*MIN;
   const order = gamesOrderAll(c);
@@ -1654,10 +1654,10 @@ if(S && !S.config){ S.config = defaultConfig(); save(); }
 else if(S && S.config){ const d = defaultConfig(); let ch=false; Object.keys(d).forEach(k=>{ if(S.config[k]===undefined){ S.config[k]=d[k]; ch=true; } });
   // back-fill newly added ranks (11-50) into an existing, already-saved lbPrizeTable
   if(S.config.lbPrizeTable){ for(let r=1;r<=50;r++){ if(S.config.lbPrizeTable[r]===undefined){ S.config.lbPrizeTable[r] = d.lbPrizeTable[r]; ch=true; } } }
-  // back-fill newly added games (shooter/knife/blockmatch) into existing gamesEnabled/gamePools/gamesOrder
+  // back-fill newly added games (shooter/knife/blockmatch) into existing gamesEnabled/gamePools/gamesOrder2
   if(S.config.gamesEnabled){ Object.keys(d.gamesEnabled).forEach(g=>{ if(S.config.gamesEnabled[g]===undefined){ S.config.gamesEnabled[g] = d.gamesEnabled[g]; ch=true; } }); }
   if(S.config.gamePools){ Object.keys(d.gamePools).forEach(g=>{ if(S.config.gamePools[g]===undefined){ S.config.gamePools[g] = d.gamePools[g]; ch=true; } }); }
-  if(S.config.gamesOrder){ d.gamesOrder.forEach(g=>{ if(!S.config.gamesOrder.includes(g)){ S.config.gamesOrder.push(g); ch=true; } }); }
+  if(S.config.gamesOrder2){ d.gamesOrder2.forEach(g=>{ if(!S.config.gamesOrder2.includes(g)){ S.config.gamesOrder2.push(g); ch=true; } }); }
   if(ch) save(); }
 if(S && S.wd && S.wd.length && S.wd.some(w=>!w.id)){
   // migrate legacy withdrawal entries to the new PENDING/APPROVED/SUCCESS/REJECTED schema
@@ -1717,7 +1717,8 @@ function reconcileTours(){
 applyRemoteToS();
 reconcileTours();
 function runMin(){ return 1; }      // minimum score to earn the RP reward (per country group)
-function runSecs(){ const v = Number(tv("runMins")); return Math.round(Math.min(60, Math.max(0.5, v>0 ? v : 3))*60); }   // game timer in seconds
+const TIMED_GAMES = {bubbleshoot:true, colortubes:true, hoop:true, bricksmash:true, tilematch:true, blockfit:true};   // Bubble Shooter, Color Tubes, Net Blitz, Brick Smash, Fruit Match, Block Fit
+function runSecs(){ let v = Number(tv("runMins")); if(v===3) v = 2; /* old default 3 -> new default 2 min */ return Math.round(Math.min(60, Math.max(0.5, v>0 ? v : 2))*60); }   // game timer in seconds
 function runTimeLbl(sec){ sec = sec===undefined ? runSecs() : sec; return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); }
 function runMinsTxt(){ const m = runSecs()/60; return (Number.isInteger(m)?m:+m.toFixed(1))+" min"; }
 function rpScoreVal(){ const v = Number(tv("runRpScore")); return v>0 ? v : 50; }   // RP per score point (per country group)
@@ -1739,7 +1740,7 @@ function exitRun(){
   clearTimeout(G.cdT); clearTimeout(G.rsT);
   const sc = Math.floor((G.score||0)+(G.carry||0))||0;
   if(sc < runMin() || !earnOk() || G.over) return closeGame();
-  G.over = true; cancelAnimationFrame(G.raf);
+  G.over = true; G.ending = true; G.exited = true; cancelAnimationFrame(G.raf);
   if(G.zz){ const f = $("#zzf"); if(f) f.srcdoc = "<body style='margin:0;background:#12a3eb'></body>"; }   // stop the boat behind the result screen
   gameOver();
 }
@@ -1991,7 +1992,7 @@ function notifyPreConfirm(){
 function home(){
   if(!earnOk()){
     $("#view").innerHTML = `<div class="wh"><div class="hi">👋 Welcome, ${esc(String(S.name||"Player").split(" ")[0])}</div><div class="big" style="font-size:22px">🎮 Mini Games</div><div class="sub"><b>Khelo aur maza lo!</b></div>
-      <div class="acts"><button class="a1" onclick="tab='play';render()">🎮 Play Now</button></div></div>`+adBox('home')+noticeBanner('home');
+      <div class="acts"><button class="a1" onclick="tab='play';render()">🎮 Free Play Now</button></div></div>`+adBox('home')+noticeBanner('home');
     return;
   }
   maybeNotifyDaily();
@@ -2214,7 +2215,7 @@ function play(){
     <div class="tm"><div>Prize Split<b style="text-decoration:underline;cursor:pointer" onclick="showReport(${t.id})">${esc(t.split)}</b></div><div>Tournament Pool<b>💜 ${t.pool} RP</b></div><div>Time Left<b data-end="${t.end}">${left(t.end)}</b></div></div>
     <div style="margin:0 14px 12px;background:var(--in);border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center">
       <span style="font-size:13px;color:var(--muted)">🎯 Aapka Score</span><span style="font-size:20px;font-weight:800;color:var(--acc)">${S.best[t.id]||0}</span></div>
-    <button class="btn play" onclick="playT(${t.id})">Play Now! ›</button><button class="btn s sm" style="margin:0 14px 14px" onclick="showReport(${t.id})">🏁 Winning Report</button></div>`).join("");
+    <button class="btn play" onclick="playT(${t.id})">Free Play Now! ›</button><button class="btn s sm" style="margin:0 14px 14px" onclick="showReport(${t.id})">🏁 Winning Report</button></div>`).join("");
   const glist = `<div class="gl">` + toursSorted.map(t=>`<div class="gr">${t.g==="bubbleshoot"?'<span class="grn">NEW</span>':''}<div class="gri">${gLogo(t.g,68,0)}</div><div class="grt"><b>${esc(t.name)}</b><div class="grs"><i>🎮 Free Play</i></div></div><button class="grb" onclick="playT(${t.id})">▶ Play</button></div>`).join("") + `</div>`;
   v.innerHTML = adBox('matches') + noticeBanner('matches') + (earnOk() ? chips + tcards : glist) + customLinks + `<div class="mut" style="text-align:center;font-size:11.5px;line-height:1.5;margin:6px 6px 16px">✅ 100% free to play — koi deposit ya entry fee nahi. Rewards promotional hain aur ads se funded hain. Ye gambling ya betting app nahi hai.</div>`;
 }
@@ -2365,7 +2366,7 @@ function openGame(t){
   const c = $("#gc"), HD = Math.min(1.75, Math.max(1.25, window.devicePixelRatio||1.5));
   c.width = Math.round(320*HD); c.height = Math.round(480*HD);
   window.__runSecs = runSecs();
-  G = mkG(t, c);
+  G = mkG(t, c); G.timed = TIMED_GAMES[t.g]===true;
   $("#gh").textContent = ({
     hoop:"Ball ko ungli se left-right ghumao, ungli uthate hi ball jayegi • Hoop mein daalo (3 min)",
     arctic:"Screen par drag karo • Icebergs se bacho!",
@@ -2446,9 +2447,16 @@ function fxVignette(x){
   x.drawImage(FX_VIG,0,0,320,480);
 }
 const GACC = {zigzag:"#12a3eb",arctic:"#38bdf8",hoop:"#fb923c",blockfit:"#818cf8",tilematch:"#f472b6",bricksmash:"#22d3ee",colortubes:"#34d399",bubbleshoot:"#a78bfa"};
-function gameClock(){   // timer removed: only the "Dobara shuru" style message is drawn
+function gameClock(){
   const x = G.x;
+  if(G.timed){   // countdown pill (only the timed games)
+    const tl = Math.max(0, G.tl===undefined ? (window.__runSecs||runSecs()) : G.tl), m = Math.floor(Math.ceil(tl)/60), sec = Math.ceil(tl)%60, lbl = "⏱ "+m+":"+String(sec).padStart(2,"0");
+    x.save(); x.font = "bold 14px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    const w = 76; x.fillStyle = tl<=10 ? "rgba(220,38,38,.85)" : "rgba(0,0,0,.45)"; x.beginPath(); if(x.roundRect) x.roundRect(160-w/2,8,w,22,11); else x.rect(160-w/2,8,w,22); x.fill();
+    x.fillStyle = "#fff"; x.fillText(lbl,160,19.5); x.restore();
+  }
   if(G.msgT>0){ G.msgT--; x.save(); x.globalAlpha = Math.min(1,G.msgT/25); x.font = "900 24px sans-serif"; x.textAlign = "center"; x.lineWidth = 6; x.strokeStyle = "rgba(0,0,0,.55)"; x.strokeText(G.rmsg,160,110); x.fillStyle = "#ffd54a"; x.fillText(G.rmsg,160,110); x.restore(); }
+  if(G.timed && G.tl!==undefined && G.tl<=0 && !G.over){ G.ending = true; G.over = true; gameOver(); }
 }
 function perfWatch(dt){
   const p = G && G.pf; if(!p || dt > 250) return;
@@ -2472,6 +2480,7 @@ function loop(ts){
   let steps = 0;
   while(G && !G.over && G.acc >= 16.0 && steps < 2){
     G.acc -= 16.667; steps++; G.frame++; G.x.clearRect(0,0,320,480);
+    if(!G.over && G.timed){ G.tl = (window.__runSecs||120) - G.frame/60; }
     ({hoop:hoopStep, arctic:arcticStep, loop:loopStep, colorbounce:colorbounceStep, bubble:bubbleStep, drive:driveStep, shooter:shooterStep, knife:knifeStep, blockmatch:blockmatchStep, dollar:dollarStep, candle:candleStep, dollarbox:dollarboxStep, blockfit:blockfitStep, tilematch:tilematchStep, bricksmash:bricksmashStep, colortubes:colortubesStep, bubbleshoot:bsStep})[G.t.g]();
   }
   if(G && !G.over){ try{ fxVignette(G.x); }catch(e){} }
@@ -3473,7 +3482,7 @@ function gameOver(){
   if(G && G.tl!==undefined && G.tl>0.1 && !G.ending){ if(!G.rs){ G.rs = true; const o = G; G.rsT = setTimeout(()=>gameRestart(o), 450); } return; }
   try{ fxSound("over"); navigator.vibrate && navigator.vibrate([60,40,90]); }catch(e){}
   const t = G.t, sc = bank(), gh = $("#gh");
-  G.runSc = sc; G.eligible = earnOk() && sc>=runMin() && (G.tl===undefined || G.tl<=0.1);   // min score AND the full timer finished
+  G.runSc = sc; G.eligible = earnOk() && sc>=runMin() && (G.tl===undefined || G.tl<=0.1 || G.exited);   // min score AND the full timer finished
   if(!G.eligible){   // min score not reached (or earning off): no reward, straight back into a fresh game
     gToast(earnOk() ? "🎯 Score banao — dobara shuru" : "🎮 Dobara shuru");
     const gg = G; setTimeout(()=>{ if(G && G===gg) playAgain(); }, 700); return;
