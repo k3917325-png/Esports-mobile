@@ -1641,7 +1641,7 @@ function showReport(id){
   o.onclick = e => { if(e.target===o) o.remove(); };
   o.innerHTML = `<div style="background:var(--card);width:100%;max-width:440px;max-height:78vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px">
     <div class="row" style="margin-bottom:10px"><h3 style="margin:0">🎯 ${esc(t.name)} - Score Milestones</h3><button class="btn s sm" onclick="document.getElementById('rp').remove()">✕</button></div>
-    <div class="mut" style="margin-bottom:8px">Fixed milestones: itna score karo to itne RP milte hain (kisi dusre player se muqabla nahi). Aapka best: <b>${my}</b></div>${rows}</div>`;
+    <div class="mut" style="margin-bottom:8px">Itna score karo to itne RP milte hain — timer khatam hote hi aapke best score ke rank ka RP mil jata hai. Aapka best: <b>${my}</b></div>${rows}</div>`;
   document.body.appendChild(o);
 }
 function showPrizes(){
@@ -1751,10 +1751,8 @@ function runRankTxt(sc){ const r = runRankOf(sc); return r ? "Rank #"+r : "Top 5
 function x2Html(sc){ const s2 = sc*2; return '🎬 2X Score → '+s2+'<br><span style="font-size:12px;font-weight:800">'+runRankTxt(s2)+'</span>'; }
 function claimBase(){
   if(!G || !G.eligible || G.claimed || G.adBusy || !earnOk()) return 0;
-  G.claimed = true; const amt = runReward(G.t, G.runSc);
-  S.rp = (S.rp||0) + amt; save(); try{ lbpPush(); }catch(e){}
-  const bl = $(".bal"); if(bl) bl.textContent = balText();
-  return amt;
+  G.claimed = true; save();   // score is already banked (S.best); RP prize is paid when the tournament timer ends
+  return G.runSc||0;
 }
 // Exit: score collected -> 2X Claim / Skip screen (Skip credits the collected score). Nothing scored -> just close.
 function exitRun(){
@@ -1767,7 +1765,7 @@ function exitRun(){
   if(G.zz){ const f = $("#zzf"); if(f) f.srcdoc = "<body style='margin:0;background:#12a3eb'></body>"; }   // stop the boat behind the result screen
   gameOver();
 }
-function skipRun(){ const a = claimBase(); if(a) gToast("✅ Reward add ho gaya"); closeGame(); }   // Skip = credit + straight out of the game
+function skipRun(){ const a = claimBase(); if(a) gToast("✅ Score save ho gaya • timer khatam hote hi prize milega"); closeGame(); }   // Skip = credit + straight out of the game
 function closeRun(){ claimBase(); closeGame(); }
 function claimRun(){   // BOOST SCORE: needle stops on x2..x5 -> watch ad -> score x multiplier
   if(!earnOk()) return earnBlockMsg();
@@ -1779,11 +1777,11 @@ function claimRun(){   // BOOST SCORE: needle stops on x2..x5 -> watch ad -> sco
   G.adBusy = true;
   watchAd("Ad khatam hone par aapka score x"+m+" ho jayega ("+sc2+")", ()=>{
     if(!G || G.claimed) return; G.adBusy = false; G.claimed = true;
-    S.best[G.t.id] = Math.max(S.best[G.t.id]||0, sc2); S.rp = (S.rp||0) + amt; save(); try{ lbpPush(); cloudScore(G.t, sc2, 2, G.elapsedSec||0.5); }catch(e){}
+    S.best[G.t.id] = Math.max(S.best[G.t.id]||0, sc2); save(); try{ cloudScore(G.t, sc2, 2, G.elapsedSec||0.5); }catch(e){}
     const gsEl = $("#gs"); if(gsEl) gsEl.textContent = "Score: "+sc2; const skEl = $("#skipBtn"); if(skEl) skEl.style.display = "none";
     const bl = $(".bal"); if(bl) bl.textContent = balText();
     const sb = $("#runScore"); if(sb) sb.textContent = sc2; const rb = $("#runRp"); if(rb) rb.textContent = runRankOf(sc2)||"50+";
-    const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.innerHTML = '<span class="bst-bt">✅ Score x'+m+'!</span>'; gToast("✅ Score x"+m+"! Reward add ho gaya"); setTimeout(()=>{ if(G && G.claimed) closeGame(); }, 1800); }
+    const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.innerHTML = '<span class="bst-bt">✅ Score x'+m+'!</span>'; gToast("✅ Score x"+m+"! Timer khatam hote hi prize milega"); setTimeout(()=>{ if(G && G.claimed) closeGame(); }, 1800); }
   }, {onFail: ()=>{ if(G) G.adBusy = false; const b = $("#boostBtn"); if(b){ b.disabled = false; b.innerHTML = bstBtn("Boost Score"); } const sg = $("#bstSeg"+si); if(sg){ sg.setAttribute("stroke","#3b2e5a"); sg.setAttribute("stroke-width","1.5"); sg.setAttribute("fill",BST_SEGS[si].c); } bstRun(); }});
 }
 function runReward(t, sc){
@@ -1792,16 +1790,12 @@ function runReward(t, sc){
   const tp = tourPrizes();
   return (rank<50 && tp[rank]) ? tp[rank] : Math.max(5, Math.floor(sc/4));
 }
-function payoutTournament(t){
-  return;   // RP is now credited right after every 2-minute run (see gameOver)
-  if(!earnOk()) return;
-  const my = S.best[t.id]||0; if(my<=0) return;
-  const list = genReport(t);
-  let rank = list.findIndex(e=>my>=e.score);
-  if(rank===-1) rank = list.length;
-  const tp = tourPrizes();
-  const reward = (rank<50 && tp[rank]) ? tp[rank] : Math.max(5, Math.floor(my/4));
+function payoutTournament(t){   // timer ended: Top-50 prize for the best score of this round, paid once
+  if(!earnOk()) return 0;
+  const my = S.best[t.id]||0; if(my<=0) return 0;
+  const reward = runReward(t, my); if(reward<=0) return 0;
   S.rp = (S.rp||0) + reward;
+  return reward;
 }
 function balText(){ return `🪙 ${S.coins} | 💜 ${S.rp||0} RP`; }
 const LB_TOTAL = 10000000, LB_TOP_N = 100, LB_MAX = 6200, LB_MID = 5500, LB_MIN = 5;
@@ -2270,8 +2264,9 @@ function fmtCountdown(ms){
   return pad(h)+":"+pad(m)+":"+pad(sc2);
 }
 setInterval(()=>{
-  if(!S || !S.tours) return; let ch = false;
-  S.tours.forEach(t=>{ if(t.end<=now()){ payoutTournament(t); S.best[t.id] = 0; if(S.playCount) S.playCount[t.id] = 0; if(S.reports) delete S.reports[t.id]; t.end = now()+(cfg().tourDurationMin||30)*MIN; ch = true; } });
+  if(!S || !S.tours) return; let ch = false; const paid = [];
+  S.tours.forEach(t=>{ if(t.end<=now()){ { const pr = payoutTournament(t); if(pr) paid.push(pr); } S.best[t.id] = 0; if(S.playCount) S.playCount[t.id] = 0; if(S.reports) delete S.reports[t.id]; t.end = now()+(cfg().tourDurationMin||30)*MIN; ch = true; } });
+  if(paid.length){ save(); try{ lbpPush(); }catch(e){} const bl = $(".bal"); if(bl) bl.textContent = balText(); try{ gToast("🏆 Tournament khatam! +"+paid.reduce((a,b)=>a+b,0)+" RP mile"); }catch(e){} }
   const d = new Date(), todayStr = d.toDateString(), lbc = cfg();
   let lbDayOk;
   if(lbc.lbResetMode==="days"){
