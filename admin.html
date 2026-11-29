@@ -1628,11 +1628,10 @@ function showReport(id){
   const my = S.best[id]||0;
   const tp = tourPrizes();
   const rows = list.slice(0,50).map((e,i)=>{ const top3 = i<3;
-    const hit = my>=e.score;
-    return `<div class="lb" style="${hit&&(i===0||my<list[i-1].score)?'border:1px solid var(--acc)':''}${top3?';padding:14px':''}">
+    const hit = my>=e.score, mine = hit&&(i===0||my<list[i-1].score);
+    return `<div class="lb" style="${mine?'border:1px solid var(--acc)':''}${top3?';padding:14px':''}">
       <b style="${top3?'font-size:20px;color:var(--gold)':''}">${i+1}</b>
-      <span class="n" style="${top3?'font-size:16px':''}">Score ${e.score}+</span>
-      <span class="mut" style="margin-right:8px">${hit?"✅":""}</span>
+      <span class="n" style="${top3?'font-size:16px':''}">Score ${e.score}+${mine?`<small style="display:block;font-size:11px;color:var(--acc);font-weight:700">👤 ${esc(lbpName())} (You)</small>`:""}</span>
       <span class="p" style="${top3?'font-size:18px;font-weight:900':''}">${tp[i]?"💜 "+tp[i]:"-"}</span></div>`;
   }).join("");
   const o = document.createElement("div"); o.id = "rp";
