@@ -607,7 +607,7 @@ function defaultConfig(){ return {
     100,100,100,100,100,100,100,100,100,100,
     65,65,65,65,65,65,65,65,65,65];
     const t = {}; p.forEach((v,i)=>t[i+1]=v); return t; })(),
-  rpPerCent: 100000, rpCoins: 15, runScore: 100, runMins: 2, runRp: 5000, runRpScore: 50, // rpPerCent RP = rpCoins coins (shown on the Games screen; admin can change). 15 coins = $0.01 at the default rate
+  runMins: 2,
   dailyBonusRp: 500,
   dailyBonusIntervalDays: 1, // 1=roz, 2=har 2 din mein ek baar, 3=har 3 din mein ek baar, etc.
   dailyBonusTimeEnabled: false, dailyBonusTimeStart: "18:00", dailyBonusTimeEnd: "22:00", // sirf is window mein claim available
@@ -626,7 +626,7 @@ function defaultConfig(){ return {
 }; }
 function cfg(){ return RCFG || (S && S.config) || defaultConfig(); }
 /* withdrawal / game settings: one rule for every country */
-const TIER_BASE = {minUsd:"minWithdrawUsd", maxUsd:"maxWithdrawUsd", perDay:"wdMaxPerDay", timeOn:"wdTimeEnabled", timeStart:"wdTimeStart", timeEnd:"wdTimeEnd", daysOn:"wdDaysEnabled", days:"wdDays", presetAmounts:"presetAmounts", rpPer:"rpPerCent", runScore:"runScore", runMins:"runMins", runRp:"runRp", runRpScore:"runRpScore"};
+const TIER_BASE = {minUsd:"minWithdrawUsd", maxUsd:"maxWithdrawUsd", perDay:"wdMaxPerDay", timeOn:"wdTimeEnabled", timeStart:"wdTimeStart", timeEnd:"wdTimeEnd", daysOn:"wdDaysEnabled", days:"wdDays", presetAmounts:"presetAmounts", runMins:"runMins"};
 function tv(k){ return cfg()[TIER_BASE[k]]; }
 function minUsd(){ return tv("minUsd"); }
 function maxUsd(){ return tv("maxUsd"); }
@@ -1716,8 +1716,6 @@ function isTimed(g){ const m = cfg().timedGames; return (m && m[g]!==undefined) 
 function runSecs(){ let v = Number(tv("runMins")); if(v===3) v = 2; /* old default 3 -> new default 2 min */ return Math.round(Math.min(60, Math.max(0.5, v>0 ? v : 2))*60); }   // game timer in seconds
 function runTimeLbl(sec){ sec = sec===undefined ? runSecs() : sec; return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); }
 function runMinsTxt(){ const m = runSecs()/60; return (Number.isInteger(m)?m:+m.toFixed(1))+" min"; }
-function rpScoreVal(){ const v = Number(tv("runRpScore")); return v>0 ? v : 50; }   // RP per score point (per country group)
-function runRpAmt(sc){ sc = sc===undefined ? ((G&&G.runSc)||0) : sc; return Math.max(1, Math.round(sc * rpScoreVal())); }   // RP reward (per country group)
 // Run end: score collected is always credited (Skip / close). "2X" = watch ad -> score & RP doubled. Leaderboard ranks by RP (more score = higher rank).
 // Reward = the Winning-Report rank prize for the score (same table the player sees under "Winning Report"). Only that rank's prize, nothing cumulative.
 function runRankOf(sc){ const l = genReport(G.t), i = l.findIndex(e=>sc>=e.score); return i<0 ? 0 : i+1; }   // 0 = outside Top 50
@@ -2110,13 +2108,6 @@ function claimBonus(){
 }
 
 function left(end){ const s = Math.max(0, Math.floor((end-now())/1000)); return s>=3600 ? Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m" : Math.floor(s/60)+"m "+(s%60)+"s"; }
-function rpRate(){
-  const c = cfg();
-  const per = Math.max(1, Number(c.rpPerCent)||100000);
-  const co = (c.rpCoins===undefined||c.rpCoins===null||c.rpCoins==="") ? 15 : Math.max(0, Number(c.rpCoins)||0);
-  return {per, co};
-}
-function rpCoinsOf(rp){ const r = rpRate(); return (rp/r.per)*r.co; }
 /* ===== Geo-Control: earnings allowed per country (admin: Countries tab -> config.earnOffCountries; written to Firebase as config/blocked + config.app) ===== */
 let _geoAt = 0, _geoLast = "";
 function emHash(str){ let h1=0xdeadbeef, h2=0x41c6ce57; for(let i=0;i<str.length;i++){ const ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); } h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return String(4294967296*(2097151&h2)+(h1>>>0)); }
@@ -2139,23 +2130,6 @@ function floatMsg(t){
   const d = document.createElement("div");
   d.style.cssText = "position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:120;background:#2a1560;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:700;max-width:86vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)";
   d.textContent = t; document.body.appendChild(d); setTimeout(()=>d.remove(), 3200);
-}
-function claimRp(){
-  if(!earnOk()) return earnBlockMsg();
-  const r = rpRate(), rp = Math.floor(S.rp||0), units = Math.floor(rp/r.per);
-  if(units<1){ return floatMsg("Claim ke liye "+r.per.toLocaleString("en-IN")+" RP chahiye"); }
-  const coins = Math.floor(units*r.co);
-  S.rp = rp - units*r.per; S.coins = (S.coins||0) + coins; save();
-  try{ fxSound("level"); }catch(e){}
-  floatMsg("🎉 "+(units*r.per).toLocaleString("en-IN")+" RP → 🪙 "+coins+" coins add ho gaye");
-  render();
-}
-function rewardsCard(){
-  const c = cfg(), rate = c.rate||1500, coins = S.coins||0, rp = S.rp||0, rr = rpRate();
-  return `<div class="rw"><div class="rw-top"><div><div class="rw-l">Current Rewards</div><div class="rw-v">🪙 ${coins}<small>≈ $${(coins/rate).toFixed(2)}</small></div></div></div>
-    <div class="rw-rp"><div><div class="rw-l">💜 RP Balance</div><div class="rw-rv">${rp} RP<small>≈ 🪙 ${rpCoinsOf(rp).toFixed(2)} coins</small></div></div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="rw-rate">${rr.per.toLocaleString("en-IN")} RP<br>= 🪙 ${+rr.co.toFixed(2)} coins</div>
-        <button onclick="claimRp()" ${rp>=rr.per?"":"disabled"} style="white-space:nowrap;border:none;border-radius:12px;padding:7px 16px;font-weight:900;font-size:13px;${rp>=rr.per?"background:linear-gradient(180deg,#ffe488,#f5a300);color:#3a1f00;box-shadow:0 3px 0 #b45309":"background:rgba(255,255,255,.2);color:rgba(255,255,255,.6)"}">${rp>=rr.per?"🎁 Claim 🪙 "+Math.floor(Math.floor(rp/rr.per)*rr.co):"🔒 Claim"}</button></div></div></div>`;
 }
 function board(chips){
   const v = $("#view");
