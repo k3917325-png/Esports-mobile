@@ -4345,6 +4345,10 @@ function tWal(){
   <div class="mut" style="margin:8px 0 2px">🇮🇳 India Processing Fee (gift cards) — default OFF</div>
   ${tg("India Processing Fee ON/OFF","config.in_proc_enabled","")}${inp("India Processing Fee %","config.in_proc_percent","n",{w:80})}
   <div class="mut" style="margin:12px 0 2px">🌐 Baaki countries — sirf <b>Amazon Gift Card</b> (upar ka Amazon ON/OFF aur Processing Fee in sabhi countries par lagta hai). Amount user ki apni currency mein dikhta hai.</div>
+  <h3 style="margin-top:14px;font-size:15px">💱 Currency rates (₹ mein)</h3>
+  <div class="mut" style="margin-bottom:6px">Har currency ka ₹ mein rate daalo (jaise 1 GBP = ₹127). Isi se user ko apni country ki currency mein amount dikhta hai. Naye withdrawals par lagta hai.</div>
+  ${inp("1 USD ($) = ₹","config.fxInr.USD","n",{w:90})}
+  ${FX_CUR_LIST.map(k=>{ const t = A.doc.config.fxInr||{}, iv = Number(t[k]), u = Number(t.USD); return inp("1 "+k+" ("+(CUR_SYM[k]||"").trim()+") = ₹","config.fxInr."+k,"n",{w:90}) + `<div class="mut" style="margin:-4px 0 6px;font-size:11px;text-align:right">${iv>0&&u>0?`1 USD = ${(u/iv).toFixed(k==="KWD"||k==="BHD"||k==="OMR"?3:2)} ${k}`:""}</div>`; }).join("")}
   <div class="mut">Fee OFF = 0% katega, user ko poora amount milega. Naya % sirf naye withdrawals par lagta hai; purani requests ka % unke saath save rehta hai.</div>
   `;
 }
