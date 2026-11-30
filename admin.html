@@ -261,12 +261,12 @@ const CUR_SYM = {INR:"₹",USD:"$",GBP:"£",EUR:"€",CAD:"C$",AUD:"A$",CHF:"CHF
 const FX_DEF = {GBP:0.78,EUR:0.92,CAD:1.38,AUD:1.55,CHF:0.88,AED:3.673,SAR:3.75,QAR:3.64,SGD:1.34,MYR:4.4,KWD:0.31,BHD:0.377,OMR:0.385,BRL:5.5,NZD:1.72};
 /* Play Store live countries (admin: Geo-Control -> "Live countries" preset). Currency per country = CUR_OF. */
 const LIVE_CC = ["US","GB","CA","AU","NZ","CH","AE","SA","QA","SG","MY","KW","BH","OM","BR","DE","FR","IT","ES","NL","BE","AT","IE","PT","FI","GR","LU","SK","SI","EE","LV","LT","MT","CY","HR"];
-/* admin rates are typed as "1 <currency> = ₹ X" (config.fxInr); local-currency-per-USD = fxInr.USD / fxInr[cur] */
+/* money is always in USD (coins / rate). Admin sets ONE rate: 1 USD = ₹ X (config.fxInr.USD); every other currency uses the fixed table below (local per USD = FX_INR_DEF.USD / FX_INR_DEF[cur]) */
 const FX_INR_DEF = {USD:94,GBP:127,EUR:106,CHF:116,AED:25,SAR:25,QAR:25,SGD:74,MYR:23,KWD:300,BHD:250,OMR:245,BRL:17,AUD:66,CAD:67,NZD:54};
 const FX_CUR_LIST = ["GBP","EUR","CAD","AUD","NZD","CHF","AED","SAR","QAR","SGD","MYR","KWD","BHD","OMR","BRL"];
 function usdInr(){ const t = cfg().fxInr||{}; const v = Number(t.USD); return v>0 ? v : (Number(cfg().usdToInr)||FX_INR_DEF.USD); }
 function curOf(cc){ return CUR_OF[cc] || "USD"; }
-function fxRate(cur){ if(cur==="INR") return usdInr(); if(cur==="USD"||cur==="USDT") return 1; const t = cfg().fxInr||{}, iv = Number(t[cur]!==undefined?t[cur]:FX_INR_DEF[cur]); if(iv>0) return usdInr()/iv; const v = Number((cfg().fx||{})[cur]); return (isFinite(v) && v>0) ? v : (FX_DEF[cur]||1); }
+function fxRate(cur){ if(cur==="INR") return usdInr(); if(cur==="USD"||cur==="USDT") return 1; if(FX_INR_DEF[cur]>0) return FX_INR_DEF.USD/FX_INR_DEF[cur]; const v = Number((cfg().fx||{})[cur]); return (isFinite(v) && v>0) ? v : (FX_DEF[cur]||1); }
 function curFmt(cur, v){ const n = Number(v)||0, dec = ["KWD","BHD","OMR"].indexOf(cur)>=0 ? 3 : 2; return (CUR_SYM[cur]||(cur+" ")) + (cur==="INR" ? Math.round(n).toLocaleString("en-IN") : (Math.abs(n-Math.round(n))<0.005 ? String(Math.round(n)) : n.toFixed(dec))); }
 function userCur(){ return curOf(window.wdIpCc || ""); }
 const COUNTRIES = [
@@ -4345,10 +4345,9 @@ function tWal(){
   <div class="mut" style="margin:8px 0 2px">🇮🇳 India Processing Fee (gift cards) — default OFF</div>
   ${tg("India Processing Fee ON/OFF","config.in_proc_enabled","")}${inp("India Processing Fee %","config.in_proc_percent","n",{w:80})}
   <div class="mut" style="margin:12px 0 2px">🌐 Baaki countries — sirf <b>Amazon Gift Card</b> (upar ka Amazon ON/OFF aur Processing Fee in sabhi countries par lagta hai). Amount user ki apni currency mein dikhta hai.</div>
-  <h3 style="margin-top:14px;font-size:15px">💱 Currency rates (₹ mein)</h3>
-  <div class="mut" style="margin-bottom:6px">Har currency ka ₹ mein rate daalo (jaise 1 GBP = ₹127). Isi se user ko apni country ki currency mein amount dikhta hai. Naye withdrawals par lagta hai.</div>
+  <h3 style="margin-top:14px;font-size:15px">💱 Dollar rate (₹ mein)</h3>
+  <div class="mut" style="margin-bottom:6px">Sab kuchh dollar ($) mein hai (coins → $). Yahan sirf ek rate daalo: 1 USD = ₹ kitna. India ke user ko ₹ mein dikhta hai; baaki countries ke user ko Amazon Gift Card lete waqt unki apni currency (GBP, EUR, CAD, AUD...) mein dollar ke hisaab se apne aap convert hokar dikhta hai. Naye withdrawals par lagta hai.</div>
   ${inp("1 USD ($) = ₹","config.fxInr.USD","n",{w:90})}
-  ${FX_CUR_LIST.map(k=>{ const t = A.doc.config.fxInr||{}, iv = Number(t[k]), u = Number(t.USD); return inp("1 "+k+" ("+(CUR_SYM[k]||"").trim()+") = ₹","config.fxInr."+k,"n",{w:90}) + `<div class="mut" style="margin:-4px 0 6px;font-size:11px;text-align:right">${iv>0&&u>0?`1 USD = ${(u/iv).toFixed(k==="KWD"||k==="BHD"||k==="OMR"?3:2)} ${k}`:""}</div>`; }).join("")}
   <div class="mut">Fee OFF = 0% katega, user ko poora amount milega. Naya % sirf naye withdrawals par lagta hai; purani requests ka % unke saath save rehta hai.</div>
   `;
 }
