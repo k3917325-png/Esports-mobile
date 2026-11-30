@@ -612,7 +612,7 @@ function defaultConfig(){ return {
   lbResetMode: "daily", lbResetDays: [0,1,2,3,4,5,6], lbResetIntervalDays: 1, // mode: "daily" (har din), "days" (sirf selected weekdays par; 0=Sun...6=Sat), ya "interval" (har N din mein ek baar)
   lbTopN: 100000,
   lbPrizeRanges: [{f:1,t:1,c:13500},{f:2,t:2,c:6750},{f:3,t:3,c:4500},{f:4,t:5,c:2625},{f:6,t:10,c:1800},{f:11,t:20,c:1125},{f:21,t:35,c:900},{f:36,t:50,c:750}],
-  tourPrizeRanges: [{f:1,t:1,c:5000},{f:2,t:2,c:3000},{f:3,t:3,c:2000},{f:4,t:4,c:1000},{f:5,t:5,c:950},{f:6,t:6,c:800},{f:7,t:7,c:750},{f:8,t:8,c:700},{f:9,t:9,c:650},{f:10,t:10,c:500},{f:11,t:20,c:350},{f:21,t:30,c:200},{f:31,t:40,c:100},{f:41,t:50,c:65}],   // Winning Report RP prize per rank (admin editable)
+  tourPrizeRanges: [{f:1,t:1,c:3000},{f:2,t:2,c:3000},{f:3,t:3,c:2000},{f:4,t:4,c:1000},{f:5,t:5,c:950},{f:6,t:6,c:800},{f:7,t:7,c:750},{f:8,t:8,c:700},{f:9,t:9,c:650},{f:10,t:10,c:500},{f:11,t:20,c:350},{f:21,t:30,c:200},{f:31,t:40,c:100},{f:41,t:50,c:65}],   // Winning Report RP prize per rank (admin editable)
   outsideDiv: 4,   // Top 50 ke bahar: RP = score / outsideDiv (0 = koi RP nahi)
   boostMults: [2,3,4,5],   // Boost gauge: bahar ka hissa, doosra, teesra, beech ka (symmetric: x2 x3 x4 x5 x4 x3 x2)
   timedGames: {bubbleshoot:true,colortubes:true,hoop:true,bricksmash:true,tilematch:true,blockfit:true,arctic:false,zigzag:false},
@@ -623,14 +623,14 @@ function defaultConfig(){ return {
     for(let r=31;r<=40;r++) t[r] = 50;
     for(let r=41;r<=50;r++) t[r] = 25;
     return t; })(),
-  tourPrizeTable: (()=>{ const p = [5000,3000,2000,1000,950,800,750,700,650,500,
+  tourPrizeTable: (()=>{ const p = [3000,3000,2000,1000,950,800,750,700,650,500,
     350,350,350,350,350,350,350,350,350,350,
     200,200,200,200,200,200,200,200,200,200,
     100,100,100,100,100,100,100,100,100,100,
     65,65,65,65,65,65,65,65,65,65];
     const t = {}; p.forEach((v,i)=>t[i+1]=v); return t; })(),
   runMins: 2,
-  dailyBonusRp: 500,
+  dailyBonusRp: 500, dailyBonusAd: true,   // dailyBonusAd: Claim needs a rewarded video (admin can switch it off)
   dailyBonusIntervalDays: 1, // 1=roz, 2=har 2 din mein ek baar, 3=har 3 din mein ek baar, etc.
   dailyBonusTimeEnabled: false, dailyBonusTimeStart: "18:00", dailyBonusTimeEnd: "22:00", // sirf is window mein claim available
   streakRewards: [2000,4000,4500,5000,6000,7500,8500,9000,10000,20000,50000,"$0.10"],
@@ -1597,7 +1597,6 @@ function tourPrizes(){
     return a; }
   const t = cfg().tourPrizeTable || defaultConfig().tourPrizeTable;
   const arr = Array.from({length:50},(_,i)=>t[i+1]||0);
-  if(arr[0]===3000) arr[0] = 5000;   // old default top prize -> new default 5000 RP (admin can set any other value)
   return arr;
 }
 const NAMES = ["ProGamer_X","NightWolf","AceHunter","SkyBlade","Rohit_YT","ClutchKing","ShadowFox","IronViper","PixelQueen","RajuGamer",
@@ -1968,7 +1967,7 @@ function render(){
   if(tab==="promo" || (!_eo && (tab==="wallet" || tab==="board"))) tab = "play";
   r.innerHTML = `<header><div class="logo">GAMENEST<span>REWARDS</span></div><div style="display:flex;align-items:center;gap:6px">${_eo?`<div class="bal">${balText()}</div>`:""}<button onclick="themeToggle()" aria-label="Theme" style="border:none;width:30px;height:30px;border-radius:50%;font-size:15px;background:${themeCur()==="dark"?"#3b2a6b":"#1e1b4b"};color:#fff;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.25)">${themeCur()==="dark"?"☀️":"🌙"}</button></div></header>
     <main id="view"></main>
-    <nav>${[["home","🏠","Home"],["play","🎮","Matches"],["wallet","💰","Wallet"],["me","👤","Profile"]].filter(t=>_eo || (t[0]!=="wallet" && t[0]!=="board")).map(t=>`<button class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';render()"><span>${t[1]}</span>${t[2]}</button>`).join("")}</nav>`;
+    <nav>${[["home","🏠","Home"],["play","🎮","Matches"],["board","🏆","Leaderboard"],["wallet","💰","Wallet"],["me","👤","Profile"]].filter(t=>_eo ? (t[0]!=="board" || cfg().lbOn!==false) : (t[0]!=="wallet" && t[0]!=="board")).map(t=>{ const on = t[0]==="board" ? (tab==="play" && sub==="board") : t[0]==="play" ? (tab==="play" && sub!=="board") : tab===t[0]; return `<button class="${on?"on":""}" onclick="${t[0]==="board"?"tab='play';sub='board'":"tab='"+t[0]+"'"+(t[0]==="play"?";sub='matches'":"")};render()"><span>${t[1]}</span>${t[2]}</button>`; }).join("")}</nav>`;
   ({home,play,board,promo,wallet,me}[tab])();
 }
 
@@ -2124,9 +2123,10 @@ function claimBonus(){
   if(!earnOk()) return earnBlockMsg();
   if(!bonusIntervalOk() || !bonusInTimeWindow()) return;
   const amt = cfg().dailyBonusRp;
-  noAd(()=>{
-    S.rp = (S.rp||0) + amt; S.lastBonus = dailyPeriodKey(); S.lastBonusDayNum = dailyPeriodDayNum(); save(); render();
-  });
+  const grant = ()=>{ if(!bonusIntervalOk()) return; S.rp = (S.rp||0) + amt; S.lastBonus = dailyPeriodKey(); S.lastBonusDayNum = dailyPeriodDayNum(); save(); render(); };
+  const ac = S.adConfig || {}, adsOn = ac.on!==false && ac.rewardedOn!==false;
+  if(cfg().dailyBonusAd===false || !adsOn) return grant();   // admin switched the bonus video (or all ads) off
+  watchAd("Ad khatam hote hi Daily Bonus "+amt+" RP mil jayega", grant);
 }
 
 function left(end){ const s = Math.max(0, Math.floor((end-now())/1000)); return s>=3600 ? Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m" : Math.floor(s/60)+"m "+(s%60)+"s"; }
@@ -4310,6 +4310,7 @@ function tLb(){
   const c = A.doc.config, mode = c.lbResetMode==="days"||c.lbResetMode==="interval" ? c.lbResetMode : "daily";
   const hours = Array.from({length:24},(_,h)=>[h, h===0?"12:00 AM":h<12?`${h}:00 AM`:h===12?"12:00 PM":`${h-12}:00 PM`]);
   return `<h3>2️⃣ Leaderboard & Prize Distribution</h3>
+  ${tg("🏆 Leaderboard ON (niche icon + tab + daily prize)","config.lbOn","1")}
   ${tg("☁️ Server Payout (Cloud Function, Daily Reset Hour par)","config.lbServerPayout","0")}
   <div class="mut" style="margin-bottom:8px">ON karne se pehle Cloud Function deploy karo (Firebase/functions folder). ON hone par phone khud prize/RP reset nahi karta — server karta hai. Countdown sahi dikhane ke liye Daily Reset Hour = 9:00 AM rakho.</div>
   ${sel("Daily Reset Hour","config.lbResetHour",hours,"i")}
@@ -4363,10 +4364,11 @@ function tBonus(){
   const c = A.doc.config;
   return `<h3>4️⃣ Daily Bonus</h3>
   ${inp("Daily Bonus (RP)","config.dailyBonusRp","n",{w:100})}
+  ${tg("📺 Claim par Rewarded Video (OFF = bina ad ke bonus)","config.dailyBonusAd","1")}
   ${sel("Bonus Video Frequency","config.dailyBonusIntervalDays",[1,2,3,4,5,6,7].map(n=>[n,n===1?"Har Din":`Har ${n} din`]),"i")}
   ${tg("Timing Window (sirf is time par video)","config.dailyBonusTimeEnabled","0")}
   ${c.dailyBonusTimeEnabled?`${inp("Start","config.dailyBonusTimeStart","t",{type:"time"})}${inp("End","config.dailyBonusTimeEnd","t",{type:"time"})}`:""}
-  <div class="mut" style="margin-top:10px">Daily Bonus RP user ko video dekhne ke baad milta hai. (Login Streak feature app se hata diya gaya hai.)</div>`;
+  <div class="mut" style="margin-top:10px">Daily Bonus RP user ko Claim dabane par rewarded video dekhne ke baad milta hai. (Login Streak feature app se hata diya gaya hai.)</div>`;
 }
 function tCtrl(){
   const un = A.doc.adConfig.unityOn !== false, c = A.doc.config;
