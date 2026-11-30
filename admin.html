@@ -260,7 +260,8 @@ const CUR_OF = (()=>{ const m = {IN:"INR",US:"USD",GB:"GBP",CA:"CAD",AU:"AUD",CH
 const CUR_SYM = {INR:"₹",USD:"$",GBP:"£",EUR:"€",CAD:"C$",AUD:"A$",CHF:"CHF ",AED:"AED ",SAR:"SAR ",QAR:"QAR ",SGD:"S$",MYR:"RM ",KWD:"KD ",BHD:"BD ",OMR:"OMR ",BRL:"R$",NZD:"NZ$",USDT:"USDT "};
 const FX_DEF = {GBP:0.78,EUR:0.92,CAD:1.38,AUD:1.55,CHF:0.88,AED:3.673,SAR:3.75,QAR:3.64,SGD:1.34,MYR:4.4,KWD:0.31,BHD:0.377,OMR:0.385,BRL:5.5,NZD:1.72};
 /* Play Store live countries (admin: Geo-Control -> "Live countries" preset). Currency per country = CUR_OF. */
-const LIVE_CC = ["US","GB","CA","AU","NZ","CH","AE","SA","QA","SG","MY","KW","BH","OM","BR","DE","FR","IT","ES","NL","BE","AT","IE","PT","FI","GR","LU","SK","SI","EE","LV","LT","MT","CY","HR"];
+const NOT_LIVE_CC = ["CN","RU"];   // everything except these is a "live" country
+function liveCc(){ return COUNTRIES.map(cn=>cn.id).filter(id=>!NOT_LIVE_CC.includes(id)); }
 /* money is always in USD (coins / rate). Admin sets ONE rate: 1 USD = ₹ X (config.fxInr.USD); every other currency uses the fixed table below (local per USD = FX_INR_DEF.USD / FX_INR_DEF[cur]) */
 const FX_INR_DEF = {USD:94,GBP:127,EUR:106,CHF:116,AED:25,SAR:25,QAR:25,SGD:74,MYR:23,KWD:300,BHD:250,OMR:245,BRL:17,AUD:66,CAD:67,NZD:54};
 const FX_CUR_LIST = ["GBP","EUR","CAD","AUD","NZD","CHF","AED","SAR","QAR","SGD","MYR","KWD","BHD","OMR","BRL"];
@@ -4440,6 +4441,11 @@ function ctryList(){
       <button class="b ${wb?"g":"s"} sm" data-a="ctg" data-k="blockedWithdrawCountries" data-id="${cn.id}">${wb?"WD: Blocked":"WD: OK"}</button></span></div>`;
   }).join("") || `<div class="mut">Koi country match nahi hua.</div>`;
 }
+function onSection(){
+  const c = A.doc.config, off = c.earnOffCountries||[], on = COUNTRIES.filter(cn=>!off.includes(cn.id));
+  return `<div class="card2"><b>✅ Earn ON countries (${on.length})</b><div class="mut" style="margin:4px 0 8px">Ye countries abhi ON hain. Kisi ko OFF karna ho to us par dabao, phir <b>Save</b>.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:30vh;overflow-y:auto">${on.map(cn=>`<button class="b s sm" data-a="ctg" data-k="earnOffCountries" data-id="${cn.id}">${cn.flag} ${E(cn.name)}</button>`).join("")||`<span class="mut">Koi country ON nahi hai.</span>`}</div></div>`;
+}
 function tCtry(){
   const c = A.doc.config;
   return `<div class="card2" style="border:2px solid ${c.oneDeviceOn!==false?"#22c55e":"#f59e0b"};margin-bottom:10px"><b>📱 Ek phone = ek account</b>${tg("One phone – one account lock","config.oneDeviceOn","1")}<div class="mut" style="margin-top:4px"><b>ON</b> = ek phone par sirf ek Gmail account chalega, doosre account par "Account blocked" aayega. <b>OFF</b> = ek phone par kai Gmail chalenge (Play review/testing ke liye OFF rakho). <b>Save</b> dabao, aur nayi firestore.rules publish honi chahiye.</div></div>
@@ -4448,9 +4454,10 @@ function tCtry(){
   <div class="card2"><b>🧪 Preview mode (sirf aapke liye)</b><div class="mut" style="margin:4px 0 8px">Apna Gmail + country code (jaise US) daalo, Set dabao, phir Save. Sirf us Gmail wale app mein us country ka experience dikhega (earning, wallet, premium). Withdraw real nahi jayega. Gmail save nahi hota, sirf ek hash.</div>
     <input id="pvEm" data-a2="pvem" placeholder="Aapka Gmail" value="${E(A.pvEm||"")}"><input id="pvCc" data-a2="pvcc" placeholder="Country code (US, GB, DE...)" maxlength="2" value="${E(A.pvCc||c.previewCountry||"")}">
     <div class="ar" style="gap:6px"><button class="b g sm" data-a="pvset">Set</button><button class="b s sm" data-a="pvclr">Clear</button><span class="mut">${c.previewHash?`Status: ON (${E(c.previewCountry||"")})`:"Status: OFF"}</span></div></div>
-  <div class="card2"><b>🚀 Play Store — Live countries</b><div class="mut" style="margin:4px 0 8px">Sirf ${LIVE_CC.length} countries (US, UK, Canada, Australia, New Zealand, Switzerland, UAE, Saudi, Qatar, Singapore, Malaysia, Kuwait, Bahrain, Oman, Brazil + Eurozone) mein rewards/wallet/withdrawal ON, baaki sab countries Earn OFF. Button dabao, phir <b>Save</b>.</div>
-    <button class="b g wf" data-a="livepreset">✅ Sirf Live countries ON karo, baaki OFF</button>
-    <div class="mut" style="margin-top:6px">Abhi Earn ON: ${COUNTRIES.filter(cn=>!(c.earnOffCountries||[]).includes(cn.id)).length} • Live list mein ON: ${LIVE_CC.filter(x=>!(c.earnOffCountries||[]).includes(x)).length}/${LIVE_CC.length} • India: ${(c.earnOffCountries||[]).includes("IN")?"OFF":"ON"}</div></div>
+  <div class="card2"><b>🚀 Live countries</b><div class="mut" style="margin:4px 0 8px">Duniya ki saari ${liveCc().length} countries (China aur Russia ko chhodkar) mein rewards/wallet/withdrawal ON. China aur Russia Earn OFF. Button dabao, phir <b>Save</b>.</div>
+    <button class="b g wf" data-a="livepreset">✅ Saari countries ON karo (China & Russia OFF)</button>
+    <div class="mut" style="margin-top:6px">Abhi Earn ON: ${COUNTRIES.filter(cn=>!(c.earnOffCountries||[]).includes(cn.id)).length} • Live list mein ON: ${liveCc().filter(x=>!(c.earnOffCountries||[]).includes(x)).length}/${liveCc().length} • India: ${(c.earnOffCountries||[]).includes("IN")?"OFF":"ON"}</div></div>
+  ${onSection()}
   <input id="cq" data-a2="cq" placeholder="Country search karo..." value="${E(A.cq)}">
   <div id="ctryList" style="max-height:60vh;overflow-y:auto">${ctryList()}</div>
   <div class="mut" style="margin-top:6px">Earn OFF: ${(c.earnOffCountries||[]).length} • Login blocked: ${(c.blockedLoginCountries||[]).length} • Withdrawal blocked: ${(c.blockedWithdrawCountries||[]).length}</div>`;
@@ -4751,7 +4758,7 @@ const actions = {
   delsp(el){ A.doc.config.supportLinks.splice(parseInt(el.dataset.i,10),1); markDirty(); draw(); },
   pvset(){ const em = String(A.pvEm||"").trim().toLowerCase(), cc = String(A.pvCc||"").trim().toUpperCase(); if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(em) || !/^[A-Z]{2}$/.test(cc)) return flash("Sahi Gmail aur 2-letter country code daalo"); A.doc.config.previewHash = emHash(em); A.doc.config.previewCountry = cc; A.pvEm = ""; markDirty(); draw(); flash("Set ho gaya — ab Save dabao"); },
   pvclr(){ delete A.doc.config.previewHash; delete A.doc.config.previewCountry; A.pvEm = ""; A.pvCc = ""; markDirty(); draw(); flash("Preview band — Save dabao"); },
-  async livepreset(){ if(!await ask({title:"Live preset lagayein?", msg:"Sirf live countries Earn ON rahengi, baaki sab (India samet) Earn OFF ho jayengi.", ok:"Haan, lagao"})) return; A.doc.config.earnOffCountries = COUNTRIES.map(cn=>cn.id).filter(id=>!LIVE_CC.includes(id)); markDirty(); draw(); flash("Live preset laga — ab Save dabao"); },
+  async livepreset(){ if(!await ask({title:"Live preset lagayein?", msg:"Saari countries Earn ON ho jayengi, sirf China aur Russia Earn OFF rahenge.", ok:"Haan, lagao"})) return; A.doc.config.earnOffCountries = NOT_LIVE_CC.slice(); markDirty(); draw(); flash("Preset laga — ab Save dabao"); },
   ctg(el){ const k = el.dataset.k, id = el.dataset.id; let a = (A.doc.config[k]||[]).slice(); a = a.includes(id) ? a.filter(x=>x!==id) : a.concat(id); A.doc.config[k] = a; markDirty();
     const l = $adm.querySelector("#ctryList"), st = l.scrollTop; l.innerHTML = ctryList(); l.scrollTop = st; },
   addpc(){ const c = $adm.querySelector("#pcCode").value.trim(), v = parseInt($adm.querySelector("#pcRp").value,10);
