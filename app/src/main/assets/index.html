@@ -560,7 +560,7 @@ function feePctForMethod(method){ return appliedPct(method); }
 const now = () => Date.now(), MIN = 60000;
 function defaultConfig(){ return {
   rate: 1500, // coins per $1
-  minWithdrawUsd: 1.32, maxWithdrawUsd: 10, minWithdrawUsdPrem: 1.32, maxWithdrawUsdPrem: 10, // *Prem = premium countries ke liye alag limit
+  minWithdrawUsd: 1.32, maxWithdrawUsd: 10,
   wdMaxPerDay: 1, // din mein max kitni baar withdrawal kar sakta hai
   supportTicketOn: true, supportLinks: [], // Support Team / Social links: [{id,platform,url}] - admin panel se add/manage hote hain
   legalUrl: "https://astonishing-biscochitos-6e3bd9.netlify.app", // hosted T&C/Privacy Policy public page (Play Console submission ke liye)
@@ -607,7 +607,7 @@ function defaultConfig(){ return {
     100,100,100,100,100,100,100,100,100,100,
     65,65,65,65,65,65,65,65,65,65];
     const t = {}; p.forEach((v,i)=>t[i+1]=v); return t; })(),
-  rpPerCent: 100000, rpCoins: 15, premiumCountries: ["US","CA","GB","AU","NZ","DE","CH","NO","SE"], rpPremiumUsd: 0.10, premium2Countries: [], runScore: 100, runMins: 2, runRp: 5000, runRpScore: 50, // rpPerCent RP = rpCoins coins (shown on the Games screen; admin can change). 15 coins = $0.01 at the default rate
+  rpPerCent: 100000, rpCoins: 15, runScore: 100, runMins: 2, runRp: 5000, runRpScore: 50, // rpPerCent RP = rpCoins coins (shown on the Games screen; admin can change). 15 coins = $0.01 at the default rate
   dailyBonusRp: 500,
   dailyBonusIntervalDays: 1, // 1=roz, 2=har 2 din mein ek baar, 3=har 3 din mein ek baar, etc.
   dailyBonusTimeEnabled: false, dailyBonusTimeStart: "18:00", dailyBonusTimeEnd: "22:00", // sirf is window mein claim available
@@ -625,24 +625,9 @@ function defaultConfig(){ return {
   payoutWebhookUrl: ""
 }; }
 function cfg(){ return RCFG || (S && S.config) || defaultConfig(); }
-function tierCountries(c, t){ c = c || cfg(); const a = t===2 ? c.premium2Countries : c.premiumCountries; return ((a===undefined||a===null) ? (t===2 ? [] : ["US","CA","GB","AU","NZ","DE","CH","NO","SE"]) : a).map(x=>String(x).toUpperCase()); }
-function tierOfCc(cc, c){ cc = String(cc||"").toUpperCase(); if(!cc) return 0; if(tierCountries(c,2).includes(cc)) return 2; if(tierCountries(c,1).includes(cc)) return 1; return 0; }
-function wdTier(){ return tierOfCc(pvCc() || String(window.wdIpCc||(S&&S.countryId)||"").toUpperCase()); }
-function wdIsPrem(){ return wdTier()>0; }
-/* per-group settings: Normal = config.<key>, Premium (1) / Premium 2 (2) = config.tiers.t1 / t2.<key> (empty -> falls back to the normal value) */
+/* withdrawal / game settings: one rule for every country */
 const TIER_BASE = {minUsd:"minWithdrawUsd", maxUsd:"maxWithdrawUsd", perDay:"wdMaxPerDay", timeOn:"wdTimeEnabled", timeStart:"wdTimeStart", timeEnd:"wdTimeEnd", daysOn:"wdDaysEnabled", days:"wdDays", presetAmounts:"presetAmounts", rpPer:"rpPerCent", runScore:"runScore", runMins:"runMins", runRp:"runRp", runRpScore:"runRpScore"};
-const TIER_LEGACY = {rpUsd:"rpPremiumUsd", minUsd:"minWithdrawUsdPrem", maxUsd:"maxWithdrawUsdPrem"};
-function tv(k, t, c){
-  c = c || cfg(); t = t===undefined ? wdTier() : t;
-  if(t>0){
-    let v = ((c.tiers||{})["t"+t]||{})[k];
-    if((v===undefined||v===null||v==="") && t===1 && TIER_LEGACY[k]) v = c[TIER_LEGACY[k]];
-    const num = (k==="minUsd"||k==="maxUsd"||k==="perDay"||k==="rpPer"||k==="runScore"||k==="runMins"||k==="runRp"||k==="runRpScore");
-    const ok = !(v===undefined||v===null||v==="") && !(num && !(Number(v)>0)) && !(k==="presetAmounts" && !(Array.isArray(v)&&v.length)) && !(k==="days" && !Array.isArray(v));
-    if(ok) return v;
-  }
-  return TIER_BASE[k] ? c[TIER_BASE[k]] : undefined;
-}
+function tv(k){ return cfg()[TIER_BASE[k]]; }
 function minUsd(){ return tv("minUsd"); }
 function maxUsd(){ return tv("maxUsd"); }
 function minCoins(){ return Math.round(minUsd()*cfg().rate); }
@@ -1022,8 +1007,7 @@ const FBA = {
     const lblk = loginOn ? Array.from(new Set((doc.config.blockedLoginCountries||[]).map(cleanCc).filter(Boolean))) : [];
     await commit("admin",[wUpdate("config","app",{json, unityAds: wantUnity?"ON":"OFF"},{now:["updated"]}), wUpdate("config","blocked",{list:blk, loginList:lblk},{now:["updated"]}), wUpdate("config","geo",{earnOff, is_earning_allowed_false:earnOff},{now:["updated"]}), wUpdate("config","fees",{pct:feeMap(doc.config)},{now:["updated"]}),
       (()=>{ const c = doc.config, rate = Math.max(1, Math.round(Number(c.rate)||1500)); return wUpdate("config","wdlimits",{rate, minCoins:Math.max(1,Math.round((Number(c.minWithdrawUsd)||1.32)*rate)), maxCoins:Math.max(1,Math.round((Number(c.maxWithdrawUsd)||10)*rate)), usdToInr:Math.max(1,Number(c.usdToInr)||83),
-        pMinCoins:Math.max(1,Math.round((tv("minUsd",1,c)||1.32)*rate)), pMaxCoins:Math.max(1,Math.round((tv("maxUsd",1,c)||10)*rate)), p2MinCoins:Math.max(1,Math.round((tv("minUsd",2,c)||1.32)*rate)), p2MaxCoins:Math.max(1,Math.round((tv("maxUsd",2,c)||10)*rate)),
-        prem:tierCountries(c,1).filter(x=>tierOfCc(x,c)===1).slice(0,60), prem2:tierCountries(c,2).slice(0,60)},{now:["updated"]}); })(),
+        prem:[], prem2:[]},{now:["updated"]}); })(),
       wUpdate("config","flags",{maintenance:doc.config.maintenanceOn===true, vpnBlock: wdOn && doc.config.vpnBlock!==false, oneDevice: doc.config.oneDeviceOn !== false, minVer: doc.config.forceUpdateOn===true ? Math.max(0,Math.floor(Number(doc.config.minVersion)||0)) : 0},{now:["updated"]}),
       auditW("settings saved","config","maintenance="+(doc.config.maintenanceOn===true?"ON":"off")+" • force-update="+(doc.config.forceUpdateOn===true?"ON(min v"+doc.config.minVersion+")":"off")+" • blocked countries="+blk.length)]);
     return {ok:true};
@@ -2127,16 +2111,10 @@ function claimBonus(){
 
 function left(end){ const s = Math.max(0, Math.floor((end-now())/1000)); return s>=3600 ? Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m" : Math.floor(s/60)+"m "+(s%60)+"s"; }
 function rpRate(){
-  const c = cfg(), rate = Number(c.rate)||1500;
-  const cc = pvCc() || String((S&&S.countryId)||window.wdIpCc||"").toUpperCase(), t = tierOfCc(cc);
-  if(t>0){
-    let usd = tv("rpUsd", t); usd = (usd===undefined||usd===null||usd==="") ? 0.10 : Math.max(0, Number(usd)||0);
-    const per = Math.max(1, Number(tv("rpPer", t))||100000);
-    return {per, co:usd*rate, prem:true, tier:t};
-  }
+  const c = cfg();
   const per = Math.max(1, Number(c.rpPerCent)||100000);
   const co = (c.rpCoins===undefined||c.rpCoins===null||c.rpCoins==="") ? 15 : Math.max(0, Number(c.rpCoins)||0);
-  return {per, co, prem:false, tier:0};
+  return {per, co};
 }
 function rpCoinsOf(rp){ const r = rpRate(); return (rp/r.per)*r.co; }
 /* ===== Geo-Control: earnings allowed per country (admin: Countries tab -> config.earnOffCountries; written to Firebase as config/blocked + config.app) ===== */
