@@ -612,6 +612,11 @@ function defaultConfig(){ return {
   lbResetMode: "daily", lbResetDays: [0,1,2,3,4,5,6], lbResetIntervalDays: 1, // mode: "daily" (har din), "days" (sirf selected weekdays par; 0=Sun...6=Sat), ya "interval" (har N din mein ek baar)
   lbTopN: 100000,
   lbPrizeRanges: [{f:1,t:1,c:13500},{f:2,t:2,c:6750},{f:3,t:3,c:4500},{f:4,t:5,c:2625},{f:6,t:10,c:1800},{f:11,t:20,c:1125},{f:21,t:35,c:900},{f:36,t:50,c:750}],
+  tourPrizeRanges: [{f:1,t:1,c:5000},{f:2,t:2,c:3000},{f:3,t:3,c:2000},{f:4,t:4,c:1000},{f:5,t:5,c:950},{f:6,t:6,c:800},{f:7,t:7,c:750},{f:8,t:8,c:700},{f:9,t:9,c:650},{f:10,t:10,c:500},{f:11,t:20,c:350},{f:21,t:30,c:200},{f:31,t:40,c:100},{f:41,t:50,c:65}],   // Winning Report RP prize per rank (admin editable)
+  outsideDiv: 4,   // Top 50 ke bahar: RP = score / outsideDiv (0 = koi RP nahi)
+  boostMults: [2,3,4,5],   // Boost gauge: bahar ka hissa, doosra, teesra, beech ka (symmetric: x2 x3 x4 x5 x4 x3 x2)
+  timedGames: {bubbleshoot:true,colortubes:true,hoop:true,bricksmash:true,tilematch:true,blockfit:true,arctic:false,zigzag:false},
+  reportTop: {arctic:0,hoop:0,blockfit:0,tilematch:0,bricksmash:0,colortubes:0,bubbleshoot:0,zigzag:0},   // Winning Report Rank-1 score per game (0 = auto)
   lbPrizeTable: (()=>{ const t = {1:7500,2:4500,3:3750,4:1500,5:1500,6:750,7:750,8:750,9:150,10:150};
     for(let r=11;r<=20;r++) t[r] = 100;
     for(let r=21;r<=30;r++) t[r] = 75;
@@ -1602,6 +1607,10 @@ function gLogo(g, sz, mr){
   return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${sz}px;height:${sz}px;border-radius:${Math.round(sz*0.3)}px;background:${c.grad};font-size:${Math.round(sz*0.62)}px;box-shadow:0 2px 6px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35);vertical-align:middle;margin-right:${m}px;flex:none">${c.emoji}</span>`;
 }
 function tourPrizes(){
+  const rg = cfg().tourPrizeRanges;
+  if(Array.isArray(rg)){ const a = Array.from({length:50},()=>0);
+    rg.forEach(x=>{ const f = Math.max(1,parseInt(x&&x.f,10)||0), e = Math.min(50,parseInt(x&&x.t,10)||0), c = Math.max(0,Math.floor(Number(x&&x.c)||0)); for(let r=f;r<=e;r++) a[r-1] = c; });
+    return a; }
   const t = cfg().tourPrizeTable || defaultConfig().tourPrizeTable;
   const arr = Array.from({length:50},(_,i)=>t[i+1]||0);
   if(arr[0]===3000) arr[0] = 5000;   // old default top prize -> new default 5000 RP (admin can set any other value)
@@ -1618,9 +1627,10 @@ function genReport(t){
     let seed = t.id%1000+1;
     const rnd = () => { seed = (seed*9301+49297)%233280; return seed/233280; };
     const base = (({hoop:30,arctic:130,loop:110,colorbounce:28,bubble:120,drive:110,shooter:160,knife:18,blockmatch:450,dollar:32,candle:90,dollarbox:500,blockfit:150,tilematch:150,bricksmash:120,colortubes:150,bubbleshoot:130,zigzag:200})[t.g]||150)*1.5 || 150;
-    let sc = base + Math.floor(rnd()*30);
+    const top = Number((cfg().reportTop||{})[t.g])||0, bk = top>0 ? top/(base+15) : 1;   // admin: Rank-1 score for this game (0 = auto)
+    let sc = top>0 ? Math.round(top) : base + Math.floor(rnd()*30);
     const list = [];
-    for(let i=0;i<50;i++){ list.push({name:NAMES[i], score:sc}); sc = Math.max(1, sc - Math.ceil(1+rnd()*(base/22))); }
+    for(let i=0;i<50;i++){ list.push({name:NAMES[i], score:sc}); sc = Math.max(1, sc - Math.ceil(1+rnd()*(base*bk/22))); }
     S.reports[t.id] = list; save();
   }
   return S.reports[t.id];
@@ -1740,6 +1750,7 @@ applyRemoteToS();
 reconcileTours();
 function runMin(){ return 1; }      // minimum score to earn the RP reward (per country group)
 const TIMED_GAMES = {bubbleshoot:true, colortubes:true, hoop:true, bricksmash:true, tilematch:true, blockfit:true};   // Bubble Shooter, Color Tubes, Net Blitz, Brick Smash, Fruit Match, Block Fit
+function isTimed(g){ const m = cfg().timedGames; return (m && m[g]!==undefined) ? m[g]===true : TIMED_GAMES[g]===true; }
 function runSecs(){ let v = Number(tv("runMins")); if(v===3) v = 2; /* old default 3 -> new default 2 min */ return Math.round(Math.min(60, Math.max(0.5, v>0 ? v : 2))*60); }   // game timer in seconds
 function runTimeLbl(sec){ sec = sec===undefined ? runSecs() : sec; return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); }
 function runMinsTxt(){ const m = runSecs()/60; return (Number.isInteger(m)?m:+m.toFixed(1))+" min"; }
@@ -1771,7 +1782,7 @@ function closeRun(){ claimBase(); closeGame(); }
 function claimRun(){   // BOOST SCORE: needle stops on x2..x5 -> watch ad -> score x multiplier
   if(!earnOk()) return earnBlockMsg();
   if(!G || !G.eligible || G.claimed || G.adBusy) return;
-  const si = bstIndex(BST.ang), m = BST_SEGS[si].m; cancelAnimationFrame(BST.raf);
+  const si = bstIndex(BST.ang), m = bstSegs()[si].m; cancelAnimationFrame(BST.raf);
   const seg = $("#bstSeg"+si); if(seg){ seg.setAttribute("stroke","#fff"); seg.setAttribute("stroke-width","4"); seg.setAttribute("fill","#fff3a3"); }
   const btn = $("#boostBtn"); if(btn){ btn.disabled = true; btn.innerHTML = '<span class="bst-bt">x'+m+' • Ad load...</span>'; }
   const sc2 = (G.runSc||0)*m, amt = runReward(G.t, sc2);
@@ -1783,13 +1794,15 @@ function claimRun(){   // BOOST SCORE: needle stops on x2..x5 -> watch ad -> sco
     const bl = $(".bal"); if(bl) bl.textContent = balText();
     const sb = $("#runScore"); if(sb) sb.textContent = sc2; const rb = $("#runRp"); if(rb) rb.textContent = runRankOf(sc2)||"50+";
     const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.innerHTML = '<span class="bst-bt">✅ Score x'+m+'!</span>'; gToast("✅ Score x"+m+"! Timer khatam hote hi prize milega"); setTimeout(()=>{ if(G && G.claimed) closeGame(); }, 1800); }
-  }, {onFail: ()=>{ if(G) G.adBusy = false; const b = $("#boostBtn"); if(b){ b.disabled = false; b.innerHTML = bstBtn("Boost Score"); } const sg = $("#bstSeg"+si); if(sg){ sg.setAttribute("stroke","#3b2e5a"); sg.setAttribute("stroke-width","1.5"); sg.setAttribute("fill",BST_SEGS[si].c); } bstRun(); }});
+  }, {onFail: ()=>{ if(G) G.adBusy = false; const b = $("#boostBtn"); if(b){ b.disabled = false; b.innerHTML = bstBtn("Boost Score"); } const sg = $("#bstSeg"+si); if(sg){ sg.setAttribute("stroke","#3b2e5a"); sg.setAttribute("stroke-width","1.5"); sg.setAttribute("fill",bstSegs()[si].c); } bstRun(); }});
 }
 function runReward(t, sc){
   if(!earnOk() || sc<=0) return 0;
   const list = genReport(t); let rank = list.findIndex(e=>sc>=e.score); if(rank===-1) rank = list.length;
   const tp = tourPrizes();
-  return (rank<50 && tp[rank]) ? tp[rank] : Math.max(5, Math.floor(sc/4));
+  if(rank<50) return tp[rank]||0;
+  const dv = cfg().outsideDiv===undefined ? 4 : (Number(cfg().outsideDiv)||0);
+  return dv>0 ? Math.max(5, Math.floor(sc/dv)) : 0;
 }
 function payoutTournament(t){   // timer ended: Top-50 prize for the best score of this round, paid once
   if(!earnOk()) return 0;
@@ -3436,7 +3449,10 @@ function goLater(ms){ const g = G; setTimeout(()=>{ if(G && G===g) gameOver(); }
 function gToast(t){ const d = document.createElement("div"); d.style.cssText = "position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:130;background:#2a1560e6;color:#fff;padding:10px 18px;border-radius:14px;font-size:13.5px;font-weight:800;max-width:86vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)"; d.textContent = t; document.body.appendChild(d); setTimeout(()=>d.remove(), 2200); }
 function playAgain(){ const t = G && G.t; if(!t) return; closeGame(); openGame(t); }
 /* ===== Result screen: "NICE GAME" + Boost gauge (needle x2..x5, tap BOOST SCORE -> rewarded ad -> score x multiplier) ===== */
-const BST_SEGS = [{m:2,c:"#FDE696"},{m:3,c:"#BCEFD0"},{m:4,c:"#FDD29A"},{m:5,c:"#FFE066"},{m:4,c:"#FDD29A"},{m:3,c:"#BCEFD0"},{m:2,c:"#FDE696"}];
+const BST_COL = ["#FDE696","#BCEFD0","#FDD29A","#FFE066"];
+function bstSegs(){ const d = [2,3,4,5]; let a = cfg().boostMults; if(!Array.isArray(a)||a.length<4) a = d;
+  a = a.slice(0,4).map((v,i)=>{ v = Math.round(Number(v)); return (v>=1 && v<=10) ? v : d[i]; });
+  return [a[0],a[1],a[2],a[3],a[2],a[1],a[0]].map((m,i)=>({m, c:BST_COL[i<4?i:6-i]})); }
 const BST = {raf:0, ang:0, t0:null};
 const BST_AD_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" style="filter:drop-shadow(0 1px 2px rgba(145,58,0,.45))"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>';
 function bstBtn(label){ return '<span class="bst-bt">'+label+'</span><span class="bst-ad">'+BST_AD_SVG+'<b>ADS</b></span>'; }
@@ -3444,15 +3460,15 @@ function bstPolar(cx,cy,r,a){ const q=(a-90)*Math.PI/180; return {x:cx+r*Math.co
 function bstWedge(a1,a2,rIn,rOut){ const cx=170, cy=175, p1=bstPolar(cx,cy,rOut,a1), p2=bstPolar(cx,cy,rOut,a2), p3=bstPolar(cx,cy,rIn,a2), p4=bstPolar(cx,cy,rIn,a1);
   return "M "+p1.x.toFixed(2)+" "+p1.y.toFixed(2)+" A "+rOut+" "+rOut+" 0 0 1 "+p2.x.toFixed(2)+" "+p2.y.toFixed(2)+" L "+p3.x.toFixed(2)+" "+p3.y.toFixed(2)+" A "+rIn+" "+rIn+" 0 0 0 "+p4.x.toFixed(2)+" "+p4.y.toFixed(2)+" Z"; }
 function bstGauge(){
-  const rO = 150, rI = 58, st = -75, sw = 150, sa = sw/BST_SEGS.length;
+  const rO = 150, rI = 58, st = -75, sw = 150, sa = sw/bstSegs().length;
   let g = '<path d="'+bstWedge(st-2.5, st+sw+2.5, rI-5, rO+7)+'" fill="url(#bstRim)" stroke="#9e5c00" stroke-width="2" stroke-linejoin="round"/>';
-  BST_SEGS.forEach((s,i)=>{ const a1 = st+i*sa, a2 = a1+sa, mid = (a1+a2)/2, tp = bstPolar(170,175,(rI+rO)/2+4,mid);
+  bstSegs().forEach((s,i)=>{ const a1 = st+i*sa, a2 = a1+sa, mid = (a1+a2)/2, tp = bstPolar(170,175,(rI+rO)/2+4,mid);
     g += '<path id="bstSeg'+i+'" d="'+bstWedge(a1,a2,rI,rO)+'" fill="'+s.c+'" stroke="#3b2e5a" stroke-width="1.5"/>'
       + '<text x="'+tp.x.toFixed(2)+'" y="'+tp.y.toFixed(2)+'" text-anchor="middle" dominant-baseline="central" fill="#191438" font-family="Fredoka,Inter,sans-serif" font-size="'+(s.m===5?22:19)+'" font-weight="700" transform="rotate('+mid.toFixed(2)+' '+tp.x.toFixed(2)+' '+tp.y.toFixed(2)+')">x'+s.m+'</text>'; });
   return '<svg viewBox="0 0 340 200" style="width:100%;height:auto;overflow:visible;filter:drop-shadow(0 8px 16px rgba(21,6,70,.4))"><defs><linearGradient id="bstRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE169"/><stop offset="1" stop-color="#F59E0B"/></linearGradient><linearGradient id="bstNd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD452"/><stop offset=".55" stop-color="#FF9B1A"/><stop offset="1" stop-color="#E66400"/></linearGradient></defs>'
     + g + '<g id="bstNeedle" transform="translate(170,175) rotate(0)"><polygon points="0,-132 10,-22 0,14 -10,-22" fill="url(#bstNd)" stroke="#3b1605" stroke-width="2.5" stroke-linejoin="round"/></g></svg>';
 }
-function bstIndex(a){ return Math.max(0, Math.min(BST_SEGS.length-1, Math.floor((a+75)/(150/BST_SEGS.length)))); }
+function bstIndex(a){ return Math.max(0, Math.min(bstSegs().length-1, Math.floor((a+75)/(150/bstSegs().length)))); }
 function bstRun(){
   cancelAnimationFrame(BST.raf); BST.t0 = null;
   const step = ts => { const n = $("#bstNeedle"); if(!n || !G || G.claimed || G.adBusy) return;
@@ -4293,15 +4309,15 @@ function table(prefix, n, label){
 function runRulesBlock(){
   const c = A.doc.config;
   const card = t => { const u = TIER_UI[t], g = k => t===0 ? "config."+TIER_BASE[k] : "config.tiers.t"+t+"."+k, d = t===0 ? c : c.tiers["t"+t];
-    const sc = d[TIER_BASE.runScore] ?? d.runScore, mn = t===0 ? c.runMins : d.runMins, rp = t===0 ? c.runRp : d.runRp;
     return `<div class="card2" style="border-left:4px solid ${u.col};margin-top:8px"><b>${u.ic} ${u.name} countries</b>
-      ${inp("💜 RP per score point",g("runRpScore"),"n",{w:120})}${inp("⏱ Timer (minutes)",g("runMins"),"n",{w:100})}
-      <div class="mut" style="margin-top:4px">👉 ${u.name} country ka user: <b>1 score = ${(t===0?c.runRpScore:d.runRpScore)||0} RP</b> • <b>${(t===0?c.runMins:d.runMins)||0} min</b> • 100 score = <b>${(100*((t===0?c.runRpScore:d.runRpScore)||0)).toLocaleString("en-IN")} RP</b></div></div></div>`; };
-  return `<div class="mut" style="margin:6px 0 2px"><b>🎮 Game Rules — har run ka RP = Score × "RP per score point". Jis player ka RP sabse zyada, wo 🏆 Leaderboard mein #1.</b> Teen country groups ke liye alag. (Country kis group mein hai: "⭐ Premium" tab.) Save dabao.</div>${card(0)}${card(1)}${card(2)}`;
+      ${inp("⏱ Timer (minutes)",g("runMins"),"n",{w:100})}
+      <div class="mut" style="margin-top:4px">👉 ${u.name} country ka user: game timer <b>${d.runMins||0} min</b></div></div>`; };
+  return `<div class="mut" style="margin:6px 0 2px"><b>⏱ Game Timer — jin games mein timer ON hai unka time (neeche "Har game ki setting" mein ON/OFF).</b> Timer khatam hote hi Winning Report ke rank ke hisaab se RP prize milta hai. Teen country groups ke liye alag. (Country kis group mein hai: "⭐ Premium" tab.)</div>${card(0)}${card(1)}${card(2)}`;
 }
 function tGames(){
   const c = A.doc.config; c.gamesOrder2 = gamesOrderAll(c); const order = c.gamesOrder2;
   return `<h3>1️⃣ Tournaments & Games</h3>
+  ${tourBlock()}
   ${runRulesBlock()}
   <div class="mut" style="margin:10px 0 4px">Game Management — ON/OFF + Position</div>
   ${order.map((g,i)=>{ const on = (c.gamesEnabled||{})[g]!==false; return `<div class="ar"><span style="flex:1">${E(GAME_CANON[g].name)}</span>
@@ -4319,16 +4335,38 @@ function tGames(){
   <button class="b g wf" data-a="addmt">Tournament Add Karo</button>
   ${(c.manualTours||[]).map((m,i)=>`<div class="ar lb2"><span>🎯 ${E((GAME_CANON[m.g]||{}).name||m.g)} • ${E(m.pool)} RP • ${E(m.min)} min</span><button class="b s sm" data-a="delmt" data-i="${i}">✕</button></div>`).join("")}`;
 }
-function prizeRanges(){
-  const c = A.doc.config; if(!Array.isArray(c.lbPrizeRanges)) c.lbPrizeRanges = JSON.parse(JSON.stringify(defaultConfig().lbPrizeRanges));
+function prizeRanges(key, title, ic, maxRank){
+  const c = A.doc.config; if(!Array.isArray(c[key])) c[key] = JSON.parse(JSON.stringify(defaultConfig()[key]));
   let tot = 0, rows = "";
-  c.lbPrizeRanges.forEach((x,i)=>{ const n = Math.max(0,(parseInt(x.t,10)||0)-(parseInt(x.f,10)||0)+1), sub = n*(Number(x.c)||0); tot += sub;
-    const f = (k,w)=>`<input data-p="config.lbPrizeRanges.${i}.${k}" data-t="i" data-rr="1" type="number" min="1" value="${E(x[k]==null?"":x[k])}" style="margin:0;width:${w}px">`;
-    rows += `<div class="ar" style="gap:6px;flex-wrap:wrap"><span class="mut">Rank</span>${f("f",62)}<span class="mut">–</span>${f("t",62)}<span class="mut">🪙 har ek ko</span>${f("c",84)}<span class="mut" style="font-size:11px">= ${sub.toLocaleString("en-IN")}</span><button class="b s sm" data-a="delpr" data-i="${i}">✕</button></div>`; });
-  return `<div class="mut" style="margin:8px 0 4px"><b>🪙 Prize Table (Coins, rank range ke hisaab se)</b></div>${rows}
-  <button class="b s wf" data-a="addpr" style="margin-top:6px">+ Naya rank range jodo</button>
-  <div class="ar sum"><b>Total prize / reset</b><b>🪙 ${tot.toLocaleString("en-IN")}</b></div>
-  <div class="mut" style="margin-top:4px">≈ $${(tot/(Number(c.rate)||1500)).toFixed(2)} (coin rate ${E(c.rate)} = $1)</div>`;
+  c[key].forEach((x,i)=>{ const n = Math.max(0,(parseInt(x.t,10)||0)-(parseInt(x.f,10)||0)+1), sub = n*(Number(x.c)||0); tot += sub;
+    const f = (k,w)=>`<input data-p="config.${key}.${i}.${k}" data-t="i" data-rr="1" type="number" min="1" ${k!=="c"?`max="${maxRank}"`:""} value="${E(x[k]==null?"":x[k])}" style="margin:0;width:${w}px">`;
+    rows += `<div class="ar" style="gap:6px;flex-wrap:wrap"><span class="mut">Rank</span>${f("f",62)}<span class="mut">–</span>${f("t",62)}<span class="mut">${ic} har ek ko</span>${f("c",84)}<span class="mut" style="font-size:11px">= ${sub.toLocaleString("en-IN")}</span><button class="b s sm" data-a="delpr" data-k="${key}" data-i="${i}">✕</button></div>`; });
+  return `<div class="mut" style="margin:10px 0 4px"><b>${title}</b></div>${rows}
+  <button class="b s wf" data-a="addpr" data-k="${key}" style="margin-top:6px">+ Naya rank range jodo</button>
+  <div class="ar sum"><b>Total prize</b><b>${ic} ${tot.toLocaleString("en-IN")}</b></div>`;
+}
+function tourBlock(){
+  const c = A.doc.config, order = gamesOrderAll(c), d = defaultConfig();
+  ["timedGames","gamePools","reportTop"].forEach(k=>{ if(!c[k] || typeof c[k]!=="object") c[k] = JSON.parse(JSON.stringify(d[k])); });
+  if(!Array.isArray(c.boostMults) || c.boostMults.length<4) c.boostMults = [2,3,4,5];
+  const bm = c.boostMults.map(v=>Math.max(1,Math.min(10,Math.round(Number(v))||1)));
+  const prv = [bm[0],bm[1],bm[2],bm[3],bm[2],bm[1],bm[0]].map(v=>"x"+v).join("  ");
+  return `<div class="card2" style="margin-top:10px"><b>🏁 Tournament</b>
+    ${inp("Tournament kitne minute chalega","config.tourDurationMin","n",{w:90})}
+    <div class="mut" style="margin:-2px 0 6px;font-size:11px">Ye time khatam hote hi Top-50 RP prize mil jata hai aur naya round shuru hota hai.</div>
+    ${inp("Top 50 ke bahar: RP = score ÷","config.outsideDiv","n",{w:80})}
+    <div class="mut" style="font-size:11px">0 likho to Top 50 ke bahar kisi ko RP nahi milega.</div></div>
+  ${prizeRanges("tourPrizeRanges","💜 Winning Report Prize (RP) — timer khatam hone par best score ke rank ke hisaab se","💜",50)}
+  <div class="card2" style="margin-top:10px"><b>⚡ Boost Score gauge (result screen)</b>
+    <div class="mut" style="margin:2px 0 6px;font-size:11px">Needle jis hisse par ruke, score utna guna ho jata hai (1 se 10 tak).</div>
+    ${["Bahar ke 2 hisse","Doosre 2 hisse","Teesre 2 hisse","Beech ka hissa"].map((l,i)=>inp(l+" (x)","config.boostMults."+i,"i",{w:70})).join("")}
+    <div class="mut" style="margin-top:4px">👉 Gauge: <b>${prv}</b></div></div>
+  <div class="mut" style="margin:12px 0 4px"><b>🎮 Har game ki setting</b></div>
+  ${order.map(g=>`<div class="card2" style="margin-top:6px"><b>${E(GAME_CANON[g].name)}</b>
+    ${inp("Prize pool (RP)","config.gamePools."+g,"i",{w:100})}
+    ${tg("⏱ Timer lagao","config.timedGames."+g,"")}
+    ${inp("Winning Report: Rank-1 score (0 = auto)","config.reportTop."+g,"i",{w:90})}</div>`).join("")}
+  <div class="mut" style="font-size:11px;margin-top:6px">Rank-1 score badalne par naya Winning Report agle tournament round se dikhta hai.</div>`;
 }
 function tLb(){
   const c = A.doc.config, mode = c.lbResetMode==="days"||c.lbResetMode==="interval" ? c.lbResetMode : "daily";
@@ -4343,7 +4381,7 @@ function tLb(){
   ${mode==="interval"?inp("Reset har (din)","config.lbResetIntervalDays","i",{w:80}):""}
   ${inp("🏆 Leaderboard list size (Top N players dikhenge)","config.lbTopN","i",{w:110})}
   <div class="mut" style="margin:4px 0 8px">Abhi: user ko <b>Top ${(parseInt(c.lbTopN,10)||100000).toLocaleString("en-IN")}</b> list dikhegi (100-100 karke "Aur dikhao"). Prize sirf neeche di gayi ranks ko milta hai.</div>
-  ${prizeRanges()}
+  ${prizeRanges("lbPrizeRanges","🪙 Leaderboard Prize (Coins) — roz reset par RP ranking ke hisaab se","🪙",1000)}
   <div class="mut" style="margin:14px 0 6px">Manual Override</div>
   <button class="b s wf" data-a="resetMyRp">Is device ka RP 0 karo</button>
   <div class="mut" style="margin-top:6px">Ban/Unban ab 👥 Users tab mein hai — sabhi users par lagu hota hai.</div>`;
@@ -4829,8 +4867,8 @@ const actions = {
     if(!/^\d{6}$/.test(c) || isNaN(v) || v<1) return flash("6-digit code aur RP daalo");
     A.doc.promos[c] = v; markDirty(); draw(); },
   delpc(el){ delete A.doc.promos[el.dataset.k]; markDirty(); draw(); },
-  addpr(){ const a = A.doc.config.lbPrizeRanges = A.doc.config.lbPrizeRanges||[]; const l = a.length ? (parseInt(a[a.length-1].t,10)||0) : 0; a.push({f:l+1,t:l+1,c:100}); markDirty(); draw(); },
-  delpr(el){ A.doc.config.lbPrizeRanges.splice(parseInt(el.dataset.i,10),1); markDirty(); draw(); },
+  addpr(el){ const k = (el&&el.dataset&&el.dataset.k)||"lbPrizeRanges"; const a = A.doc.config[k] = A.doc.config[k]||[]; const l = a.length ? (parseInt(a[a.length-1].t,10)||0) : 0; a.push({f:l+1,t:l+1,c:100}); markDirty(); draw(); },
+  delpr(el){ A.doc.config[(el.dataset.k)||"lbPrizeRanges"].splice(parseInt(el.dataset.i,10),1); markDirty(); draw(); },
   resetMyRp(){ if(S){ S.rp = 0; save(); flash("Is device ka RP 0 ho gaya"); } else flash("Pehle app mein login karo"); },
   copy(el){ try{ navigator.clipboard.writeText(el.dataset.t); flash("Copied"); }catch(e){ flash("Copy nahi hua"); } },
   wdload(){ loadWd(); },
