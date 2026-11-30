@@ -1809,7 +1809,7 @@ function estimateRank(myScore){
 let LBP = {n:50, far:0, list:null, at:0, busy:false, err:false, sig:"", payAt:0, payBusy:false};
 function lbpName(){ return (String(S&&S.name||"Player").trim().split(/\s+/)[0]||"Player").slice(0,14); }
 async function lbpPush(){
-  if(!SHEETS_URL || !S || S.isGuest || !acctOf(S.phone)) return;
+  if(!SHEETS_URL || !S || S.isGuest || !acctOf(S.phone) || !earnOk()) return;   // earn-OFF country: never listed on the leaderboard
   const rp = Math.max(0, Math.min(100000000, Math.floor(S.rp||0))), sig = rp+"|"+lbpName();
   if(sig===LBP.sig) return;
   try{ await commit("user", [wUpdate("lbp", S.phone, {uid:S.phone, name:lbpName(), rp}, {now:["updated"]})]); LBP.sig = sig; }catch(e){}
@@ -2255,7 +2255,7 @@ setInterval(()=>{
         LBP.payBusy = false;
         if(LBP.err || !LBP.list){ LBP.payAt = Date.now()+30000; return; }   // real data nahi mila: baad mein dobara try
         if(S.lastLbPayout === todayStr) return;
-        const bd = lbpBoard(), prize = (bd && bd.rank>=0) ? lbPrizeTable()[bd.rank+1] : 0;
+        const bd = lbpBoard(), prize = (earnOk() && bd && bd.rank>=0) ? lbPrizeTable()[bd.rank+1] : 0;
         if(prize){ S.coins = (S.coins||0)+prize; }
         S.rp = 0; // daily leaderboard reset
         S.lastLbPayout = todayStr; save(); lbpPush(); if(!$("#gm")) render();
