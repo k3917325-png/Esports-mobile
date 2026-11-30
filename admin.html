@@ -582,7 +582,7 @@ function feePctForMethod(method){ return appliedPct(method); }
 const now = () => Date.now(), MIN = 60000;
 function defaultConfig(){ return {
   rate: 1500, // coins per $1
-  minWithdrawUsd: 1.32, maxWithdrawUsd: 10, minWithdrawUsdPrem: 1.32, maxWithdrawUsdPrem: 10, // *Prem = premium countries ke liye alag limit
+  minWithdrawUsd: 1.32, maxWithdrawUsd: 10,
   wdMaxPerDay: 1, // din mein max kitni baar withdrawal kar sakta hai
   supportTicketOn: true, supportLinks: [], // Support Team / Social links: [{id,platform,url}] - admin panel se add/manage hote hain
   legalUrl: "https://astonishing-biscochitos-6e3bd9.netlify.app", // hosted T&C/Privacy Policy public page (Play Console submission ke liye)
@@ -629,7 +629,7 @@ function defaultConfig(){ return {
     100,100,100,100,100,100,100,100,100,100,
     65,65,65,65,65,65,65,65,65,65];
     const t = {}; p.forEach((v,i)=>t[i+1]=v); return t; })(),
-  rpPerCent: 100000, rpCoins: 15, premiumCountries: ["US","CA","GB","AU","NZ","DE","CH","NO","SE"], rpPremiumUsd: 0.10, premium2Countries: [], runScore: 100, runMins: 2, runRp: 5000, runRpScore: 50, // rpPerCent RP = rpCoins coins (shown on the Games screen; admin can change). 15 coins = $0.01 at the default rate
+  rpPerCent: 100000, rpCoins: 15, runScore: 100, runMins: 2, runRp: 5000, runRpScore: 50, // rpPerCent RP = rpCoins coins (shown on the Games screen; admin can change). 15 coins = $0.01 at the default rate
   dailyBonusRp: 500,
   dailyBonusIntervalDays: 1, // 1=roz, 2=har 2 din mein ek baar, 3=har 3 din mein ek baar, etc.
   dailyBonusTimeEnabled: false, dailyBonusTimeStart: "18:00", dailyBonusTimeEnd: "22:00", // sirf is window mein claim available
@@ -647,24 +647,9 @@ function defaultConfig(){ return {
   payoutWebhookUrl: ""
 }; }
 function cfg(){ return RCFG || (S && S.config) || defaultConfig(); }
-function tierCountries(c, t){ c = c || cfg(); const a = t===2 ? c.premium2Countries : c.premiumCountries; return ((a===undefined||a===null) ? (t===2 ? [] : ["US","CA","GB","AU","NZ","DE","CH","NO","SE"]) : a).map(x=>String(x).toUpperCase()); }
-function tierOfCc(cc, c){ cc = String(cc||"").toUpperCase(); if(!cc) return 0; if(tierCountries(c,2).includes(cc)) return 2; if(tierCountries(c,1).includes(cc)) return 1; return 0; }
-function wdTier(){ return tierOfCc(pvCc() || String(window.wdIpCc||(S&&S.countryId)||"").toUpperCase()); }
-function wdIsPrem(){ return wdTier()>0; }
-/* per-group settings: Normal = config.<key>, Premium (1) / Premium 2 (2) = config.tiers.t1 / t2.<key> (empty -> falls back to the normal value) */
+/* withdrawal / game settings: one rule for every country */
 const TIER_BASE = {minUsd:"minWithdrawUsd", maxUsd:"maxWithdrawUsd", perDay:"wdMaxPerDay", timeOn:"wdTimeEnabled", timeStart:"wdTimeStart", timeEnd:"wdTimeEnd", daysOn:"wdDaysEnabled", days:"wdDays", presetAmounts:"presetAmounts", rpPer:"rpPerCent", runScore:"runScore", runMins:"runMins", runRp:"runRp", runRpScore:"runRpScore"};
-const TIER_LEGACY = {rpUsd:"rpPremiumUsd", minUsd:"minWithdrawUsdPrem", maxUsd:"maxWithdrawUsdPrem"};
-function tv(k, t, c){
-  c = c || cfg(); t = t===undefined ? wdTier() : t;
-  if(t>0){
-    let v = ((c.tiers||{})["t"+t]||{})[k];
-    if((v===undefined||v===null||v==="") && t===1 && TIER_LEGACY[k]) v = c[TIER_LEGACY[k]];
-    const num = (k==="minUsd"||k==="maxUsd"||k==="perDay"||k==="rpPer"||k==="runScore"||k==="runMins"||k==="runRp"||k==="runRpScore");
-    const ok = !(v===undefined||v===null||v==="") && !(num && !(Number(v)>0)) && !(k==="presetAmounts" && !(Array.isArray(v)&&v.length)) && !(k==="days" && !Array.isArray(v));
-    if(ok) return v;
-  }
-  return TIER_BASE[k] ? c[TIER_BASE[k]] : undefined;
-}
+function tv(k){ return cfg()[TIER_BASE[k]]; }
 function minUsd(){ return tv("minUsd"); }
 function maxUsd(){ return tv("maxUsd"); }
 function minCoins(){ return Math.round(minUsd()*cfg().rate); }
@@ -1044,8 +1029,7 @@ const FBA = {
     const lblk = loginOn ? Array.from(new Set((doc.config.blockedLoginCountries||[]).map(cleanCc).filter(Boolean))) : [];
     await commit("admin",[wUpdate("config","app",{json, unityAds: wantUnity?"ON":"OFF"},{now:["updated"]}), wUpdate("config","blocked",{list:blk, loginList:lblk},{now:["updated"]}), wUpdate("config","geo",{earnOff, is_earning_allowed_false:earnOff},{now:["updated"]}), wUpdate("config","fees",{pct:feeMap(doc.config)},{now:["updated"]}),
       (()=>{ const c = doc.config, rate = Math.max(1, Math.round(Number(c.rate)||1500)); return wUpdate("config","wdlimits",{rate, minCoins:Math.max(1,Math.round((Number(c.minWithdrawUsd)||1.32)*rate)), maxCoins:Math.max(1,Math.round((Number(c.maxWithdrawUsd)||10)*rate)), usdToInr:Math.max(1,Number(c.usdToInr)||83),
-        pMinCoins:Math.max(1,Math.round((tv("minUsd",1,c)||1.32)*rate)), pMaxCoins:Math.max(1,Math.round((tv("maxUsd",1,c)||10)*rate)), p2MinCoins:Math.max(1,Math.round((tv("minUsd",2,c)||1.32)*rate)), p2MaxCoins:Math.max(1,Math.round((tv("maxUsd",2,c)||10)*rate)),
-        prem:tierCountries(c,1).filter(x=>tierOfCc(x,c)===1).slice(0,60), prem2:tierCountries(c,2).slice(0,60)},{now:["updated"]}); })(),
+        prem:[], prem2:[]},{now:["updated"]}); })(),
       wUpdate("config","flags",{maintenance:doc.config.maintenanceOn===true, vpnBlock: wdOn && doc.config.vpnBlock!==false, oneDevice: doc.config.oneDeviceOn !== false, minVer: doc.config.forceUpdateOn===true ? Math.max(0,Math.floor(Number(doc.config.minVersion)||0)) : 0},{now:["updated"]}),
       auditW("settings saved","config","maintenance="+(doc.config.maintenanceOn===true?"ON":"off")+" • force-update="+(doc.config.forceUpdateOn===true?"ON(min v"+doc.config.minVersion+")":"off")+" • blocked countries="+blk.length)]);
     return {ok:true};
@@ -2149,16 +2133,10 @@ function claimBonus(){
 
 function left(end){ const s = Math.max(0, Math.floor((end-now())/1000)); return s>=3600 ? Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m" : Math.floor(s/60)+"m "+(s%60)+"s"; }
 function rpRate(){
-  const c = cfg(), rate = Number(c.rate)||1500;
-  const cc = pvCc() || String((S&&S.countryId)||window.wdIpCc||"").toUpperCase(), t = tierOfCc(cc);
-  if(t>0){
-    let usd = tv("rpUsd", t); usd = (usd===undefined||usd===null||usd==="") ? 0.10 : Math.max(0, Number(usd)||0);
-    const per = Math.max(1, Number(tv("rpPer", t))||100000);
-    return {per, co:usd*rate, prem:true, tier:t};
-  }
+  const c = cfg();
   const per = Math.max(1, Number(c.rpPerCent)||100000);
   const co = (c.rpCoins===undefined||c.rpCoins===null||c.rpCoins==="") ? 15 : Math.max(0, Number(c.rpCoins)||0);
-  return {per, co, prem:false, tier:0};
+  return {per, co};
 }
 function rpCoinsOf(rp){ const r = rpRate(); return (rp/r.per)*r.co; }
 /* ===== Geo-Control: earnings allowed per country (admin: Countries tab -> config.earnOffCountries; written to Firebase as config/blocked + config.app) ===== */
@@ -4067,7 +4045,7 @@ const A = {gc:{items:[], loaded:false, country:"US", denom:"", codes:"", showSol
 const PAYOUT_LIST = [["custom","Custom backend (gift card API / webhook)"]];
 try{ A.sent = JSON.parse(localStorage.getItem("adm_sent")||"{}") || {}; }catch(e){ A.sent = {}; }
 const CFG_TABS = ["games","lb","wal","prem","bonus","ads","info","ctry","promo","ctl"];
-const TABS = [["ctrl","🎛 Control Center"],["wd","💸 Withdrawals"],["gc","🎁 Gift Cards"],["rep","📊 Reports"],["users","👥 Users"],["games","🎮 Games"],["wal","💰 Wallet"],["prem","⭐ Premium"],["bonus","🎁 Bonus"],["ads","📺 Ads"],["info","📢 Notice & Links"],["ctry","🌍 Geo-Control"],["ctl","🛠 App Control"],["sup","🆘 Support"],["aud","🧾 Audit Log"]];
+const TABS = [["ctrl","🎛 Control Center"],["wd","💸 Withdrawals"],["gc","🎁 Gift Cards"],["rep","📊 Reports"],["users","👥 Users"],["games","🎮 Games"],["wal","💰 Wallet"],["prem","💜 RP Value"],["bonus","🎁 Bonus"],["ads","📺 Ads"],["info","📢 Notice & Links"],["ctry","🌍 Geo-Control"],["ctl","🛠 App Control"],["sup","🆘 Support"],["aud","🧾 Audit Log"]];
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const METHODS = ["GooglePlay","Amazon"];
 
@@ -4206,22 +4184,12 @@ async function call(action, extra){
     closeAdmin(); flash("Session expire — admin PIN se dobara kholo"); throw new Error("auth"); }
   return d;
 }
-function seedTiers(c){   // make every Premium / Premium 2 field explicit so what the admin sees is exactly what the app uses
-  c.tiers = c.tiers || {};
-  [1,2].forEach(t=>{
-    const o = c.tiers["t"+t] = c.tiers["t"+t] || {};
-    Object.keys(TIER_BASE).forEach(k=>{ if(o[k]===undefined || o[k]===null || o[k]==="" ){ const v = (t===1) ? tv(k,1,c) : tv(k,1,c); o[k] = Array.isArray(v) ? v.slice() : v; } });
-    if(o.rpUsd===undefined||o.rpUsd===null||o.rpUsd==="") o.rpUsd = (t===2 ? ((c.tiers.t1||{}).rpUsd) : c.rpPremiumUsd);
-    if(o.rpUsd===undefined||o.rpUsd===null||o.rpUsd==="") o.rpUsd = 0.10;
-  });
-  if(!Array.isArray(c.premium2Countries)) c.premium2Countries = [];
-}
 function buildDoc(r){
   const doc = (r && r.doc) || {};
   const ads = mergeDeep(defaultAdConfig(), doc.adConfig || {}); ads.unityOn = !(r && r.unityAds === "OFF");
   const promos = (doc.promos && typeof doc.promos === "object") ? doc.promos : (RPROMOS || {"111111":500,"222222":1000,"555555":2500,"999999":5000});
   const out = {config: mergeDeep(defaultConfig(), doc.config || {}), adConfig: ads, promos: JSON.parse(JSON.stringify(promos))};
-  seedTiers(out.config); const fi = out.config.fxInr = out.config.fxInr || {}; if(!(Number(fi.USD)>0)) fi.USD = FX_INR_DEF.USD; FX_CUR_LIST.forEach(k=>{ if(!(Number(fi[k])>0)) fi[k] = FX_INR_DEF[k]; }); out.config.usdToInr = Number(fi.USD); return out;
+  const fi = out.config.fxInr = out.config.fxInr || {}; if(!(Number(fi.USD)>0)) fi.USD = FX_INR_DEF.USD; FX_CUR_LIST.forEach(k=>{ if(!(Number(fi[k])>0)) fi[k] = FX_INR_DEF[k]; }); out.config.usdToInr = Number(fi.USD); return out;
 }
 async function login(pin){
   const _em = (($adm.querySelector("#admEmail")||{}).value||"").trim(); A.email = _em;
@@ -4307,12 +4275,8 @@ function table(prefix, n, label){
 
 /* ---------- tab bodies ---------- */
 function runRulesBlock(){
-  const c = A.doc.config;
-  const card = t => { const u = TIER_UI[t], g = k => t===0 ? "config."+TIER_BASE[k] : "config.tiers.t"+t+"."+k, d = t===0 ? c : c.tiers["t"+t];
-    return `<div class="card2" style="border-left:4px solid ${u.col};margin-top:8px"><b>${u.ic} ${u.name} countries</b>
-      ${inp("⏱ Timer (minutes)",g("runMins"),"n",{w:100})}
-      <div class="mut" style="margin-top:4px">👉 ${u.name} country ka user: game timer <b>${d.runMins||0} min</b></div></div>`; };
-  return `<div class="mut" style="margin:6px 0 2px"><b>⏱ Game Timer — jin games mein timer ON hai unka time (neeche "Har game ki setting" mein ON/OFF).</b> Timer khatam hote hi Winning Report ke rank ke hisaab se RP prize milta hai. Teen country groups ke liye alag. (Country kis group mein hai: "⭐ Premium" tab.)</div>${card(0)}${card(1)}${card(2)}`;
+  return `<div class="card2" style="margin-top:8px">${inp("⏱ Game Timer (minutes)","config.runMins","n",{w:100})}
+  <div class="mut" style="margin-top:4px">Jin games mein timer ON hai unka time (neeche "Har game ki setting" mein ON/OFF). Timer khatam hote hi Winning Report ke rank ke hisaab se RP prize milta hai.</div></div>`;
 }
 function tGames(){
   const c = A.doc.config; c.gamesOrder2 = gamesOrderAll(c); const order = c.gamesOrder2;
@@ -4386,39 +4350,16 @@ function tLb(){
   <button class="b s wf" data-a="resetMyRp">Is device ka RP 0 karo</button>
   <div class="mut" style="margin-top:6px">Ban/Unban ab 👥 Users tab mein hai — sabhi users par lagu hota hai.</div>`;
 }
-const TIER_UI = [{t:0,ic:"🌍",name:"Normal",col:"#6d2fe0"},{t:1,ic:"⭐",name:"Premium",col:"#f5a300"},{t:2,ic:"💎",name:"Premium 2",col:"#14b8a6"}];
-function premCount(){ const c = A.doc.config; return `(⭐ ${tierCountries(c,1).filter(x=>tierOfCc(x,c)===1).length} • 💎 ${tierCountries(c,2).length})`; }
-function premList(){
-  const c = A.doc.config, q = (A.pq||"").toLowerCase();
-  const list = COUNTRIES.filter(cn=>!q || cn.name.toLowerCase().includes(q) || cn.id.toLowerCase()===q);
-  list.sort((a,b)=>tierOfCc(b.id,c)-tierOfCc(a.id,c));
-  return list.map(cn=>{ const t = tierOfCc(cn.id,c), u = TIER_UI[t];
-    return `<div class="ar lb2"><span>${cn.flag} ${E(cn.name)} <span class="mut">(${E(cn.id)})</span></span><button class="b ${t===0?"s":"g"} sm" data-a="ptg" data-id="${cn.id}" style="${t===2?"background:#14b8a6;color:#fff":""}">${t===0?"Normal":u.ic+" "+u.name}</button></div>`; }).join("") || `<div class="mut">Koi country match nahi hua.</div>`;
-}
-function tierRpCard(t){
-  const c = A.doc.config, rate = Number(c.rate)||1500, u = TIER_UI[t], o = "config.tiers.t"+t, d = c.tiers["t"+t], per = Number(d.rpPer)||100000, usd = Number(d.rpUsd)||0;
-  return `<div class="card2" style="border-left:4px solid ${u.col};margin-top:10px"><b>${t+1}️⃣ ${u.ic} ${u.name} countries</b><div class="mut" style="margin:2px 0 6px">Neeche list mein jin countries ko ${u.ic} ${u.name} karoge, wahan ye rate lagega.</div>
-    ${inp("Itne RP (jaise 100000)",o+".rpPer","n",{w:110})}${inp("= itne dollar ($) — jaise 0.10",o+".rpUsd","n",{w:110})}
-    <div style="margin-top:6px"><b>👉 ${per.toLocaleString("en-IN")} RP = $${usd} = 🪙 ${Math.round(usd*rate)} coins</b> <span class="mut">(coin rate ${rate} coins = $1)</span></div></div>`;
-}
 function tPrem(){
   const c = A.doc.config, rate = Number(c.rate)||1500, per = Number(c.rpPerCent)||100000, co = (c.rpCoins===undefined||c.rpCoins===""||c.rpCoins===null)?15:Number(c.rpCoins);
-  return `<h3>⭐ Premium Countries & RP Value</h3>
-  <div class="mut" style="margin-bottom:10px">Yahan se tay hota hai ki kitne RP ke badle user ko kitne coins milenge. Teen group hain: <b>🌍 Normal</b> (sab countries), <b>⭐ Premium</b> aur <b>💎 Premium 2</b> (neeche list se chuno). Har group ka RP aur value alag set hota hai. Withdrawal ki settings <b>"💰 Wallet"</b> tab mein har group ki alag hain. Badalne ke baad <b>Save</b> dabao.</div>
-  <div class="card2" style="border-left:4px solid #6d2fe0"><b>1️⃣ 🌍 Normal countries (default)</b><div class="mut" style="margin:2px 0 6px">Jo country Premium list mein nahi hai, wahan ka rate.</div>
-    ${inp("Itne RP (jaise 100000)","config.rpPerCent","n",{w:110})}${inp("= itne Coins (jaise 15)","config.rpCoins","n",{w:110})}
-    <div style="margin-top:6px"><b>👉 ${per.toLocaleString("en-IN")} RP = 🪙 ${co} coins</b> <span class="mut">(≈ $${(co/rate).toFixed(3)})</span></div></div>
-  ${tierRpCard(1)}${tierRpCard(2)}
-  <h3 style="margin-top:16px;font-size:15px">Countries ka group chuno <span id="premCount" class="mut">${premCount()}</span></h3>
-  <div class="mut" style="margin-bottom:6px">Button dabate jao: Normal → ⭐ Premium → 💎 Premium 2 → Normal.</div>
-  <input id="pq" data-a2="pq" placeholder="Country search karo..." value="${E(A.pq||"")}">
-  <div id="premList" style="max-height:55vh;overflow-y:auto">${premList()}</div>`;
+  return `<h3>💜 RP Value</h3>
+  <div class="mut" style="margin-bottom:10px">Kitne RP ke badle kitne coins milenge — sabhi countries ke liye ek hi rate. Badalne ke baad <b>Save</b> dabao.</div>
+  <div class="card2">${inp("Itne RP (jaise 100000)","config.rpPerCent","n",{w:110})}${inp("= itne Coins (jaise 15)","config.rpCoins","n",{w:110})}
+    <div style="margin-top:6px"><b>👉 ${per.toLocaleString("en-IN")} RP = 🪙 ${co} coins</b> <span class="mut">(≈ $${(co/rate).toFixed(3)})</span></div></div>`;
 }
-function wdSection(t){
-  const u = TIER_UI[t], o = t===0 ? "config." : "config.tiers.t"+t+".", g = k => t===0 ? "config."+TIER_BASE[k] : o+k, d = t===0 ? A.doc.config : A.doc.config.tiers["t"+t];
-  const on = k => t===0 ? A.doc.config[TIER_BASE[k]] : d[k];
-  return `<div class="card2" style="border-left:4px solid ${u.col};margin-top:10px"><b>${u.ic} ${u.name} countries — Withdrawal</b>
-    <div class="mut" style="margin:2px 0 6px">${t===0?"Jo countries Premium list mein nahi hain.":`Sirf ${u.ic} ${u.name} countries ke liye.`}</div>
+function wdSection(){
+  const g = k => "config."+TIER_BASE[k], on = k => A.doc.config[TIER_BASE[k]];
+  return `<div class="card2" style="margin-top:10px"><b>💸 Withdrawal (sabhi countries)</b>
     ${inp("Min Withdraw ($)",g("minUsd"),"n",{w:100})}${inp("Max Withdraw ($)",g("maxUsd"),"n",{w:100})}
     ${inp("Max Withdrawals Per Day",g("perDay"),"i",{w:80})}
     ${tg("Withdrawal Timing Window",g("timeOn"),"0")}
@@ -4430,9 +4371,8 @@ function wdSection(t){
 }
 function tWal(){
   return `<h3>3️⃣ Wallet & Withdrawal Controls</h3>
-  ${inp("Coin Rate (coins = $1)","config.rate","n",{w:100})}<div class="mut" style="margin:6px 0 10px">💜 RP → Coin ki value aur ⭐ Premium countries ab alag tab <b>"⭐ Premium"</b> mein hain.</div>
-  <div class="mut" style="margin:6px 0 10px">Withdrawal ki settings teen group ke liye alag hain. Country kis group mein hai: <b>"⭐ Premium"</b> tab se tay hota hai.</div>
-  ${wdSection(0)}${wdSection(1)}${wdSection(2)}
+  ${inp("Coin Rate (coins = $1)","config.rate","n",{w:100})}<div class="mut" style="margin:6px 0 10px">💜 RP → Coin ki value <b>"💜 RP Value"</b> tab mein hai.</div>
+  ${wdSection()}
   <div class="mut" style="margin:12px 0 2px">🎁 Gift Card — sirf <b>Amazon</b> (sabhi countries)</div>
   ${tg("Amazon Gift Card ON/OFF","config.amazonEnabled","1")}
   <div class="mut" style="margin:8px 0 2px">🇮🇳 India Processing Fee (gift cards) — default OFF</div>
@@ -4727,10 +4667,8 @@ function tGc(){
   <div class="mut" style="margin-top:12px">✅ Bheje gaye cards: ${sold.length}</div>`;
 }
 function ctryTag(id){ const c = COUNTRIES.find(x=>x.id===String(id||"").toUpperCase()); return c ? `<span style="font-size:20px;vertical-align:middle">${c.flag}</span> ${E(c.name)} <span class="mut">(${E(c.id)})</span>` : E(id||"-"); }
-function userTier(x){ return tierOfCc(x.country, A.doc.config); }
-function userIsPrem(x){ return userTier(x)>0; }
 function userCard(x){
-  return `<div class="card2"><div class="ar"><b>${E(x.name||"-")}</b><span style="font-weight:700;text-align:right">${["","⭐ ","💎 "][userTier(x)]}${ctryTag(x.country)}</span></div>
+  return `<div class="card2"><div class="ar"><b>${E(x.name||"-")}</b><span style="font-weight:700;text-align:right">${ctryTag(x.country)}</span></div>
     <div class="g2"><div><div class="k">Gmail</div><div class="v">${E(x.email||"-")}</div></div><div><div class="k">Referral</div><div class="v">${E(x.code)}</div></div>
     <div><div class="k">Coins</div><div class="v">${E(x.coins)}</div></div><div><div class="k">RP</div><div class="v">${E(x.rp)}</div></div>
     <div><div class="k">Device</div><div class="v" style="font-size:12px">${E(x.device||"-")}</div></div>${x.flag?`<div style="grid-column:1/-1;color:#ffb020;font-size:12px">🚩 ${E(x.flag)}</div>`:""}<div><div class="k">First seen</div><div class="v" style="font-size:12px">${E(x.first)}</div></div><div><div class="k">Last seen</div><div class="v" style="font-size:12px">${E(x.last||"-")}</div></div></div>
@@ -4739,18 +4677,11 @@ function userCard(x){
     <button class="b ${x.banned?"g":"bad"} sm" data-a="ban" data-m="${E(x.mobile)}" data-b="${x.banned?0:1}">${x.banned?"Unban karo":"🚫 Ban karo"}</button></div></div>`;
 }
 function tUsers(){
-  const u = A.us, grp = u.grp || "all";
-  const prem = u.loaded ? u.items.filter(userIsPrem) : [], norm = u.loaded ? u.items.filter(x=>!userIsPrem(x)) : [];
-  const sect = (title, arr) => `<div style="margin:14px 0 6px;font-weight:800">${title} <span class="mut">(${arr.length})</span></div>` + (arr.length ? arr.map(userCard).join("") : `<div class="mut">Koi user nahi.</div>`);
-  let list = "";
-  if(!u.loaded) list = `<div class="mut">Loading...</div>`;
-  else if(grp==="prem") list = sect("⭐ Premium country users", prem);
-  else if(grp==="norm") list = sect("🌍 Normal country users", norm);
-  else list = sect("⭐ Premium country users", prem) + sect("🌍 Normal country users", norm);
+  const u = A.us;
+  const list = !u.loaded ? `<div class="mut">Loading...</div>` : (u.items.length ? u.items.map(userCard).join("") : `<div class="mut">Koi user nahi.</div>`);
   return `<h3>👥 Users (Database)</h3>
   <div class="ar"><input id="uq" data-a2="uq" placeholder="Naam ya number search" value="${E(u.q)}" style="margin:0"><button class="b sm" data-a="usearch">Search</button></div>
   <div class="mut" style="margin:6px 0">Total synced users: ${u.total}. Coins/RP user ke app se aaye hain (sirf dekhne ke liye — payout hamesha withdrawal request se hota hai).</div>
-  <div class="chips2"><button class="ch ${grp==="all"?"on":""}" data-a="ugrp" data-v="all">Sab (${u.loaded?u.items.length:0})</button><button class="ch ${grp==="prem"?"on":""}" data-a="ugrp" data-v="prem">⭐ Premium (${prem.length})</button><button class="ch ${grp==="norm"?"on":""}" data-a="ugrp" data-v="norm">🌍 Normal (${norm.length})</button></div>
   ${list}
   <div class="mut" style="margin:14px 0 4px">Number se seedha ban:</div>
   <div class="ar"><input id="banNum" placeholder="Gmail ya user ID" style="margin:0"><button class="b bad sm" data-a="banNum">Ban</button></div>`;
@@ -4812,7 +4743,6 @@ function onField(e, final){
 }
 $adm.addEventListener("input", e=>{
   const d = e.target.dataset || {};
-  if(d.a2 === "pq"){ A.pq = e.target.value; const l = $adm.querySelector("#premList"); if(l) l.innerHTML = premList(); return; }
   if(d.a2 === "cq"){ A.cq = e.target.value; const l = $adm.querySelector("#ctryList"); if(l) l.innerHTML = ctryList(); return; }
   if(d.a2 === "uq"){ A.us.q = e.target.value; return; }
   if(d.a2 === "gc"){ if(e.target.tagName!=="SELECT") A.gc[d.k] = e.target.value; return; }
@@ -4854,12 +4784,6 @@ const actions = {
   delsp(el){ A.doc.config.supportLinks.splice(parseInt(el.dataset.i,10),1); markDirty(); draw(); },
   pvset(){ const em = String(A.pvEm||"").trim().toLowerCase(), cc = String(A.pvCc||"").trim().toUpperCase(); if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(em) || !/^[A-Z]{2}$/.test(cc)) return flash("Sahi Gmail aur 2-letter country code daalo"); A.doc.config.previewHash = emHash(em); A.doc.config.previewCountry = cc; A.pvEm = ""; markDirty(); draw(); flash("Set ho gaya — ab Save dabao"); },
   pvclr(){ delete A.doc.config.previewHash; delete A.doc.config.previewCountry; A.pvEm = ""; A.pvCc = ""; markDirty(); draw(); flash("Preview band — Save dabao"); },
-  ugrp(el){ A.us.grp = el.dataset.v; draw(); },
-  ptg(el){ const id = el.dataset.id, c = A.doc.config, t = tierOfCc(id,c), nx = (t+1)%3;
-    let p1 = tierCountries(c,1).filter(x=>x!==id), p2 = tierCountries(c,2).filter(x=>x!==id);
-    if(nx===1) p1.push(id); if(nx===2) p2.push(id);
-    c.premiumCountries = p1; c.premium2Countries = p2; markDirty();
-    const l = $adm.querySelector("#premList"), st = l.scrollTop; l.innerHTML = premList(); l.scrollTop = st; const pc = $adm.querySelector("#premCount"); if(pc) pc.textContent = premCount(); },
   async livepreset(){ if(!await ask({title:"Live preset lagayein?", msg:"Sirf live countries Earn ON rahengi, baaki sab (India samet) Earn OFF ho jayengi.", ok:"Haan, lagao"})) return; A.doc.config.earnOffCountries = COUNTRIES.map(cn=>cn.id).filter(id=>!LIVE_CC.includes(id)); markDirty(); draw(); flash("Live preset laga — ab Save dabao"); },
   ctg(el){ const k = el.dataset.k, id = el.dataset.id; let a = (A.doc.config[k]||[]).slice(); a = a.includes(id) ? a.filter(x=>x!==id) : a.concat(id); A.doc.config[k] = a; markDirty();
     const l = $adm.querySelector("#ctryList"), st = l.scrollTop; l.innerHTML = ctryList(); l.scrollTop = st; },
