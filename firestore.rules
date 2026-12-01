@@ -1,4 +1,6 @@
 rules_version = '2';
+// GameNest Rewards - Firestore rules (v17: Amazon-gift-card-only withdrawals, real-player tournament board, no premium tiers)
+// After publishing: open the Admin panel and press Save once (it rewrites config/fees, config/wdlimits, config/flags, config/blocked).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -9,24 +11,33 @@ service cloud.firestore {
       && request.auth.token.firebase.sign_in_provider in ['google.com', 'password']
       && request.auth.token.email.matches('^[a-z0-9._]{6,40}@gmail[.]com$'); }
     function isCc(s) { return s is string && s.matches('^[A-Z]{2}$'); }
-    function feeDefault(m) { return m in ['UPI','Paytm','PhonePe','GooglePlay','Amazon','PhonePeGift'] ? 0 : 18; }
-    function feePct(m) { return exists(doc('config', 'fees')) ? get(doc('config', 'fees')).data.pct[m] : feeDefault(m); }
-    // v16 anti-cheat helpers. config/wdlimits is written by the admin panel on every Save (rate, minCoins, maxCoins, usdToInr).
-    // premium countries (config/wdlimits.prem) get their own min/max coins (pMinCoins / pMaxCoins); everyone else uses minCoins / maxCoins.
-    function isPremCc(c) { return exists(doc('config', 'wdlimits')) && ('prem' in get(doc('config', 'wdlimits')).data) && (c in get(doc('config', 'wdlimits')).data.prem); }
-    function minC(c) { return isPremCc(c) ? lim('pMinCoins', lim('minCoins', 1980)) : lim('minCoins', 1980); }
-    function maxC(c) { return isPremCc(c) ? lim('pMaxCoins', lim('maxCoins', 15000)) : lim('maxCoins', 15000); }
+    function doc(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+
+    // ---- admin-controlled limits (config/wdlimits is rewritten by the admin panel on every Save) ----
     function lim(k, d) { return exists(doc('config', 'wdlimits')) ? get(doc('config', 'wdlimits')).data.get(k, d) : d; }
-    // Max coin balance a normal account can hold by its age: 30000 start + 22000 per day (real earning is about 18000/day).
+    // Fee % for a method (config/fees.pct). Amazon gift card = 0 unless the admin turns the processing fee ON.
+    function feePct(m) { return exists(doc('config', 'fees')) ? get(doc('config', 'fees')).data.pct.get(m, 0) : 0; }
+    // Max coin balance an account can hold by its age: 30000 start + 22000 per day.
     function coinCap(first) { return 30000 + 22000 * ((request.time.toMillis() - first.toMillis()) / 86400000); }
-    function countryBlocked(c) { return exists(doc('config', 'blocked')) && (c in get(doc('config', 'blocked')).data.list); }
+    // config/blocked.list = withdrawal-blocked countries + every "Earn OFF" country; loginList = login-blocked countries
+    function countryBlocked(c) { return exists(doc('config', 'blocked')) && (c in get(doc('config', 'blocked')).data.get('list', [])); }
+    function loginBlocked(c) { return exists(doc('config', 'blocked')) && (c in get(doc('config', 'blocked')).data.get('loginList', [])); }
     function isDevice(s) { return s is string && s.matches('^[A-Za-z0-9-]{16,64}$'); }
+    // config/flags: maintenance mode, force-update (minVer), VPN block, one-phone-one-account
     function flagsOk(v) { return !exists(doc('config', 'flags'))
       || (get(doc('config', 'flags')).data.maintenance != true && v is int && v >= get(doc('config', 'flags')).data.minVer); }
     function vpnOk(rk) { return !exists(doc('config', 'flags')) || get(doc('config', 'flags')).data.get('vpnBlock', false) != true
       || !rk.matches('.*(VPN|PROXY|TOR|DATACENTER).*'); }
-    function loginBlocked(c) { return exists(doc('config', 'blocked')) && (c in get(doc('config', 'blocked')).data.get('loginList', [])); }
-    function doc(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function oneDevOn() { return !exists(doc('config', 'flags')) || get(doc('config', 'flags')).data.get('oneDevice', true) == true; }
+    // Upper bound of (local currency per 1 USD) used to sanity-check withdrawal amounts (generous caps, not the exact rates).
+    function fxMax(c) {
+      return c == 'INR' ? lim('usdToInr', 94)
+        : c == 'BRL' ? 9
+        : c == 'MYR' ? 7
+        : (c == 'AED' || c == 'SAR' || c == 'QAR') ? 6
+        : (c == 'CAD' || c == 'AUD' || c == 'SGD' || c == 'NZD') ? 2.5
+        : 1.6;
+    }
 
     match /config/{d} {
       allow get: if d == 'app' || d == 'blocked' || d == 'fees' || d == 'broadcast' || d == 'lb' || isAdmin();
@@ -38,22 +49,21 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // --- NEW: Unique Usernames Collection Rules ---
+    // Unique usernames
     match /names/{username} {
       allow get: if signedIn();
       allow list: if isAdmin();
-      // Naya naam tabhi banega jab wo pehle se exist na karta ho aur ownerUid match ho
-      allow create: if isGoogle() 
+      allow create: if isGoogle()
         && username.size() >= 3 && username.size() <= 40
         && !exists(doc('names', username))
         && request.resource.data.keys().hasOnly(['ownerUid', 'createdAt'])
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.createdAt == request.time;
-      // Sirf wahi user apna naam delete/update kar sakta hai jo uska owner ho
       allow delete: if isGoogle() && resource.data.ownerUid == request.auth.uid;
-      allow update: if false; // Naam direct update nahi hoga, delete karke naya create hoga
+      allow update: if false;
     }
 
+    // One phone = one account
     match /devices/{dev} {
       allow get: if signedIn();
       allow list: if isAdmin();
@@ -82,8 +92,7 @@ service cloud.firestore {
           && d.flag is string && d.flag.size() <= 80
           && d.ownerUid == request.auth.uid
           && d.seen == request.time
-          && existsAfter(doc('devices', d.device))
-          && getAfter(doc('devices', d.device)).data.mobile == m;
+          && (!oneDevOn() || (existsAfter(doc('devices', d.device)) && getAfter(doc('devices', d.device)).data.mobile == m));
       }
 
       allow create: if isGoogle() && m == request.auth.uid
@@ -93,7 +102,7 @@ service cloud.firestore {
         && request.resource.data.coins <= 30000
         && request.resource.data.first == request.time;
 
-      // v15: Play Store account-deletion requirement - the owner can delete their own profile document
+      // Play Store account-deletion requirement: the owner can delete their own profile
       allow delete: if isAdmin() || (isGoogle() && m == request.auth.uid);
 
       allow update: if isAdmin() || (isGoogle() && m == request.auth.uid
@@ -106,12 +115,13 @@ service cloud.firestore {
         && (request.resource.data.coins <= resource.data.coins || request.resource.data.coins <= coinCap(resource.data.first)));
     }
 
-    // v13: receipts written ONLY by the scheduled Cloud Function (Admin SDK bypasses rules); the owner can read them
+    // Daily leaderboard receipts: written ONLY by the scheduled Cloud Function (Admin SDK bypasses rules); the owner can read them
     match /users/{m}/payouts/{d} {
       allow get, list: if isAdmin() || (isGoogle() && m == request.auth.uid);
       allow write: if false;
     }
 
+    // Withdrawals per day counter (max 5/day, must be written together with the withdrawal itself)
     match /wdc/{m} {
       allow get: if signedIn() || isAdmin();
       allow create, update: if isGoogle() && m == request.auth.uid
@@ -131,16 +141,7 @@ service cloud.firestore {
         && getAfter(doc('withdrawals', request.resource.data.lastId)).data.uid == request.auth.uid;
     }
 
-    // Upper bound of (local currency per 1 USD) used to sanity-check withdrawal amounts (generous caps, not the exact rates).
-    function fxMax(c) {
-      return c == 'INR' ? lim('usdToInr', 83)
-        : c == 'BRL' ? 9
-        : c == 'MYR' ? 7
-        : (c == 'AED' || c == 'SAR' || c == 'QAR') ? 6
-        : (c == 'CAD' || c == 'AUD' || c == 'SGD') ? 2.5
-        : 1.6;
-    }
-
+    // Withdrawals: ONLY Amazon gift card (no UPI / PayPal / crypto / Google Play / PhonePe)
     match /withdrawals/{id} {
       allow list: if isAdmin();
       allow get: if isAdmin() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
@@ -159,11 +160,12 @@ service cloud.firestore {
         && vpnOk(request.resource.data.risk)
         && request.resource.data.status == 'Pending' && request.resource.data.txn == ''
         && request.resource.data.created == request.time
-        && request.resource.data.method in ['UPI','PayPal','Paytm','PhonePe','Binance','Bybit','GooglePlay','Amazon','PhonePeGift']
-        && request.resource.data.currency in ['INR','USD','USDT','GBP','EUR','CAD','AUD','CHF','AED','SAR','QAR','SGD','MYR','KWD','BHD','OMR','BRL']
-        && request.resource.data.coins is int && request.resource.data.coins >= minC(request.resource.data.country) && request.resource.data.coins <= maxC(request.resource.data.country)
+        && request.resource.data.method == 'Amazon'
+        && request.resource.data.currency in ['INR','USD','GBP','EUR','CAD','AUD','NZD','CHF','AED','SAR','QAR','SGD','MYR','KWD','BHD','OMR','BRL']
+        && request.resource.data.coins is int
+        && request.resource.data.coins >= lim('minCoins', 1980) && request.resource.data.coins <= lim('maxCoins', 15000)
         && request.resource.data.gross_amount <= (request.resource.data.coins / lim('rate', 1500)) * fxMax(request.resource.data.currency) * 1.03 + 1
-        && request.resource.data.applied_fee_percent == feePct(request.resource.data.method)
+        && request.resource.data.applied_fee_percent == feePct('Amazon')
         && request.resource.data.net_payable_amount >= 0 && request.resource.data.net_payable_amount <= 1000000
         && request.resource.data.gross_amount >= request.resource.data.net_payable_amount && request.resource.data.gross_amount <= 1000000
         && request.resource.data.tax_or_fee_deducted >= 0
@@ -172,16 +174,16 @@ service cloud.firestore {
         && request.resource.data.tax_or_fee_deducted * 100 - request.resource.data.gross_amount * request.resource.data.applied_fee_percent <= 150
         && request.resource.data.gross_amount * request.resource.data.applied_fee_percent - request.resource.data.tax_or_fee_deducted * 100 <= 150
         && request.resource.data.to is string && request.resource.data.to.size() >= 3 && request.resource.data.to.size() <= 128
-        && (!(request.resource.data.method in ['GooglePlay','Amazon','PhonePeGift']) || request.resource.data.to.matches('^[^\\s@]{1,64}@[^\\s@]{1,128}\\.[A-Za-z]{2,}$'))
-        && (request.resource.data.method != 'UPI' || request.resource.data.to.matches('^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,32}$'))
+        && request.resource.data.to.matches('^[^\\s@]{1,64}@[^\\s@]{1,128}\\.[A-Za-z]{2,}$')
         && !exists(doc('bans', request.resource.data.mobile))
         && get(doc('users', request.resource.data.mobile)).data.ownerUid == request.auth.uid
         && get(doc('users', request.resource.data.mobile)).data.device == request.resource.data.device
         && request.resource.data.coins <= get(doc('users', request.resource.data.mobile)).data.coins + 30000
-        && get(doc('devices', request.resource.data.device)).data.mobile == request.resource.data.mobile
+        && (!oneDevOn() || get(doc('devices', request.resource.data.device)).data.mobile == request.resource.data.mobile)
         && existsAfter(doc('wdc', request.resource.data.mobile))
         && getAfter(doc('wdc', request.resource.data.mobile)).data.lastId == id;
 
+      // Only the admin can approve / reject, and only a Pending request, and only these fields
       allow update: if isAdmin()
         && resource.data.status == 'Pending'
         && request.resource.data.status in ['Paid', 'Rejected']
@@ -225,7 +227,7 @@ service cloud.firestore {
       allow update: if isAdmin();
     }
 
-    // Real leaderboard: one doc per account (id == uid). Anyone signed in can read the top list; only the owner writes their own row.
+    // Real leaderboard (RP ranking): one doc per account (id == uid). Anyone signed in can read; only the owner writes their own row.
     match /lbp/{m} {
       allow get, list: if signedIn();
       allow create, update: if isGoogle() && m == request.auth.uid && isAcct(m)
@@ -234,6 +236,28 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 20
         && request.resource.data.rp is int && request.resource.data.rp >= 0 && request.resource.data.rp <= 100000000
         && request.resource.data.updated == request.time;
+      allow delete: if isAdmin() || (isGoogle() && m == request.auth.uid);
+    }
+
+    // Tournament board (Winning Report): tb/{tournamentId-roundEnd}/p/{uid} = one player's best score in that round.
+    // k = score*1e8 + (1e8 - ms into the round) -> higher score first, equal score = whoever reached it first.
+    // Anyone signed in reads the Top 50 (limit <= 50); a player writes only their own row, the score can only go up,
+    // and the row expires (exp) a few days after the round (turn on Firestore TTL for field "exp" on collection group "p").
+    match /tb/{round}/p/{m} {
+      allow get: if signedIn();
+      allow list: if signedIn() && request.query.limit <= 50;
+      allow create, update: if isGoogle() && m == request.auth.uid && isAcct(m)
+        && round.matches('^[0-9]{1,3}-[0-9]{12,14}$')
+        && request.resource.data.keys().hasOnly(['uid','name','score','k','exp'])
+        && request.resource.data.uid == m
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20
+        && request.resource.data.score is int && request.resource.data.score >= 1 && request.resource.data.score <= 50000000
+        && request.resource.data.k is int
+        && request.resource.data.k >= request.resource.data.score * 100000000
+        && request.resource.data.k <= request.resource.data.score * 100000000 + 100000000
+        && request.resource.data.exp is timestamp
+        && request.resource.data.exp > request.time && request.resource.data.exp < request.time + duration.value(5, 'd')
+        && (resource == null || request.resource.data.score >= resource.data.score);
       allow delete: if isAdmin();
     }
 
