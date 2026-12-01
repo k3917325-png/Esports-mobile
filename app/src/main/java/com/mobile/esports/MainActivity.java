@@ -55,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
     private static final int REQ_NOTIF_PERMISSION = 1001;
+    private static final int REQ_LOC = 1002;
 
     private AdHub hub;
     private FrameLayout bannerHolder;
@@ -139,6 +140,12 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
 
+            // Location: the web page asks for it with its own "Allow" popup (DeviceBridge.requestLocation); here just pass the OS state through.
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, android.webkit.GeolocationPermissions.Callback cb) {
+                cb.invoke(origin, hasLoc(), false);
+            }
+
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> request.grant(request.getResources()));
@@ -186,7 +193,35 @@ public class MainActivity extends AppCompatActivity {
 
     // ===================== Device binding + root check =====================
     /** JS-facing bridge: window.AndroidDevice.id() -> stable per-device, per-app hash (never the raw ANDROID_ID). */
+    private boolean hasLoc() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code != REQ_LOC) return;
+        final boolean ok = hasLoc();
+        final boolean blocked = !ok && !ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION);
+        webView.post(() -> webView.evaluateJavascript("window.__locResult&&window.__locResult(" + ok + "," + blocked + ")", null));
+    }
+
     private class DeviceBridge {
+        @JavascriptInterface public boolean hasLocation() { return hasLoc(); }
+        @JavascriptInterface public void requestLocation() {
+            runOnUiThread(() -> {
+                if (hasLoc()) { webView.evaluateJavascript("window.__locResult&&window.__locResult(true,false)", null); return; }
+                ActivityCompat.requestPermissions(MainActivity.this,
+                        new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+            });
+        }
+        @JavascriptInterface public void openLocationSettings() {
+            runOnUiThread(() -> { try { startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)); } catch (Exception e) {} });
+        }
+        @JavascriptInterface public void openAppSettings() {
+            runOnUiThread(() -> { try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception e) {} });
+        }
         /** Google sign-in: window.AndroidDevice.googleSignIn(webClientId) -> later window.__googleResult(idToken, error) */
         @JavascriptInterface
         public void googleSignIn(final String webClientId) {

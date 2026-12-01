@@ -3843,6 +3843,29 @@ function getGps(){
   });
 }
 const GPS_MSG = {denied:"❌ GPS / Location permission band hai. Phone Settings → App → Location → Allow karo, phir withdrawal karo.", off:"❌ Phone ka GPS (Location) OFF hai. Location ON karke dobara try karo.", timeout:"❌ GPS location nahi mil payi. Khule aasman mein location ON karke dobara try karo.", nosupport:"❌ Is app mein location access available nahi hai."};
+// Location popup: user taps "Allow" -> Android permission dialog (or Location settings if GPS is OFF), then withdrawal continues by itself
+function gpsAsk(why){
+  const dv = window.AndroidDevice, old = document.getElementById("gpsPop"); if(old) old.remove();
+  const o = document.createElement("div"); o.id = "gpsPop";
+  o.style.cssText = "position:fixed;inset:0;z-index:2147482600;background:#000000c0;display:flex;align-items:center;justify-content:center;padding:20px";
+  const off = why==="off";
+  o.innerHTML = `<div style="background:var(--card);border:1px solid var(--acc);border-radius:16px;padding:22px;max-width:330px;width:100%;text-align:center"><div style="font-size:40px">📍</div><h3 style="margin:6px 0">${off?"Location ON karo":"Location Allow karo"}</h3><div id="gpsTx" style="font-size:14px;line-height:1.5;margin-bottom:16px">${off?"Withdrawal ke liye phone ki Location (GPS) ON honi chahiye. Neeche button dabao, Location ON karke wapas aao.":"Withdrawal safe rakhne ke liye aapki location verify hoti hai. Neeche <b>Allow</b> dabao aur permission mein <b>Allow</b> chuno."}</div><button class="btn" id="gpsGo">${off?"📍 Location ON karo":"✅ Allow"}</button><button class="btn s" id="gpsNo" style="margin-top:8px">Baad mein</button></div>`;
+  document.body.appendChild(o);
+  const close = ()=>{ o.remove(); window.__locResult = null; document.removeEventListener("visibilitychange", back); };
+  const retry = ()=>{ close(); withdraw(); };
+  const back = ()=>{ if(!document.hidden && document.getElementById("gpsPop")) retry(); };
+  let blocked = off;
+  window.__locResult = (ok, bl)=>{ if(ok) return retry(); blocked = !!bl; const g = o.querySelector("#gpsGo"); if(bl){ o.querySelector("#gpsTx").textContent = "Permission band ho gayi hai. Settings kholo → Permissions → Location → Allow, phir wapas aao."; g.textContent = "⚙️ Settings kholo"; } };
+  o.querySelector("#gpsNo").onclick = close;
+  o.querySelector("#gpsGo").onclick = ()=>{
+    try{
+      if(!dv) return retry();   // normal browser: the browser asks by itself
+      if(off){ document.addEventListener("visibilitychange", back); return dv.openLocationSettings(); }
+      if(blocked){ document.addEventListener("visibilitychange", back); return dv.openAppSettings(); }
+      dv.requestLocation();
+    }catch(e){ retry(); }
+  };
+}
 function openExternalApp(pkg, fallback){
   pkg = String(pkg||"").trim(); fallback = String(fallback||"").trim();
   const store = /^https:\/\//i.test(fallback) ? fallback : (/^[a-zA-Z][\w.]{2,}$/.test(pkg) ? "https://play.google.com/store/apps/details?id="+pkg : "");
@@ -3899,7 +3922,7 @@ async function withdraw(){
   if(cfg().gpsRequired !== false){
     window.wdBusy = true; toast("GPS location check ho rahi hai...");
     try{ gpsOk = await getGps(); }finally{ window.wdBusy = false; }
-    if(!gpsOk.ok) return toast(GPS_MSG[gpsOk.why]||GPS_MSG.off, false);
+    if(!gpsOk.ok){ if(gpsOk.why==="denied" || gpsOk.why==="off") return gpsAsk(gpsOk.why); return toast(GPS_MSG[gpsOk.why]||GPS_MSG.off, false); }
   }
   // ---- 3) confirm ----
   { const bk = wdBreakup(c, window.opt); if(!(await wdConfirmBox(bk.html))) return; }
