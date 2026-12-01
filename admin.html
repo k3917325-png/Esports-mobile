@@ -496,7 +496,7 @@ const TERMS_HTML = `
 <p>Is app ka use karne ke liye user ki minimum age 18 years honi chahiye (ya kam age par parental guidance zaroori hai). Har user ko sirf ek (1) account rakhne ki permission hai — multiple accounts banana, fake details use karna, ya bots/automation ka use karna strictly prohibited hai aur isse account ban ho sakta hai.</p>
 <h3>2. RP Points & Reward Policy</h3>
 <p>RP (Reward Points) is app ke andar ki ek virtual in-app currency hai. Jab tak isse kisi reward (coins/cash/gift) ke roop mein claim na kiya jaye, RP ki koi real-world cash value nahi hai. Rewards, Leaderboard Ranks, aur RP points ko kisi bhi waqt change, adjust ya void karne ka right Admin/Management ke paas reserved hai.</p>
-<p><b>Free to play:</b> App mein koi deposit, entry fee ya in-app purchase nahi hai. Rewards promotional hote hain, ads se funded hain, aur fixed score milestones par milte hain — kisi dusre player se muqabla ya paise lagakar jeetne wala koi system nahi hai. Ye app gambling, betting ya real-money gaming nahi hai.</p>
+<p><b>Free to play:</b> App mein koi deposit, entry fee ya in-app purchase nahi hai. Rewards promotional hote hain, ads se funded hain, aur har tournament round mein score ke rank (Top 50) ke hisaab se milte hain — ye free ranking hai, paise lagakar jeetne ya betting jaisa koi system nahi hai. Ye app gambling, betting ya real-money gaming nahi hai.</p>
 <h3>3. Anti-Fraud & Cheating Policy</h3>
 <p>Auto-clickers, VPN, Proxy, Emulators, ya kisi bhi tarah ke app modification/hacking/cheating tools ka use strictly forbidden hai. Agar fraud ya cheating detect hoti hai to Admin bina kisi prior warning ke account suspend ya permanently ban kar sakta hai, aur saare earned RP/rewards void kiye ja sakte hain.</p>
 <h3>4. Taxes</h3>
@@ -613,7 +613,7 @@ function defaultConfig(){ return {
   lbResetMode: "daily", lbResetDays: [0,1,2,3,4,5,6], lbResetIntervalDays: 1, // mode: "daily" (har din), "days" (sirf selected weekdays par; 0=Sun...6=Sat), ya "interval" (har N din mein ek baar)
   lbTopN: 100000,
   lbPrizeRanges: [{f:1,t:1,c:13500},{f:2,t:2,c:6750},{f:3,t:3,c:4500},{f:4,t:5,c:2625},{f:6,t:10,c:1800},{f:11,t:20,c:1125},{f:21,t:35,c:900},{f:36,t:50,c:750}],
-  tourPrizeRanges: [{f:1,t:1,c:3000},{f:2,t:2,c:3000},{f:3,t:3,c:2000},{f:4,t:4,c:1000},{f:5,t:5,c:950},{f:6,t:6,c:800},{f:7,t:7,c:750},{f:8,t:8,c:700},{f:9,t:9,c:650},{f:10,t:10,c:500},{f:11,t:20,c:350},{f:21,t:30,c:200},{f:31,t:40,c:100},{f:41,t:50,c:65}],   // Winning Report RP prize per rank (admin editable)
+  tourPrizeRanges: [{f:1,t:1,c:3000},{f:2,t:2,c:2500},{f:3,t:3,c:2000},{f:4,t:4,c:1000},{f:5,t:5,c:950},{f:6,t:6,c:800},{f:7,t:7,c:750},{f:8,t:8,c:700},{f:9,t:9,c:650},{f:10,t:10,c:500},{f:11,t:20,c:350},{f:21,t:30,c:200},{f:31,t:40,c:100},{f:41,t:50,c:65}],   // Winning Report RP prize per rank (admin editable)
   outsideDiv: 4,   // Top 50 ke bahar: RP = score / outsideDiv (0 = koi RP nahi)
   boostMinSecs: 60,   // Boost Score button only appears after this many seconds of play (0 = always)
   boostMults: [2,3,4,5],   // Boost gauge: bahar ka hissa, doosra, teesra, beech ka (symmetric: x2 x3 x4 x5 x4 x3 x2)
@@ -1553,7 +1553,7 @@ function gamesOrderAll(c){ const o = ((c&&c.gamesOrder2)||[]).filter(g=>GAME_CAN
 function seedT(){
   const t = now(), c = cfg(), dur = (c.tourDurationMin||30)*MIN;
   const order = gamesOrderAll(c);
-  return order.filter(g=>GAME_CANON[g] && c.gamesEnabled[g]!==false).map(g=>({...GAME_CANON[g], pool:(c.gamePools&&c.gamePools[g])||GAME_CANON[g].pool, end:t+dur}));
+  return order.filter(g=>GAME_CANON[g] && c.gamesEnabled[g]!==false).map(g=>({...GAME_CANON[g], pool:(c.gamePools&&c.gamePools[g])||GAME_CANON[g].pool, end:slotEnd(dur), dur}));
 }
 const TCONF = {
   arctic:{emoji:"🚢",grad:"linear-gradient(135deg,#0e7490,#38bdf8)"},
@@ -1607,38 +1607,76 @@ const NAMES = ["ProGamer_X","NightWolf","AceHunter","SkyBlade","Rohit_YT","Clutc
   "RushHour","StormBreaker","LunarKnight","VenomStrike","EagleEye01","DarkPhoenix","ZeroCool","RapidFire","SilentKiller","TitanX",
   "FrostByte","BlazeRunner","KnightRider","ViperFang","SkullCrusher","AlphaWolf","RogueAce","CrimsonBlade","NovaStar","JetStreak",
   "HawkEye77","MaxPower","ChaosLord","SteelHeart","WildFire01","PhantomX","RapidRex","GoldenGun","IceBreaker","TurboCharge"];
-function genReport(t){
-  if(!S.reports || S.reportsV!==3){ S.reports = {}; S.reportsV = 3; }
-  if(!S.reports[t.id]){
-    let seed = t.id%1000+1;
-    const rnd = () => { seed = (seed*9301+49297)%233280; return seed/233280; };
-    const base = (({hoop:30,arctic:130,loop:110,colorbounce:28,bubble:120,drive:110,shooter:160,knife:18,blockmatch:450,dollar:32,candle:90,dollarbox:500,blockfit:150,tilematch:150,bricksmash:120,colortubes:150,bubbleshoot:130,zigzag:200})[t.g]||150)*1.5 || 150;
-    const top = Number((cfg().reportTop||{})[t.g])||0, bk = top>0 ? top/(base+15) : 1;   // admin: Rank-1 score for this game (0 = auto)
-    let sc = top>0 ? Math.round(top) : base + Math.floor(rnd()*30);
-    const list = [];
-    for(let i=0;i<50;i++){ list.push({name:NAMES[i], score:sc}); sc = Math.max(1, sc - Math.ceil(1+rnd()*(base*bk/22))); }
-    S.reports[t.id] = list; save();
-  }
-  return S.reports[t.id];
+// ---- Real-player tournament board: every player shares one round (epoch time-slot); best score per player in Firestore tb/{round}/p/{uid}
+const TB = {};
+const slotEnd = d => (Math.floor(now()/d)+1)*d;
+function tourDur(t){ if(t.manual){ const m = (cfg().manualTours||[]).find(x=>x.id===t.id); return ((m&&m.min)||60)*MIN; } return (cfg().tourDurationMin||30)*MIN; }
+const tbKey = t => t.id+"-"+t.end;
+const tbMs = t => Math.min(99999999, Math.max(0, now()-(t.end-(t.dur||0))));
+function tbMe(t){ const o = (S.tbBest||{})[t.id]; return o && o.rk===tbKey(t) ? o : null; }
+// k = score*1e8 + (1e8 - ms into round): higher score first; equal score -> the one who reached it first ranks higher
+function tbRec(t, sc){
+  if(!S || !t || !earnOk() || !(sc>0)) return; sc = Math.min(50000000, Math.floor(sc));
+  const r = S.tbBest || (S.tbBest = {}), rk = tbKey(t), o = r[t.id];
+  if(o && o.rk===rk && o.score>=sc) return;
+  r[t.id] = {rk, id:t.id, end:t.end, score:sc, k:sc*100000000+(100000000-tbMs(t)), sent:0};
+  save(); tbFlush();
+}
+let tbFl = false;
+async function tbFlush(){
+  if(tbFl || !SHEETS_URL || !S || S.isGuest || !acctOf(S.phone) || !earnOk()) return; tbFl = true;
+  try{
+    const L = Object.values(S.tbBest||{}).concat(S.settle||[]).filter(o=>!o.sent);
+    for(const o of L){
+      const f = toFields({uid:S.phone, name:lbpName(), score:o.score, k:o.k}); f.exp = {timestampValue:new Date(o.end+3*86400000).toISOString()};
+      await commit("user", [{update:{name:FS_DB()+"/tb/"+o.rk+"/p/"+S.phone, fields:f}}]); o.sent = 1; save();
+    }
+  }catch(e){}
+  tbFl = false;
+}
+async function tbQuery(rk){
+  const rows = await fs("user","POST","/tb/"+encodeURIComponent(rk)+":runQuery",{structuredQuery:{from:[{collectionId:"p"}], orderBy:[{field:{fieldPath:"k"},direction:"DESCENDING"}], limit:50}});
+  return rows.filter(r=>r.document).map(r=>fromDoc(r.document)).filter(Boolean);
+}
+async function tbFetch(t, maxAge){
+  if(Object.keys(TB).length>40) Object.keys(TB).forEach(k=>delete TB[k]);
+  const rk = tbKey(t), c = TB[rk] || (TB[rk] = {list:null, at:0, busy:false, err:false});
+  if(c.busy || Date.now()-c.at < maxAge || !SHEETS_URL || S.isGuest) return c; c.busy = true;
+  try{ await tbFlush(); c.list = await tbQuery(rk); c.err = false; }catch(e){ c.err = true; }
+  c.at = Date.now(); c.busy = false; return c;
+}
+function tbRows(t){
+  const c = TB[tbKey(t)], m = tbMe(t);
+  const all = ((c&&c.list)||[]).filter(e=>e.uid!==S.phone).concat(m ? [{uid:S.phone, name:lbpName(), score:m.score, k:m.k, me:1}] : []);
+  return all.sort((a,b)=>b.k-a.k).slice(0,50);
+}
+function tbRank(t, sc){   // rank of score sc right now among real players (0 = outside Top 50)
+  const c = TB[tbKey(t)], mk = sc*100000000+(100000000-tbMs(t)); let r = 1;
+  ((c&&c.list)||[]).forEach(e=>{ if(e.uid!==S.phone && e.k>mk) r++; });
+  return r>50 ? 0 : r;
 }
 function showReport(id){
-  const t = S.tours.find(x=>x.id===id); const list = genReport(t).slice();
-  const my = S.best[id]||0;
-  const tp = tourPrizes();
-  const rows = list.slice(0,50).map((e,i)=>{ const top3 = i<3;
-    const hit = my>=e.score, mine = hit&&(i===0||my<list[i-1].score);
-    return `<div class="lb" style="${mine?'border:1px solid var(--acc)':''}${top3?';padding:14px':''}">
-      <b style="${top3?'font-size:20px;color:var(--gold)':''}">${i+1}</b>
-      <span class="n" style="${top3?'font-size:16px':''}">Score ${e.score}+${mine?`<small style="display:block;font-size:11px;color:var(--acc);font-weight:700">👤 ${esc(lbpName())} (You)</small>`:""}</span>
-      <span class="p" style="${top3?'font-size:18px;font-weight:900':''}">${tp[i]?"💜 "+tp[i]:"-"}</span></div>`;
-  }).join("");
+  const t = S.tours.find(x=>x.id===id); if(!t) return;
   const o = document.createElement("div"); o.id = "rp";
   o.style.cssText = "position:fixed;inset:0;z-index:99;background:#00000080;display:flex;align-items:flex-end;justify-content:center";
   o.onclick = e => { if(e.target===o) o.remove(); };
+  document.body.appendChild(o); tbPaint(t);
+  tbFetch(t, 20000).then(()=>{ if($("#rp")) tbPaint(t); });
+}
+function tbPaint(t){
+  const o = $("#rp"); if(!o) return;
+  const c = TB[tbKey(t)], all = tbRows(t), tp = tourPrizes(), my = S.best[t.id]||0;
+  const rows = Array.from({length:50},(_,i)=>{ const e = all[i], top3 = i<3;
+    return `<div class="lb" style="${e&&e.me?'border:1px solid var(--acc)':''}${top3?';padding:14px':''}">
+      <b style="${top3?'font-size:20px;color:var(--gold)':''}">${i+1}</b>
+      <span class="n" style="${top3?'font-size:16px':''}">${e ? esc(e.name||"Player")+(e.me?" (You)":"")+`<small style="display:block;font-size:11px;color:${e.me?'var(--acc)':'var(--muted)'};font-weight:700">🎯 Score ${e.score}</small>` : '<span style="opacity:.5">Open slot</span>'}</span>
+      <span class="p" style="${top3?'font-size:18px;font-weight:900':''}">${tp[i]?"💜 "+tp[i]:"-"}</span></div>`;
+  }).join("");
+  const st = !c || !c.at ? " • Board load ho raha hai..." : c.err ? " • Board abhi load nahi hua" : "";
+  const out = my>0 && !all.some(e=>e.me) ? `<div class="mut" style="margin-bottom:8px">Aapka score Top 50 ke bahar hai — abhi ke liye score ke hisaab se kam RP milega.</div>` : "";
   o.innerHTML = `<div style="background:var(--card);width:100%;max-width:440px;max-height:78vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px">
-    <div class="row" style="margin-bottom:10px"><h3 style="margin:0">🎯 ${esc(t.name)} - Score Milestones</h3><button class="btn s sm" onclick="document.getElementById('rp').remove()">✕</button></div>
-    <div class="mut" style="margin-bottom:8px">Itna score karo to itne RP milte hain — timer khatam hote hi aapke best score ke rank ka RP mil jata hai. Aapka best: <b>${my}</b></div>${rows}</div>`;
-  document.body.appendChild(o);
+    <div class="row" style="margin-bottom:10px"><h3 style="margin:0">🏁 ${esc(t.name)} - Winning Report</h3><button class="btn s sm" onclick="document.getElementById('rp').remove()">✕</button></div>
+    <div class="mut" style="margin-bottom:8px">Asli players ka live board — barabar score par jisne pehle kiya wo upar. Timer khatam hote hi aapke rank ka RP mil jata hai. Aapka best: <b>${my}</b>${st}</div>${out}${rows}</div>`;
 }
 function showPrizes(){
   const rows = tourPrizes().map((p,i)=>`<div class="lb"><b>${i+1}</b><span class="n">Winner</span><span class="p">💜 ${p} RP</span></div>`).join("");
@@ -1725,19 +1763,20 @@ function reconcileTours(){
   const enabled = cfg().gamesEnabled||{};
   // add newly-enabled games that aren't owned yet
   Object.values(GAME_CANON).forEach(c=>{
-    if(enabled[c.g]!==false && !S.tours.some(t=>t.id===c.id)){ S.tours.push({...c, pool:(cfg().gamePools&&cfg().gamePools[c.g])||c.pool, end:now()+(cfg().tourDurationMin||30)*MIN}); fixed = true; }
+    if(enabled[c.g]!==false && !S.tours.some(t=>t.id===c.id)){ S.tours.push({...c, pool:(cfg().gamePools&&cfg().gamePools[c.g])||c.pool, dur:tourDur(c), end:slotEnd(tourDur(c))}); fixed = true; }
   });
   // remove games the admin turned off
   const before = S.tours.length; S.tours = S.tours.filter(t=>enabled[t.g]!==false && GAME_CANON[t.g]); if(S.tours.length!==before) fixed = true;
   // admin changed the tournament duration -> apply it to all active tournaments' timers
-  if(S.tourDurApplied !== cfg().tourDurationMin){ S.tours.forEach(t=>{ t.end = now()+(cfg().tourDurationMin||30)*MIN; }); S.tourDurApplied = cfg().tourDurationMin; fixed = true; }
+  S.tours.forEach(t=>{ const D = tourDur(t); if(t.dur!==D){ t.dur = D; t.end = slotEnd(D); fixed = true; } });   // every player shares the same round (time-slot)
   // admin changed a game's prize pool -> sync it onto the live tournament
   S.tours.forEach(t=>{ if(!t.manual && GAME_CANON[t.g] && t.name!==GAME_CANON[t.g].name){ t.name = GAME_CANON[t.g].name; fixed = true; } });
   S.tours.forEach(t=>{ const p = cfg().gamePools && cfg().gamePools[t.g]; if(p && !t.manual && t.pool!==p){ t.pool = p; fixed = true; } });
   // admin-created manual tournaments: add new ones, drop the ones admin deleted
   const mts = (cfg().manualTours||[]).filter(m=>m && GAME_CANON[m.g] && enabled[m.g]!==false);
-  mts.forEach(m=>{ if(!S.tours.some(t=>t.id===m.id)){ S.tours.push({id:m.id, g:m.g, name:GAME_CANON[m.g].name, split:"Top 50", pool:m.pool, manual:true, end:now()+(m.min||60)*MIN}); fixed = true; } });
+  mts.forEach(m=>{ if(!S.tours.some(t=>t.id===m.id)){ S.tours.push({id:m.id, g:m.g, name:GAME_CANON[m.g].name, split:"Top 50", pool:m.pool, manual:true, dur:(m.min||60)*MIN, end:slotEnd((m.min||60)*MIN)}); fixed = true; } });
   const keep = S.tours.filter(t=>!t.manual || mts.some(m=>m.id===t.id)); if(keep.length!==S.tours.length){ S.tours = keep; fixed = true; }
+  S.tours.forEach(t=>{ if((S.best[t.id]||0)>0 && !tbMe(t)) tbRec(t, S.best[t.id]); });
   if(fixed) save();
 }
 applyRemoteToS();
@@ -1750,7 +1789,7 @@ function runTimeLbl(sec){ sec = sec===undefined ? runSecs() : sec; return Math.f
 function runMinsTxt(){ const m = runSecs()/60; return (Number.isInteger(m)?m:+m.toFixed(1))+" min"; }
 // Run end: score collected is always credited (Skip / close). "2X" = watch ad -> score & RP doubled. Leaderboard ranks by RP (more score = higher rank).
 // Reward = the Winning-Report rank prize for the score (same table the player sees under "Winning Report"). Only that rank's prize, nothing cumulative.
-function runRankOf(sc){ const l = genReport(G.t), i = l.findIndex(e=>sc>=e.score); return i<0 ? 0 : i+1; }   // 0 = outside Top 50
+function runRankOf(sc){ return tbRank(G.t, sc); }   // 0 = outside Top 50
 function runRankTxt(sc){ const r = runRankOf(sc); return r ? "Rank #"+r : "Top 50 se bahar"; }
 function x2Html(sc){ const s2 = sc*2; return '🎬 2X Score → '+s2+'<br><span style="font-size:12px;font-weight:800">'+runRankTxt(s2)+'</span>'; }
 function claimBase(){
@@ -1783,27 +1822,38 @@ function claimRun(){   // BOOST SCORE: needle stops on x2..x5 -> watch ad -> sco
   G.adBusy = true;
   watchAd("Ad khatam hone par aapka score x"+m+" ho jayega ("+sc2+")", ()=>{
     if(!G || G.claimed) return; G.adBusy = false; G.claimed = true;
-    S.best[G.t.id] = Math.max(S.best[G.t.id]||0, sc2); save(); try{ cloudScore(G.t, sc2, 2, G.elapsedSec||0.5); }catch(e){}
+    S.best[G.t.id] = Math.max(S.best[G.t.id]||0, sc2); save(); tbRec(G.t, sc2); try{ cloudScore(G.t, sc2, 2, G.elapsedSec||0.5); }catch(e){}
     const gsEl = $("#gs"); if(gsEl) gsEl.textContent = "Score: "+sc2; const skEl = $("#skipBtn"); if(skEl) skEl.style.display = "none";
     const bl = $(".bal"); if(bl) bl.textContent = balText();
     const sb = $("#runScore"); if(sb) sb.textContent = sc2; const rb = $("#runRp"); if(rb) rb.textContent = runRankOf(sc2)||"50+";
     const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.innerHTML = '<span class="bst-bt">✅ Score x'+m+'!</span>'; gToast("✅ Score x"+m+"! Timer khatam hote hi prize milega"); setTimeout(()=>{ if(G && G.claimed) closeGame(); }, 1800); }
   }, {onFail: ()=>{ if(G) G.adBusy = false; const b = $("#boostBtn"); if(b){ b.disabled = false; b.innerHTML = bstBtn("Boost Score"); } const sg = $("#bstSeg"+si); if(sg){ sg.setAttribute("stroke","#3b2e5a"); sg.setAttribute("stroke-width","1.5"); sg.setAttribute("fill",bstSegs()[si].c); } bstRun(); }});
 }
-function runReward(t, sc){
-  if(!earnOk() || sc<=0) return 0;
-  const list = genReport(t); let rank = list.findIndex(e=>sc>=e.score); if(rank===-1) rank = list.length;
-  const tp = tourPrizes();
-  if(rank<50) return tp[rank]||0;
+function rewardFor(rank, sc){   // rank 1..50 -> Winning-Report prize; 0 = outside Top 50
+  if(rank>0) return tourPrizes()[rank-1]||0;
   const dv = cfg().outsideDiv===undefined ? 4 : (Number(cfg().outsideDiv)||0);
   return dv>0 ? Math.max(5, Math.floor(sc/dv)) : 0;
 }
-function payoutTournament(t){   // timer ended: Top-50 prize for the best score of this round, paid once
-  if(!earnOk()) return 0;
-  const my = S.best[t.id]||0; if(my<=0) return 0;
-  const reward = runReward(t, my); if(reward<=0) return 0;
-  S.rp = (S.rp||0) + reward;
-  return reward;
+function runReward(t, sc){ return (!earnOk() || sc<=0) ? 0 : rewardFor(tbRank(t, sc), sc); }
+// timer ended: my best of that round is ranked against the real players' scores and the prize is paid once
+let tbSt = false, tbNext = 0;
+async function tbSettle(){
+  if(tbSt || !S || !(S.settle||[]).length || now()<tbNext) return; tbSt = true; tbNext = now()+15000; let tot = 0;
+  try{
+    await tbFlush();
+    for(const o of (S.settle||[]).slice()){
+      if(now() < o.end+20000) continue;
+      let rank = -1;
+      if(now() > o.end+2*86400000) rank = 0;   // old board may be gone: only the outside-Top-50 amount
+      else if(o.sent){ const list = await tbQuery(o.rk);
+        if(list.some(e=>e.uid===S.phone)){ rank = 1; list.forEach(e=>{ if(e.uid!==S.phone && e.k>o.k) rank++; }); if(rank>50) rank = 0; } }
+      if(rank<0) continue;
+      const r = earnOk() ? rewardFor(rank, o.score) : 0;
+      S.settle = S.settle.filter(x=>x!==o); if(r){ S.rp = (S.rp||0)+r; tot += r; } save();
+    }
+  }catch(e){}
+  tbSt = false;
+  if(tot){ try{ lbpPush(); }catch(e){} const bl = $(".bal"); if(bl) bl.textContent = balText(); try{ gToast("🏆 Tournament khatam! +"+tot+" RP mile"); }catch(e){} }
 }
 function balText(){ return `🪙 ${S.coins} | 💜 ${S.rp||0} RP`; }
 const LB_TOTAL = 10000000, LB_TOP_N = 100, LB_MAX = 6200, LB_MID = 5500, LB_MIN = 5;
@@ -2243,9 +2293,9 @@ function fmtCountdown(ms){
   return pad(h)+":"+pad(m)+":"+pad(sc2);
 }
 setInterval(()=>{
-  if(!S || !S.tours) return; let ch = false; const paid = [];
-  S.tours.forEach(t=>{ if(t.end<=now()){ { const pr = payoutTournament(t); if(pr) paid.push(pr); } S.best[t.id] = 0; if(S.playCount) S.playCount[t.id] = 0; if(S.reports) delete S.reports[t.id]; t.end = now()+(cfg().tourDurationMin||30)*MIN; ch = true; } });
-  if(paid.length){ save(); try{ lbpPush(); }catch(e){} const bl = $(".bal"); if(bl) bl.textContent = balText(); try{ gToast("🏆 Tournament khatam! +"+paid.reduce((a,b)=>a+b,0)+" RP mile"); }catch(e){} }
+  if(!S || !S.tours) return; let ch = false;
+  S.tours.forEach(t=>{ if(t.end<=now()){ const o = (S.tbBest||{})[t.id]; if(o){ S.settle = (S.settle||[]).concat([o]).slice(-8); delete S.tbBest[t.id]; } S.best[t.id] = 0; if(S.playCount) S.playCount[t.id] = 0; t.end = slotEnd(t.dur||tourDur(t)); ch = true; } });
+  if(ch) save(); if((S.settle||[]).length) tbSettle();
   const d = new Date(), todayStr = d.toDateString(), lbc = cfg();
   let lbDayOk;
   if(lbc.lbResetMode==="days"){
@@ -2285,6 +2335,7 @@ function playT(id){
   const t = S.tours.find(x=>x.id===id);
   if(!S.playCount) S.playCount = {};
   S.playCount[id] = (S.playCount[id]||0) + 1; save();
+  try{ tbFetch(t, 180000); }catch(e){}
   openGame(t);   // ads only on the 5000 RP claim
 }
 function showRewardedAd(t){ watchAd("Ad khatam hote hi game apne aap shuru hoga", ()=>openGame(t), {optional:true}); }
@@ -2546,7 +2597,7 @@ function arcticStep(){
   for(let k=0;k<5;k++){ x.strokeStyle = "rgba(255,255,255,"+(0.05+k*0.02)+")"; x.lineWidth = 2; x.beginPath();
     for(let px=0;px<=320;px+=8){ const py = 70+k*90 + Math.sin(px/38+tw*(1+k*0.2)+k)*7; if(px===0) x.moveTo(px,py); else x.lineTo(px,py); } x.stroke(); }
   G.tx = Math.max(24, Math.min(296, G.tx)); G.sx = G.tx; // character follows the finger instantly
-  if(Math.random() < 0.02+Math.min(0.035,G.score/2200)) G.ice.push({x:20+Math.random()*280,y:-30,r:12+Math.random()*12,v:2.5+Math.random()*1.4+G.score/300,rot:Math.random()*6.28,vr:(Math.random()-0.5)*0.04});
+  if(Math.random() < 0.014+Math.min(0.04,G.score/2000)) G.ice.push({x:20+Math.random()*280,y:-30,r:12+Math.random()*12,v:1.5+Math.random()*0.9+Math.min(5.5,G.score/130),rot:Math.random()*6.28,vr:(Math.random()-0.5)*0.04});
   G.ice.forEach(i=>{ i.y += i.v; i.rot += i.vr;
     x.save(); x.translate(i.x,i.y); x.rotate(i.rot);
     const g = x.createLinearGradient(-i.r,-i.r,i.r,i.r); g.addColorStop(0,"#ffffff"); g.addColorStop(0.6,"#bae6fd"); g.addColorStop(1,"#38bdf8");
@@ -2665,7 +2716,7 @@ function hoopStep(){
   // court floor
   const fl = x.createLinearGradient(0,450,0,480); fl.addColorStop(0,"#b45309"); fl.addColorStop(1,"#78350f"); x.fillStyle = fl; x.fillRect(0,452,320,28);
   x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 2; x.beginPath(); x.moveTo(0,452); x.lineTo(320,452); x.stroke();
-  G.hx = 160+Math.sin(G.frame/(G.score>=10?24:32))*(100+Math.min(50,G.score*3));
+  G.hph = (G.hph||0) + 1/Math.max(22, 48-G.score*0.7); G.hx = 160+Math.sin(G.hph)*(70+Math.min(80,G.score*2.5));   // slow start, hoop speeds up with score
   const hx = G.hx;
   // backboard
   glossRect(x,hx-38,42,76,50,8,"#f8fafc",12);
@@ -3396,7 +3447,7 @@ function bank(){
   const MAX_RATE = {arctic:9, hoop:7, loop:15, colorbounce:9, bubble:9, drive:15, shooter:16, knife:4, blockmatch:34, dollar:4, candle:30, dollarbox:130, blockfit:20, tilematch:25, bricksmash:40, colortubes:14, bubbleshoot:50};
   const cap = 100000;   // any score up to 1,00,000 is allowed
   const sc = Math.min(rawSc, cap);
-  S.best[id] = Math.max(S.best[id]||0, sc); save();
+  S.best[id] = Math.max(S.best[id]||0, sc); save(); tbRec(G.t, sc);
   G.elapsedSec = elapsedSec; cloudScore(G.t, sc, 1, elapsedSec);
   return sc;
 }
@@ -4322,8 +4373,8 @@ function tourBlock(){
   ${order.map(g=>`<div class="card2" style="margin-top:6px"><b>${E(GAME_CANON[g].name)}</b>
     ${inp("Prize pool (RP)","config.gamePools."+g,"i",{w:100})}
     ${tg("⏱ Timer lagao","config.timedGames."+g,"")}
-    ${inp("Winning Report: Rank-1 score (0 = auto)","config.reportTop."+g,"i",{w:90})}</div>`).join("")}
-  <div class="mut" style="font-size:11px;margin-top:6px">Rank-1 score badalne par naya Winning Report agle tournament round se dikhta hai.</div>`;
+  </div>`).join("")}
+  <div class="mut" style="font-size:11px;margin-top:6px">Winning Report ab asli players ke score se banta hai (barabar score par jisne pehle kiya wo upar).</div>`;
 }
 function tLb(){
   const c = A.doc.config, mode = c.lbResetMode==="days"||c.lbResetMode==="interval" ? c.lbResetMode : "daily";
