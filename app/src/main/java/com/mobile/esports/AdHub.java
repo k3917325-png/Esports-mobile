@@ -8,6 +8,7 @@ import android.widget.FrameLayout;
 import com.unity3d.mediation.*;
 import com.unity3d.mediation.banner.*;
 import com.unity3d.mediation.rewarded.*;
+import com.unity3d.mediation.interstitial.*;
 
 /**
  * Single ad source: Unity LevelPlay (mediation). Every other network (AdMob, AppLovin, Mintegral, Liftoff...) is
@@ -24,7 +25,7 @@ class AdHub {
 
     // ---- admin config (pushed from HTML) ----
     private boolean configured = false, on = true, lpOn = true, bannerOn = true, debug = false, consent = false;
-    private String lpKey = "", lpRewardedId = "", lpBannerId = "";
+    private String lpKey = "", lpRewardedId = "", lpBannerId = "", lpInterId = "";
     private boolean bannerWanted = false;
     private long lastRetry = 0;
 
@@ -60,6 +61,7 @@ class AdHub {
             lpKey = plc(o.optString("lpKey", ""));
             lpRewardedId = plc(o.optString("lpRewarded", ""));
             lpBannerId = plc(o.optString("lpBanner", ""));
+            lpInterId = plc(o.optString("lpInter", ""));
             debug = o.optBoolean("adDebug", false);
             configured = true;
         } catch (Exception e) { return; }
@@ -72,6 +74,7 @@ class AdHub {
 
     private String appKey() { return lpKey.isEmpty() ? act.getString(R.string.levelplay_app_key) : lpKey; }
     private String rewardedUnit() { return lpRewardedId.isEmpty() ? act.getString(R.string.levelplay_rewarded_id) : lpRewardedId; }
+    private String interUnitId() { return lpInterId.isEmpty() ? act.getString(R.string.levelplay_interstitial_id) : lpInterId; }
     private String bannerUnit() { return lpBannerId.isEmpty() ? act.getString(R.string.levelplay_banner_id) : lpBannerId; }
 
     private boolean lpUsable() { return on && lpOn && !appKey().isEmpty() && !rewardedUnit().isEmpty(); }
@@ -127,6 +130,7 @@ class AdHub {
 
     private void loadLp() {
         if (!lpReady) return;
+        loadInter();
         try {
             if (lpAd == null || !rewardedUnit().equals(lpAdUnit)) {
                 lpAdUnit = rewardedUnit();
@@ -149,6 +153,39 @@ class AdHub {
     private void lpResult(boolean ok) { String id = lpPendingId; lpPendingId = null; if (id != null) cb.done(id, ok); }
 
     private void showLp(final String id) { lpPendingId = id; lpEarned = false; try { lpAd.showAd(act); } catch (Throwable t) { lpResult(false); } }
+
+
+    // ================= interstitial (shown by the app's bottom bar, at most once every N minutes) =================
+    private LevelPlayInterstitialAd interAd; private String interUnit = ""; private volatile boolean interReady = false;
+
+    boolean interReady() { return interReady; }
+
+    private void loadInter() {
+        if (!lpUsable() || !lpReady || interUnitId().isEmpty()) return;
+        try {
+            if (interAd == null || !interUnitId().equals(interUnit)) {
+                interUnit = interUnitId(); interReady = false;
+                interAd = new LevelPlayInterstitialAd(interUnit);
+                interAd.setListener(new LevelPlayInterstitialAdListener() {
+                    @Override public void onAdLoaded(LevelPlayAdInfo info) { interReady = true; }
+                    @Override public void onAdLoadFailed(LevelPlayAdError error) { interReady = false; }
+                    @Override public void onAdDisplayed(LevelPlayAdInfo info) {}
+                    @Override public void onAdDisplayFailed(LevelPlayAdError error, LevelPlayAdInfo info) { interReady = false; act.runOnUiThread(() -> loadInter()); }
+                    @Override public void onAdClicked(LevelPlayAdInfo info) {}
+                    @Override public void onAdClosed(LevelPlayAdInfo info) { interReady = false; act.runOnUiThread(() -> loadInter()); }
+                    @Override public void onAdInfoChanged(LevelPlayAdInfo info) {}
+                });
+            }
+            if (!interAd.isAdReady()) interAd.loadAd(); else interReady = true;
+        } catch (Throwable t) { interReady = false; }
+    }
+
+    void showInterstitial() {
+        try {
+            if (interAd != null && interAd.isAdReady()) { interReady = false; interAd.showAd(act); }
+            else loadInter();
+        } catch (Throwable ignored) {}
+    }
 
     // ================= banner =================
     /** LevelPlay banner only (other networks are mediated inside LevelPlay). */

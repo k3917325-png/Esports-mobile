@@ -178,6 +178,8 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> hub.showRewarded(safeId));
         }
         @JavascriptInterface public boolean hasBanner() { return true; }
+        /** Bottom-bar interstitial: returns true when an ad was ready and is being shown. */
+        @JavascriptInterface public boolean showInterstitial() { final boolean r = hub.interReady(); runOnUiThread(() -> hub.showInterstitial()); return r; }
         @JavascriptInterface public void configure(final String json) { runOnUiThread(() -> hub.configure(json)); }
         @JavascriptInterface public void setBanner(final boolean on) { runOnUiThread(() -> hub.setBannerWanted(on)); }
     }

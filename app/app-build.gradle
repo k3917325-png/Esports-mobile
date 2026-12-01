@@ -7,6 +7,7 @@ def runNumber = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")   //
 def lpAppKey = System.getenv("LEVELPLAY_APP_KEY") ?: "2907ef07d"
 def lpRewarded = System.getenv("LEVELPLAY_REWARDED_ID") ?: "irnjcdz0cypidlpf"
 def lpBanner = System.getenv("LEVELPLAY_BANNER_ID") ?: "887gaulpsxvaj5e9"
+def lpInter = System.getenv("LEVELPLAY_INTERSTITIAL_ID") ?: ""   // optional: admin panel can also supply it
 
 android {
     namespace "com.mobile.esports"
@@ -21,6 +22,7 @@ android {
         resValue "string", "levelplay_app_key", lpAppKey
         resValue "string", "levelplay_rewarded_id", lpRewarded
         resValue "string", "levelplay_banner_id", lpBanner
+        resValue "string", "levelplay_interstitial_id", lpInter
     }
 
     signingConfigs {

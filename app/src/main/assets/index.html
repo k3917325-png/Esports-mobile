@@ -133,7 +133,7 @@ header{padding:16px 16px 8px}
 .tb{height:112px;position:relative}
 .play{background:linear-gradient(180deg,#ffd54a,#f59e0b);color:#3a1f00;box-shadow:0 6px 16px rgba(245,158,11,.4)}
 nav{margin:0 12px calc(8px + env(safe-area-inset-bottom,0px));padding:6px 4px;border-radius:22px;border:1px solid var(--line);box-shadow:0 10px 28px rgba(40,15,100,.3);background:var(--card)}
-nav button{border-radius:16px;padding:7px 2px;font-weight:700;transition:background .15s,color .15s}
+nav button{border-radius:16px;padding:7px 0;min-width:0;font-weight:700;white-space:nowrap;transition:background .15s,color .15s}
 nav button.on{background:linear-gradient(180deg,rgba(139,77,255,.22),rgba(139,77,255,.08));color:var(--acc)}
 nav span{font-size:20px;margin-bottom:1px}
 .lb{border:1px solid var(--line);border-radius:14px}
@@ -1286,8 +1286,8 @@ function mergeDeep(b, o){
   }
   return o === undefined ? b : o;
 }
-function defaultAdConfig(){ return {on:true, id:"", bannerId:"", interstitialId:"", rewardedId:"", network:"mediation", order:"levelplay", unityOn:true, bannerOn:true, rewardedOn:true, adDebug:false,
-  networks:{unity:{gameId:"",bannerId:"",interstitialId:"",rewardedId:""}, startio:{appId:""}, levelplay:{appKey:"",bannerId:"",rewardedId:""}},
+function defaultAdConfig(){ return {on:true, id:"", bannerId:"", interstitialId:"", rewardedId:"", network:"mediation", order:"levelplay", unityOn:true, bannerOn:true, rewardedOn:true, interOn:true, interMins:7, adDebug:false,
+  networks:{unity:{gameId:"",bannerId:"",interstitialId:"",rewardedId:""}, startio:{appId:""}, levelplay:{appKey:"",bannerId:"",rewardedId:"",interstitialId:""}},
   screens:{home:true,matches:true,promo:true,wallet:true,profile:true,game:true}}; }
 let RCFG = null, RADS = null, RPROMOS = null, lastRemoteJson = "";
 function setRemote(doc){
@@ -1637,7 +1637,7 @@ if(S && S.adConfig && !S.adConfig.networks){
   S.adConfig.networks = {
     unity: {gameId:"", bannerId:"", interstitialId:"", rewardedId:""},
     startio: {appId:""},
-    levelplay: {appKey:"", bannerId:"", rewardedId:""}
+    levelplay: {appKey:"", bannerId:"", rewardedId:"", interstitialId:""}
   };
   save();
 }
@@ -1667,12 +1667,20 @@ if(S && S.wd && S.wd.length && S.wd.some(w=>!w.id)){
   });
   S.wdSeq = seq; save();
 }
+let INTER_AT = Date.now();   // last interstitial (or app start)
+function interDue(){ const ac = (S && S.adConfig) || {}; if(!(window.AndroidAds && window.AndroidAds.showInterstitial) || ac.on===false || ac.unityOn===false || ac.interOn===false) return false; const m = Number(ac.interMins); return Date.now()-INTER_AT >= (m>0?m:7)*60000; }
+function navGo(k){   // bottom bar: Rankings / Redeem / Profile show an interstitial once every N minutes (admin: Ads tab)
+  const same = k==="board" ? (tab==="play" && sub==="board") : k==="play" ? (tab==="play" && sub!=="board") : tab===k;
+  if(!same && (k==="board" || k==="wallet" || k==="me") && interDue()){ try{ if(window.AndroidAds.showInterstitial()) INTER_AT = Date.now(); }catch(e){} }
+  if(k==="board"){ tab = "play"; sub = "board"; } else { tab = k; if(k==="play") sub = "matches"; }
+  render();
+}
 function pushAdCfg(){
   if(!(window.AndroidAds && window.AndroidAds.configure)) return;
   const a = RADS || (S && S.adConfig); if(!a) return;
   const n = a.networks || {}, u = n.unity || {}, st = n.startio || {}, lp = n.levelplay || {};
   try{ window.AndroidAds.configure(JSON.stringify({on:a.on!==false, unityOn:a.unityOn!==false, bannerOn:a.bannerOn!==false, rewardedOn:a.rewardedOn!==false, adDebug:a.adDebug===true,
-    unityGame:u.gameId||"", unityBanner:u.bannerId||"", unityRewarded:u.rewardedId||"", startId:st.appId||"", lpKey:lp.appKey||"", lpRewarded:lp.rewardedId||"", lpBanner:lp.bannerId||""})); }catch(e){}
+    unityGame:u.gameId||"", unityBanner:u.bannerId||"", unityRewarded:u.rewardedId||"", startId:st.appId||"", lpKey:lp.appKey||"", lpRewarded:lp.rewardedId||"", lpBanner:lp.bannerId||"", lpInter:lp.interstitialId||""})); }catch(e){}
 }
 function adBannerWanted(screen){ const a = RADS || (S && S.adConfig); if(!a) return false; return a.on!==false && a.bannerOn!==false && a.unityOn!==false && !(a.screens && a.screens[screen]===false); }
 function adBox(screen){
@@ -1859,7 +1867,7 @@ async function loginDone(g, ref, ip){
   const acc = loadAccounts()[g.uid];
   S = {name:g.name || g.email.split("@")[0] || "Player", phone:g.uid, email:g.email, cc:"", countryId:ip||"", coins:(acc?acc.coins||0:100 + (ref?50:0)), code:(acc&&acc.code)||("ESP"+Math.floor(1000+Math.random()*9000)), lastBonus:"", joined:{}, tours:seedT(), rp:0, best:{}, wd:[], streak:0,
     config: defaultConfig(), adConfig:{on:true, id:"", bannerId:"", interstitialId:"", rewardedId:"", network:"mediation",
-      networks:{unity:{gameId:"",bannerId:"",interstitialId:"",rewardedId:""}, startio:{appId:""}, levelplay:{appKey:"",bannerId:"",rewardedId:""}},
+      networks:{unity:{gameId:"",bannerId:"",interstitialId:"",rewardedId:""}, startio:{appId:""}, levelplay:{appKey:"",bannerId:"",rewardedId:"",interstitialId:""}},
       screens:{home:true,matches:true,promo:true,wallet:true,profile:true,game:true}}};
   applyRemoteToS(); reconcileTours();
   save(); tab="home"; render();
@@ -1914,7 +1922,7 @@ async function fbSignOutUser(){ FBS.user = null; try{ localStorage.removeItem("f
 function loginAsGuest(){
   S = {name:"Guest", phone:"", cc:"", isGuest:true, coins:100, code:"GUEST"+Math.floor(1000+Math.random()*9000), lastBonus:"", joined:{}, tours:seedT(), rp:0, best:{}, wd:[], streak:0,
     config: defaultConfig(), adConfig:{on:true, id:"", bannerId:"", interstitialId:"", rewardedId:"", network:"mediation",
-      networks:{unity:{gameId:"",bannerId:"",interstitialId:"",rewardedId:""}, startio:{appId:""}, levelplay:{appKey:"",bannerId:"",rewardedId:""}},
+      networks:{unity:{gameId:"",bannerId:"",interstitialId:"",rewardedId:""}, startio:{appId:""}, levelplay:{appKey:"",bannerId:"",rewardedId:"",interstitialId:""}},
       screens:{home:true,matches:true,promo:true,wallet:true,profile:true,game:true}}};
   // Guest coins/progress sirf is device/session tak hi rehte hain — koi phone number nahi, isliye accounts registry mein save nahi hota
   applyRemoteToS(); reconcileTours();
@@ -1949,7 +1957,7 @@ function render(){
   if(tab==="promo" || (!_eo && (tab==="wallet" || tab==="board"))) tab = "play";
   r.innerHTML = `<header><div class="logo">GAMENEST<span>REWARDS</span></div><div style="display:flex;align-items:center;gap:6px">${_eo?`<div class="bal">${balText()}</div>`:""}<button onclick="themeToggle()" aria-label="Theme" style="border:none;width:30px;height:30px;border-radius:50%;font-size:15px;background:${themeCur()==="dark"?"#3b2a6b":"#1e1b4b"};color:#fff;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.25)">${themeCur()==="dark"?"☀️":"🌙"}</button></div></header>
     <main id="view"></main>
-    <nav>${[["home","🏠","Home"],["play","🎮","Matches"],["board","🏆","Leaderboard"],["wallet","💰","Wallet"],["me","👤","Profile"]].filter(t=>_eo ? (t[0]!=="board" || cfg().lbOn!==false) : (t[0]!=="wallet" && t[0]!=="board")).map(t=>{ const on = t[0]==="board" ? (tab==="play" && sub==="board") : t[0]==="play" ? (tab==="play" && sub!=="board") : tab===t[0]; return `<button class="${on?"on":""}" onclick="${t[0]==="board"?"tab='play';sub='board'":"tab='"+t[0]+"'"+(t[0]==="play"?";sub='matches'":"")};render()"><span>${t[1]}</span>${t[2]}</button>`; }).join("")}</nav>`;
+    <nav>${[["home","🏠","Home"],["play","🎮","Play"],["board","🏆","Rankings"],["wallet","💰","Redeem"],["me","👤","Profile"]].filter(t=>_eo ? (t[0]!=="board" || cfg().lbOn!==false) : (t[0]!=="wallet" && t[0]!=="board")).map(t=>{ const on = t[0]==="board" ? (tab==="play" && sub==="board") : t[0]==="play" ? (tab==="play" && sub!=="board") : tab===t[0]; return `<button class="${on?"on":""}" onclick="navGo('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`; }).join("")}</nav>`;
   ({home,play,board,promo,wallet,me}[tab])();
 }
 
@@ -2168,7 +2176,7 @@ function board(chips){
 function play(){
   const v = $("#view");
   if(!(S&&S.countryId) && !window.wdIpCc){ ipCountry().then(cc=>{ if(cc && !window.wdIpCc){ window.wdIpCc = cc; if(tab==='play' && !$('#gm')) render(); } }).catch(()=>{}); }
-  const chips = `<div class="chips"><button class="chip ${sub!=="board"?"on":""}" onclick="sub='matches';render()">Tournaments</button>${cfg().lbOn!==false?`<button class="chip ${sub==="board"?"on":""}" onclick="sub='board';render()">Leaderboard</button>`:""}</div>`;
+  const chips = `<div class="chips"><button class="chip ${sub!=="board"?"on":""}" onclick="sub='matches';render()">Play</button>${cfg().lbOn!==false?`<button class="chip ${sub==="board"?"on":""}" onclick="sub='board';render()">Rankings</button>`:""}</div>`;
   if(!earnOk() || cfg().lbOn===false) sub = "matches";
   if(sub==="board") return board(chips);
   const ord = gamesOrderAll(cfg());
