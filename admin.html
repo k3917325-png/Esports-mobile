@@ -1066,6 +1066,7 @@ const FBA = {
       const y = +month.slice(0,4), m = +month.slice(5,7), s0 = new Date(`${month}-01T00:00:00+05:30`).getTime(), e0 = new Date(`${m===12?y+1:y}-${String(m===12?1:m+1).padStart(2,"0")}-01T00:00:00+05:30`).getTime();
       rows = rows.filter(r=>{ const t = new Date(r.created).getTime(); return t>=s0 && t<e0; });
     }
+    rows = rows.filter(r=>r.hidden!==true);   // admin "hide": removed from the panel, the user's own record stays
     rows.sort((a,b)=>String(b.created).localeCompare(String(a.created)));
     const flags = {};
     if(!month){ (await runQuery("admin",{from:[{collectionId:"users"}], where:{fieldFilter:{field:{fieldPath:"flag"}, op:"GREATER_THAN", value:{stringValue:""}}}, limit:500}).catch(()=>[])).forEach(u=>{ flags[u.mobile] = u.flag; }); }
@@ -1084,6 +1085,7 @@ const FBA = {
     }
     const counts = {Pending:0, Paid:0, Rejected:0};
     for(const s of Object.keys(counts)) counts[s] = await countQuery("admin",{from:[{collectionId:"withdrawals"}], where:fEq("status", s)});
+    (await runQuery("admin",{from:[{collectionId:"withdrawals"}], where:{fieldFilter:{field:{fieldPath:"hidden"}, op:"EQUAL", value:{booleanValue:true}}}, limit:5000}).catch(()=>[])).forEach(r=>{ if(counts[r.status]>0) counts[r.status]--; });
     const items = rows.map(r=>({time:istTime(r.created), mobile:r.mobile, email:r.email||"", country:r.country||"", ipCountry:r.ipCountry||"", risk:r.risk||"", to:r.to, coins:String(r.coins), status:r.status, txn:r.txn||"", id:r.id, method:r.method,
       net:Number(r.net_payable_amount!==undefined?r.net_payable_amount:r.net).toFixed(2), currency:r.currency, name:r.name||"", gross:Number(r.gross_amount!==undefined?r.gross_amount:r.gross).toFixed(2), pct:r.applied_fee_percent, taxFee:Number(r.tax_or_fee_deducted||0).toFixed(2), flag:flags[r.mobile]||"", sus:sus[r.mobile]||""}));
     return {ok:true, items, counts};
@@ -1213,6 +1215,19 @@ const FBA = {
     catch(e){ if(e.auth) throw e; return {ok:false, error:"update fail"}; }
     return {ok:true};
   },
+  async adminHide(b){   // Paid / Rejected only: hide from the admin panel (soft remove - the user's app still syncs the final status / refund)
+    const ids = (Array.isArray(b.ids)?b.ids:[]).map(String).filter(i=>/^WD\d{3,9}$/.test(i)).slice(0,200);
+    if(!ids.length) return {ok:false, error:"bad id"};
+    const done = [];
+    for(let i=0;i<ids.length;i+=20){
+      const part = ids.slice(i,i+20), docs = await Promise.all(part.map(id=>getDoc("admin","withdrawals",id).catch(()=>null)));
+      const ok = part.filter((id,k)=>docs[k] && (docs[k].status==="Paid"||docs[k].status==="Rejected"));
+      if(!ok.length) continue;
+      try{ await commit("admin", ok.map(id=>wUpdate("withdrawals",id,{hidden:true},{mask:["hidden"], exists:true}))); done.push(...ok); }
+      catch(e){ if(e.auth) throw e; return {ok:false, error:"hide fail", done}; }
+    }
+    return {ok:true, done};
+  },
   async adminUsers(b){
     const q = String(b.q||"").replace(/[^\w+ @.\-]/g,"").toLowerCase().trim();
     const rows = await runQuery("admin",{from:[{collectionId:"users"}], limit:500});
@@ -1286,7 +1301,7 @@ const FBA = {
     return {ok:true};
   }
 };
-const FB_ADMIN = new Set(["adminSummary","adminAudit","adminAdjust","adminBroadcast","adminTickets","adminTicketReply","adminReport","adminLogin","adminConfigGet","adminConfigSet","adminUnitySet","adminPayoutSet","adminList","adminSet","adminUsers","adminBan","adminGcList","adminGcAdd","adminGcDel","adminGcAssign"]);
+const FB_ADMIN = new Set(["adminSummary","adminAudit","adminAdjust","adminBroadcast","adminTickets","adminTicketReply","adminReport","adminLogin","adminConfigGet","adminConfigSet","adminUnitySet","adminPayoutSet","adminList","adminSet","adminHide","adminUsers","adminBan","adminGcList","adminGcAdd","adminGcDel","adminGcAssign"]);
 async function sheetsCall(body){   // legacy name kept: now talks to Firestore
   const f = FBA[body && body.action];
   if(!FB_READY) return {ok:false, error:"Firebase config set nahi hai"};
@@ -4583,6 +4598,7 @@ function wdCard(w){
   ${w.txn?`<div class="k">Transaction ID</div><div class="v" style="margin-bottom:8px">${E(w.txn)}</div>`:""}
   <div class="ar" style="justify-content:flex-start;flex-wrap:wrap">
     <button class="b s" data-a="copy" data-t="${E(w.to||w.email)}">📋 Copy Gmail</button>
+    ${w.status==="Paid"||w.status==="Rejected" ? `<button class="b bad" data-a="wdhide" data-id="${E(w.id)}">✖ Hatao</button>` : ""}
     ${w.status==="Pending" ? `<button class="b g" data-a="paid" data-id="${E(w.id)}" data-m="${E(w.mobile)}">✅ Approve</button><button class="b bad" data-a="rej" data-id="${E(w.id)}" data-m="${E(w.mobile)}">❌ Reject</button>` : ""}
   </div></div>`;
 }
@@ -4645,6 +4661,7 @@ function tWd(){
   const items = A.wd.items.filter(w=>f==="all"||w.status===f);
   return `<div class="ar"><span class="mut">Pending ${c.Pending||0} · Paid ${c.Paid||0} · Rejected ${c.Rejected||0}</span><button class="b s sm" data-a="wdload">Refresh</button></div>
   <div class="chips2">${["Pending","Paid","Rejected","all"].map(t=>`<button class="ch ${f===t?"on":""}" data-a="wdf" data-v="${t}">${t==="all"?"All":t}</button>`).join("")}</div>
+  ${(f==="Paid"||f==="Rejected") && items.length ? `<div class="ar" style="justify-content:flex-end;margin:6px 0"><button class="b bad sm" data-a="wdhideall">🧹 Ye saare ${items.length} ${f} hatao</button></div>` : ""}
   ${A.wd.loaded ? (items.length ? items.slice(0,150).map(wdCard).join("") : `<div class="mut" style="margin:14px 0">Koi request nahi hai</div>`) : `<div class="mut">Loading...</div>`}`;
 }
 A.rp = A.rp || (()=>{ const d = new Date(), pad = n=>String(n).padStart(2,"0"); const iso = x=>x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate()); return {from:iso(new Date(d.getFullYear(), d.getMonth(), 1)), to:iso(d), status:"", method:"", country:""}; })();
@@ -4801,6 +4818,14 @@ const actions = {
     if(!await ask({title:"Approve?", msg:`${el.dataset.id}: ${sym(w.currency)}${w.net||""} gift card ${w.to||w.email||""} par bhej diya? Approve ke baad user ke coins wapas nahi honge.`, ok:"✅ Approve"})) return;
     await setStatus(el.dataset.id, el.dataset.m, "Paid", "AMZ-"+el.dataset.id);
   },
+  async wdhide(el){
+    if(await ask({title:"Hatao?", msg:`${el.dataset.id} admin panel se hata dein? (User ke app me uska status waisa hi rahega.)`, ok:"✖ Hatao", bad:true})) await hideWd([el.dataset.id]);
+  },
+  async wdhideall(el){
+    const f = A.wd.filter, ids = (A.wd.items||[]).filter(w=>w.status===f).map(w=>w.id);
+    if(!ids.length || (f!=="Paid"&&f!=="Rejected")) return;
+    if(await ask({title:"Sab hatao?", msg:`${ids.length} ${f} requests admin panel se hata dein? (User ke app me status waisa hi rahega.)`, ok:"🧹 Haan, hatao", bad:true})) await hideWd(ids);
+  },
   async rej(el){
     if(await ask({title:"Reject?", msg:`${el.dataset.id} reject karna hai? User ke coins wapas ho jayenge.`, ok:"❌ Reject", bad:true})) await setStatus(el.dataset.id, el.dataset.m, "Rejected", "");
   },
@@ -4921,6 +4946,15 @@ function buildReport(kind, rows, f){
   const paid = rows.filter(x=>x.status==="Paid"); tot(paid, "TOTAL - SUCCESS only ("+paid.length+")");
   const sub = `Period: ${f.from} to ${f.to}  |  Status: ${f.status?STATUS_LABEL[f.status]:"All"}  |  Generated: ${istTime(Date.now())}  |  Total Gross / Total Tax-Fee / Total Net in summary rows below`;
   return {title, sub, head, rows:out, sum};
+}
+async function hideWd(ids){
+  try{
+    const d = await call("adminHide", {ids});
+    const gone = new Set((d && d.done) || []), c = A.wd.counts||{};
+    (A.wd.items||[]).forEach(w=>{ if(gone.has(w.id) && c[w.status]>0) c[w.status]--; });
+    A.wd.items = (A.wd.items||[]).filter(w=>!gone.has(w.id));
+    flash(d.ok ? `${gone.size} request hata di ✅` : (d.error||"Error")); draw();
+  }catch(e){ if(e.message!=="auth") flash("Network error"); }
 }
 async function setStatus(id, mobile, status, txn){
   A.busyWd = A.busyWd || {}; if(A.busyWd[id]) return; A.busyWd[id] = 1;
