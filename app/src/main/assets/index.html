@@ -3828,11 +3828,7 @@ async function wdDiag(w){   // which Firestore rule refused it (same checks as f
   // nothing obvious: show the server-side state the rules look at, so the exact failing clause can be found
   const ds = deviceId(), [u,dv,wc] = await Promise.all([getDoc("user","users",S.phone).catch(()=>null), getDoc("user","devices",ds).catch(()=>null), getDoc("user","wdc",S.phone).catch(()=>null)]);
   const j = a=>a.map(v=>v===undefined||v===null?"-":v).join("/");
-  let pr = "";   // replay the refused request against single-clause copies of the rule (firestore.rules /dbg) - a cross marks the failing clause
-  try{ const L = window.LAST_WD; if(L && L.id===w.id){
-    const gs = ["g0","g18","g20","g14"];
-    const res = await Promise.all(gs.map(g=>commit("user",[wUpdate("dbg/"+g+"/r", L.id, g==="g14"?L.wc:L.w, g==="g14"?{}:{exists:false, now:["created"]})]).then(()=>g.slice(1)+"✓",()=>g.slice(1)+"✗")));
-    pr = " | probe " + res.join(" "); } }catch(e){ pr = " | probe err"; }
+  const pr = "";
   return "server ne rok diya"+pr+" • debug: lim "+(lm?j([lm.rate,lm.minCoins,lm.maxCoins,lm.usdToInr]):"-")+" | fee "+(fe&&fe.pct?fe.pct.Amazon:"-")+" | flags "+(fl?j([fl.maintenance,fl.minVer,fl.vpnBlock,fl.oneDevice]):"-")+" | blk "+(bl?(bl.list||[]).length:"-")
     +" | user "+(u?j([u.coins,u.device===ds?"devOK":"devBAD",FBS.user&&u.ownerUid===FBS.user.uid?"ownOK":"ownBAD",u.banned]):"-")+" | devdoc "+(dv?(dv.mobile===S.phone?"OK":"BAD"):"-")+" | wdc "+(wc?j([wc.year,wc.month,wc.day,wc.count,wc.lastId]):"-")+" | v"+APP_VER+" | "+w.coins+"c "+Math.round(gross)+" "+cur+" pct"+w.pct;
 }

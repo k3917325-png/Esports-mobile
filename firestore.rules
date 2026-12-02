@@ -1,5 +1,5 @@
 rules_version = '2';
-// GameNest Rewards - Firestore rules v22
+// GameNest Rewards - Firestore rules v23
 // After publishing: open the Admin panel and press Save once (it rewrites config/fees, config/wdlimits, config/flags, config/blocked).
 service cloud.firestore {
  match /databases/{database}/documents {
@@ -153,6 +153,7 @@ service cloud.firestore {
    allow get: if isAdmin() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
    allow create: if isGoogle() && wdOk(request.resource.data, id)
     && getAfter(doc('wdc', request.resource.data.mobile)).data.lastId == id;
+   allow update: if isAdmin() && resource.data.status in ['Paid', 'Rejected'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden']) && request.resource.data.hidden == true;
    allow update: if isAdmin()
     && resource.data.status == 'Pending'
     && request.resource.data.status in ['Paid', 'Rejected']
@@ -215,17 +216,6 @@ service cloud.firestore {
     && request.resource.data.exp is timestamp
     && request.resource.data.exp > request.time && request.resource.data.exp < request.time + duration.value(5, 'd')
     && (resource == null || request.resource.data.score >= resource.data.score);
-   allow delete: if isAdmin();
-  }
-  match /dbg/{g}/r/{id} {
-   function d() { return request.resource.data; }
-   function wd() { return get(doc('wdc', request.auth.uid)).data; }
-   function today(x) { return x.year == request.time.year() && x.month == request.time.month() && x.day == request.time.day(); }
-   allow create: if (g == 'g0' && signedIn())
-    || (g == 'g18' && isGoogle())
-    || (g == 'g20' && isGoogle() && wdOk(d(), id))
-    || (g == 'g14' && isGoogle() && d().keys().hasOnly(['uid','year','month','day','count','lastId']) && d().uid == request.auth.uid && today(d()) && d().count >= 1 && d().count <= 5
-     && (!exists(doc('wdc', request.auth.uid)) ? d().count == 1 : (today(wd()) ? d().count == wd().count + 1 : d().count == 1)));
    allow delete: if isAdmin();
   }
   match /{other=**} { allow read, write: if false; }
