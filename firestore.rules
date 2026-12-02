@@ -1,5 +1,5 @@
 rules_version = '2';
-// GameNest Rewards - Firestore rules (v19 = v18 + temporary /dbg probes, INR cap never below Rs100/$ so a stale admin Save cannot block payouts; v17: Amazon-gift-card-only withdrawals, real-player tournament board, no premium tiers)
+// GameNest Rewards - Firestore rules (v20 = v18 + temporary /dbg probes, INR cap never below Rs100/$ so a stale admin Save cannot block payouts; v17: Amazon-gift-card-only withdrawals, real-player tournament board, no premium tiers)
 // After publishing: open the Admin panel and press Save once (it rewrites config/fees, config/wdlimits, config/flags, config/blocked).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -264,7 +264,12 @@ service cloud.firestore {
     // TEMPORARY diagnostics: the app replays a refused withdrawal against these single-clause copies of the real rule,
     // so the clause that fails shows up as a cross. Remove this block once withdrawals work.
     match /dbg/{g}/r/{id} {
-      allow create: if isGoogle() && (
+      allow create: if (g == 'g0' && signedIn())
+        || (g == 'g15' && signedIn() && request.auth.token.firebase.sign_in_provider in ['google.com', 'password'])
+        || (g == 'g16' && signedIn() && request.auth.token.email is string && request.auth.token.email_verified == true)
+        || (g == 'g17' && signedIn() && request.auth.token.email is string && request.auth.token.email.matches('^[a-z0-9._]{6,40}@gmail[.]com$'))
+        || (g == 'g18' && isGoogle())
+        || isGoogle() && (
            (g == 'g1'  && id.matches('^WD[0-9]{3,9}$') && request.resource.data.keys().hasOnly(['id','uid','mobile','email','country','ipCountry','appVer','risk','to','method','coins','gross_amount','tax_or_fee_deducted','net_payable_amount','applied_fee_percent','currency','name','status','txn','device','created']) && request.resource.data.id == id)
         || (g == 'g2'  && request.resource.data.uid == request.auth.uid && request.resource.data.mobile == request.auth.uid && request.resource.data.email == request.auth.token.email.lower())
         || (g == 'g3'  && isCc(request.resource.data.country) && request.resource.data.country == request.resource.data.ipCountry && !countryBlocked(request.resource.data.country))
