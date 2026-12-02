@@ -957,6 +957,7 @@ const FBA = {
     if(Math.abs(g2*pct/100 - tax) > 1.5) return bad("tax/fee calculation mismatch");
     const w = {id, uid, mobile:digits, email:String(FBUSER.email||"").slice(0,100), country, ipCountry:ipc, risk, to, method, coins, appVer:Math.max(0,Math.floor(Number(b.appVer)||0)), gross_amount:g2, tax_or_fee_deducted:tax, net_payable_amount:n2, applied_fee_percent:pct, currency:cur, name, status:"Pending", txn:"", device:dev};
     const wcDoc = {uid, year:now.getUTCFullYear(), month:now.getUTCMonth()+1, day:now.getUTCDate(), count, lastId:id};
+    window.LAST_WD = {id, w, wc:wcDoc};
     try{
       await commit("user", [wUpdate("withdrawals", id, w, {exists:false, now:["created"]}), wUpdate("wdc", digits, wcDoc, {})]);
     }catch(e){
@@ -3818,7 +3819,12 @@ async function wdDiag(w){   // which Firestore rule refused it (same checks as f
   // nothing obvious: show the server-side state the rules look at, so the exact failing clause can be found
   const ds = deviceId(), [u,dv,wc] = await Promise.all([getDoc("user","users",S.phone).catch(()=>null), getDoc("user","devices",ds).catch(()=>null), getDoc("user","wdc",S.phone).catch(()=>null)]);
   const j = a=>a.map(v=>v===undefined||v===null?"-":v).join("/");
-  return "server ne rok diya • debug: lim "+(lm?j([lm.rate,lm.minCoins,lm.maxCoins,lm.usdToInr]):"-")+" | fee "+(fe&&fe.pct?fe.pct.Amazon:"-")+" | flags "+(fl?j([fl.maintenance,fl.minVer,fl.vpnBlock,fl.oneDevice]):"-")+" | blk "+(bl?(bl.list||[]).length:"-")
+  let pr = "";   // replay the refused request against single-clause copies of the rule (firestore.rules /dbg) - a cross marks the failing clause
+  try{ const L = window.LAST_WD; if(L && L.id===w.id){
+    const gs = ["g1","g2","g3","g4","g5","g6","g7","g8","g9","g10","g11","g12","g13","g14"];
+    const res = await Promise.all(gs.map(g=>commit("user",[wUpdate("dbg/"+g+"/r", L.id, g==="g14"?L.wc:L.w, g==="g14"?{}:{exists:false, now:["created"]})]).then(()=>g.slice(1)+"✓",()=>g.slice(1)+"✗")));
+    pr = " | probe " + res.join(" "); } }catch(e){ pr = " | probe err"; }
+  return "server ne rok diya"+pr+" • debug: lim "+(lm?j([lm.rate,lm.minCoins,lm.maxCoins,lm.usdToInr]):"-")+" | fee "+(fe&&fe.pct?fe.pct.Amazon:"-")+" | flags "+(fl?j([fl.maintenance,fl.minVer,fl.vpnBlock,fl.oneDevice]):"-")+" | blk "+(bl?(bl.list||[]).length:"-")
     +" | user "+(u?j([u.coins,u.device===ds?"devOK":"devBAD",FBS.user&&u.ownerUid===FBS.user.uid?"ownOK":"ownBAD",u.banned]):"-")+" | devdoc "+(dv?(dv.mobile===S.phone?"OK":"BAD"):"-")+" | wdc "+(wc?j([wc.year,wc.month,wc.day,wc.count,wc.lastId]):"-")+" | v"+APP_VER+" | "+w.coins+"c "+Math.round(gross)+" "+cur+" pct"+w.pct;
 }
 const SHEET_STATUS = {Pending:"PENDING", Paid:"SUCCESS", Rejected:"REJECTED"};

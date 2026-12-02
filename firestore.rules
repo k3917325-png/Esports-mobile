@@ -1,5 +1,5 @@
 rules_version = '2';
-// GameNest Rewards - Firestore rules (v18, INR cap never below Rs100/$ so a stale admin Save cannot block payouts; v17: Amazon-gift-card-only withdrawals, real-player tournament board, no premium tiers)
+// GameNest Rewards - Firestore rules (v19 = v18 + temporary /dbg probes, INR cap never below Rs100/$ so a stale admin Save cannot block payouts; v17: Amazon-gift-card-only withdrawals, real-player tournament board, no premium tiers)
 // After publishing: open the Admin panel and press Save once (it rewrites config/fees, config/wdlimits, config/flags, config/blocked).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -258,6 +258,45 @@ service cloud.firestore {
         && request.resource.data.exp is timestamp
         && request.resource.data.exp > request.time && request.resource.data.exp < request.time + duration.value(5, 'd')
         && (resource == null || request.resource.data.score >= resource.data.score);
+      allow delete: if isAdmin();
+    }
+
+    // TEMPORARY diagnostics: the app replays a refused withdrawal against these single-clause copies of the real rule,
+    // so the clause that fails shows up as a cross. Remove this block once withdrawals work.
+    match /dbg/{g}/r/{id} {
+      allow create: if isGoogle() && (
+           (g == 'g1'  && id.matches('^WD[0-9]{3,9}$') && request.resource.data.keys().hasOnly(['id','uid','mobile','email','country','ipCountry','appVer','risk','to','method','coins','gross_amount','tax_or_fee_deducted','net_payable_amount','applied_fee_percent','currency','name','status','txn','device','created']) && request.resource.data.id == id)
+        || (g == 'g2'  && request.resource.data.uid == request.auth.uid && request.resource.data.mobile == request.auth.uid && request.resource.data.email == request.auth.token.email.lower())
+        || (g == 'g3'  && isCc(request.resource.data.country) && request.resource.data.country == request.resource.data.ipCountry && !countryBlocked(request.resource.data.country))
+        || (g == 'g4'  && request.resource.data.risk is string && request.resource.data.risk.size() <= 40 && flagsOk(request.resource.data.appVer) && vpnOk(request.resource.data.risk))
+        || (g == 'g5'  && request.resource.data.status == 'Pending' && request.resource.data.txn == '' && request.resource.data.created == request.time && request.resource.data.method == 'Amazon')
+        || (g == 'g6'  && request.resource.data.currency in ['INR','USD','GBP','EUR','CAD','AUD','NZD','CHF','AED','SAR','QAR','SGD','MYR','KWD','BHD','OMR','BRL'] && request.resource.data.coins is int)
+        || (g == 'g7'  && request.resource.data.coins >= lim('minCoins', 1980) && request.resource.data.coins <= lim('maxCoins', 15000))
+        || (g == 'g8'  && request.resource.data.gross_amount <= (request.resource.data.coins / lim('rate', 1500)) * fxMax(request.resource.data.currency) * 1.03 + 1)
+        || (g == 'g9'  && request.resource.data.applied_fee_percent == feePct('Amazon'))
+        || (g == 'g10' && request.resource.data.net_payable_amount >= 0 && request.resource.data.net_payable_amount <= 1000000
+              && request.resource.data.gross_amount >= request.resource.data.net_payable_amount && request.resource.data.gross_amount <= 1000000
+              && request.resource.data.tax_or_fee_deducted >= 0
+              && request.resource.data.tax_or_fee_deducted + request.resource.data.net_payable_amount - request.resource.data.gross_amount <= 0.011
+              && request.resource.data.gross_amount - request.resource.data.tax_or_fee_deducted - request.resource.data.net_payable_amount <= 0.011
+              && request.resource.data.tax_or_fee_deducted * 100 - request.resource.data.gross_amount * request.resource.data.applied_fee_percent <= 150
+              && request.resource.data.gross_amount * request.resource.data.applied_fee_percent - request.resource.data.tax_or_fee_deducted * 100 <= 150)
+        || (g == 'g11' && request.resource.data.to is string && request.resource.data.to.size() >= 3 && request.resource.data.to.size() <= 128
+              && request.resource.data.to.matches('^[^\\s@]{1,64}@[^\\s@]{1,128}\\.[A-Za-z]{2,}$'))
+        || (g == 'g12' && !exists(doc('bans', request.resource.data.mobile))
+              && get(doc('users', request.resource.data.mobile)).data.ownerUid == request.auth.uid
+              && get(doc('users', request.resource.data.mobile)).data.device == request.resource.data.device
+              && request.resource.data.coins <= get(doc('users', request.resource.data.mobile)).data.coins + 30000)
+        || (g == 'g14' && request.resource.data.keys().hasOnly(['uid','year','month','day','count','lastId'])
+              && request.resource.data.uid == request.auth.uid
+              && request.resource.data.year == request.time.year() && request.resource.data.month == request.time.month() && request.resource.data.day == request.time.day()
+              && request.resource.data.count >= 1 && request.resource.data.count <= 5
+              && (!exists(doc('wdc', request.auth.uid)) ? request.resource.data.count == 1
+                  : ((get(doc('wdc', request.auth.uid)).data.year == request.time.year() && get(doc('wdc', request.auth.uid)).data.month == request.time.month() && get(doc('wdc', request.auth.uid)).data.day == request.time.day())
+                      ? request.resource.data.count == get(doc('wdc', request.auth.uid)).data.count + 1
+                      : request.resource.data.count == 1)))
+        || (g == 'g13' && (!oneDevOn() || get(doc('devices', request.resource.data.device)).data.mobile == request.resource.data.mobile))
+      );
       allow delete: if isAdmin();
     }
 
