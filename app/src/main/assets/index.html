@@ -3830,7 +3830,7 @@ async function wdDiag(w){   // which Firestore rule refused it (same checks as f
   const j = a=>a.map(v=>v===undefined||v===null?"-":v).join("/");
   let pr = "";   // replay the refused request against single-clause copies of the rule (firestore.rules /dbg) - a cross marks the failing clause
   try{ const L = window.LAST_WD; if(L && L.id===w.id){
-    const gs = ["g0","g15","g16","g17","g18","g1","g2","g3","g4","g5","g6","g7","g8","g9","g10","g11","g12","g13","g14"];
+    const gs = ["g0","g18","g20","g14"];
     const res = await Promise.all(gs.map(g=>commit("user",[wUpdate("dbg/"+g+"/r", L.id, g==="g14"?L.wc:L.w, g==="g14"?{}:{exists:false, now:["created"]})]).then(()=>g.slice(1)+"✓",()=>g.slice(1)+"✗")));
     pr = " | probe " + res.join(" "); } }catch(e){ pr = " | probe err"; }
   return "server ne rok diya"+pr+" • debug: lim "+(lm?j([lm.rate,lm.minCoins,lm.maxCoins,lm.usdToInr]):"-")+" | fee "+(fe&&fe.pct?fe.pct.Amazon:"-")+" | flags "+(fl?j([fl.maintenance,fl.minVer,fl.vpnBlock,fl.oneDevice]):"-")+" | blk "+(bl?(bl.list||[]).length:"-")
