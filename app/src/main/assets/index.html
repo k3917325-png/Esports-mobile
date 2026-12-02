@@ -3689,7 +3689,16 @@ function rdCoins(local){ return Math.round(local/fxRate(userCur())*cfg().rate); 
 function rdList(){
   const cur = userCur(), mnC = minCoins(), mxC = maxCoins();
   const base = cur==="INR" ? [100,150,200,250,300,500,750,1000] : [1,2,3,4,5,6,7,8,9,10,15,20,25,30,40,50,75,100,150,200,250,300,500,1000];
-  let out = base.filter(v=>{ const c = rdCoins(v); return c>=mnC && c<=mxC; });
+  // Admin -> Wallet -> "Preset Withdrawal Amounts" (in USD) decides the chips once the admin changes it from the factory list
+  const pa = tv("presetAmounts"), custom = Array.isArray(pa) && pa.length && JSON.stringify(pa) !== JSON.stringify(defaultConfig().presetAmounts);
+  let out;
+  if(custom){
+    const fx = fxRate(cur), seen = {};
+    out = pa.map(d=>cur==="INR" ? Math.round(Number(d)*fx) : Math.round(Number(d)*fx*100)/100).filter(v=>v>0 && !seen[v] && (seen[v]=1)).sort((a,b)=>a-b).filter(v=>{ const c = rdCoins(v); return c>=mnC && c<=mxC; });
+    if(out.length>9) out = out.slice(0,9);
+    if(out.length) return out;
+  }
+  out = base.filter(v=>{ const c = rdCoins(v); return c>=mnC && c<=mxC; });
   if(!out.length) out = (tv("presetAmounts")||[]).map(d=>Math.round(d*fxRate(cur)*100)/100).filter(v=>{ const c = rdCoins(v); return c>=mnC && c<=mxC; });
   if(out.length>9) out = Array.from(new Set(Array.from({length:9},(_,i)=>out[Math.round(i*(out.length-1)/8)])));
   return out;
@@ -3821,7 +3830,7 @@ async function wdDiag(w){   // which Firestore rule refused it (same checks as f
   const j = a=>a.map(v=>v===undefined||v===null?"-":v).join("/");
   let pr = "";   // replay the refused request against single-clause copies of the rule (firestore.rules /dbg) - a cross marks the failing clause
   try{ const L = window.LAST_WD; if(L && L.id===w.id){
-    const gs = ["g1","g2","g3","g4","g5","g6","g7","g8","g9","g10","g11","g12","g13","g14"];
+    const gs = ["g0","g15","g16","g17","g18","g1","g2","g3","g4","g5","g6","g7","g8","g9","g10","g11","g12","g13","g14"];
     const res = await Promise.all(gs.map(g=>commit("user",[wUpdate("dbg/"+g+"/r", L.id, g==="g14"?L.wc:L.w, g==="g14"?{}:{exists:false, now:["created"]})]).then(()=>g.slice(1)+"✓",()=>g.slice(1)+"✗")));
     pr = " | probe " + res.join(" "); } }catch(e){ pr = " | probe err"; }
   return "server ne rok diya"+pr+" • debug: lim "+(lm?j([lm.rate,lm.minCoins,lm.maxCoins,lm.usdToInr]):"-")+" | fee "+(fe&&fe.pct?fe.pct.Amazon:"-")+" | flags "+(fl?j([fl.maintenance,fl.minVer,fl.vpnBlock,fl.oneDevice]):"-")+" | blk "+(bl?(bl.list||[]).length:"-")
