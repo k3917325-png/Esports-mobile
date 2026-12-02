@@ -3785,13 +3785,37 @@ async function sendWdToSheet(w){
     const d = await sheetsCall({action:"submit", device:deviceId(), requestId:w.id, mobile:w.mobile, country:w.country||"", ipCountry:w.ipCountry||"", risk:w.risk||"", to:w.to, method:w.method,
       coins:w.coins, appVer:APP_VER, pct:w.pct, net:fx(w.net), gross:fx(w.requested||w.net), currency:cur, name:S.name||""});
     if(d && d.ok){ w.sheetSent = true; w.sheetError = ""; }
-    else if(d && d.permanent && !w.sheetSent){ w.sheetError = d.error||"rejected"; w.status = "REJECTED"; wdRefund(w); }
+    else if(d && d.permanent && !w.sheetSent){ w.sheetError = d.error||"rejected"; wdFailed(w, w.sheetError); }
     else w.sheetError = (d && d.error) || "server error";
   }catch(e){ w.sheetError = "network"; }
   w.sending = false;
   save(); if(tab==="wallet" && typeof render==="function") render();
 }
 function wdRefund(w){ if(w.refunded) return; w.refunded = true; S.coins = (S.coins||0) + w.coins; }
+// A request the SERVER refused to accept never becomes a history entry (history "Rejected" = only when the admin rejects): coins + today's slot come back and the exact reason is shown.
+async function wdFailed(w, err){
+  S.wd = S.wd.filter(x=>x!==w); wdRefund(w);
+  if(S.wdCountDate === new Date().toDateString()) S.wdCountToday = Math.max(0,(S.wdCountToday||1)-1);
+  save(); render();
+  let why = String(err||"");
+  if(/server ne request reject/.test(why)){ try{ why = await wdDiag(w) || why; }catch(e){} }
+  blockPopup("Request submit nahi hui", why+" — coins aapke account mein hi hain, dobara try kar sakte ho.");
+}
+async function wdDiag(w){   // which Firestore rule refused it (same checks as firestore.rules)
+  const g = k=>getDoc("user","config",k).catch(()=>null), [lm,fe,bl,fl] = await Promise.all([g("wdlimits"),g("fees"),g("blocked"),g("flags")]), o = [];
+  const cur = w.cur||"INR", mult = w.cur ? (w.fx||fxRate(cur)) : (w.inrRate||usdInr()), gross = parseFloat(w.requested||w.net)*mult;
+  if(!lm) o.push("Firebase limits padh nahi payi — naye Firestore rules publish karo");
+  else{
+    const cap = (w.coins/(Number(lm.rate)||1500)) * (cur==="INR" ? Number(lm.usdToInr)||94 : ({BRL:9,MYR:7,AED:6,SAR:6,QAR:6,CAD:2.5,AUD:2.5,SGD:2.5,NZD:2.5})[cur]||1.6) * 1.03 + 1;
+    if(w.coins < Number(lm.minCoins)) o.push("coins "+w.coins+" server minimum "+lm.minCoins+" se kam hain");
+    if(w.coins > Number(lm.maxCoins)) o.push("coins "+w.coins+" server maximum "+lm.maxCoins+" se zyada hain");
+    if(gross > cap + 0.01) o.push("dollar rate Firebase mein purana hai (server ₹"+lm.usdToInr+", app ₹"+Math.round(mult*100)/100+") — Admin → Save dabao");
+  }
+  if(fe && fe.pct && Number(fe.pct.Amazon||0) !== Number(w.pct||0)) o.push("fee mismatch (server "+(fe.pct.Amazon||0)+"%, app "+(w.pct||0)+"%) — Admin → Save dabao");
+  if(bl && (bl.list||[]).indexOf(w.country)>=0) o.push("country "+w.country+" server par blocked hai");
+  if(fl){ if(fl.maintenance===true) o.push("maintenance ON hai"); if(Number(fl.minVer)>APP_VER) o.push("app update zaroori hai"); if(fl.vpnBlock===true && /VPN|PROXY|TOR|DATACENTER/.test(String(w.risk||""))) o.push("VPN/Proxy detect hua"); }
+  return o.join(" • ");
+}
 const SHEET_STATUS = {Pending:"PENDING", Paid:"SUCCESS", Rejected:"REJECTED"};
 let wdSyncBusy = false;
 async function syncWdStatuses(){

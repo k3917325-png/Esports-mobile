@@ -1,5 +1,5 @@
 rules_version = '2';
-// GameNest Rewards - Firestore rules (v17: Amazon-gift-card-only withdrawals, real-player tournament board, no premium tiers)
+// GameNest Rewards - Firestore rules (v18, INR cap never below Rs100/$ so a stale admin Save cannot block payouts; v17: Amazon-gift-card-only withdrawals, real-player tournament board, no premium tiers)
 // After publishing: open the Admin panel and press Save once (it rewrites config/fees, config/wdlimits, config/flags, config/blocked).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -31,7 +31,7 @@ service cloud.firestore {
     function oneDevOn() { return !exists(doc('config', 'flags')) || get(doc('config', 'flags')).data.get('oneDevice', true) == true; }
     // Upper bound of (local currency per 1 USD) used to sanity-check withdrawal amounts (generous caps, not the exact rates).
     function fxMax(c) {
-      return c == 'INR' ? lim('usdToInr', 94)
+      return c == 'INR' ? (lim('usdToInr', 94) > 100 ? lim('usdToInr', 94) : 100)
         : c == 'BRL' ? 9
         : c == 'MYR' ? 7
         : (c == 'AED' || c == 'SAR' || c == 'QAR') ? 6
@@ -40,7 +40,7 @@ service cloud.firestore {
     }
 
     match /config/{d} {
-      allow get: if d == 'app' || d == 'blocked' || d == 'fees' || d == 'broadcast' || d == 'lb' || isAdmin();
+      allow get: if d == 'app' || d == 'blocked' || d == 'fees' || d == 'broadcast' || d == 'lb' || d == 'wdlimits' || d == 'flags' || isAdmin();
       allow write: if isAdmin();
     }
 
