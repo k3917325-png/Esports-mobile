@@ -961,7 +961,7 @@ const FBA = {
       await commit("user", [wUpdate("withdrawals", id, w, {exists:false, now:["created"]}), wUpdate("wdc", digits, wcDoc, {})]);
     }catch(e){
       if(e.status===409) return {ok:true, duplicate:true};
-      if(e.auth) return bad("server ne request reject ki (limit/ban/check)");
+      if(e.auth) return bad("server ne request reject ki (limit/ban/check) ["+e.status+" "+String(e.message||"").slice(0,40)+"]");
       throw e;
     }
     return {ok:true};
@@ -3814,7 +3814,12 @@ async function wdDiag(w){   // which Firestore rule refused it (same checks as f
   if(fe && fe.pct && Number(fe.pct.Amazon||0) !== Number(w.pct||0)) o.push("fee mismatch (server "+(fe.pct.Amazon||0)+"%, app "+(w.pct||0)+"%) — Admin → Save dabao");
   if(bl && (bl.list||[]).indexOf(w.country)>=0) o.push("country "+w.country+" server par blocked hai");
   if(fl){ if(fl.maintenance===true) o.push("maintenance ON hai"); if(Number(fl.minVer)>APP_VER) o.push("app update zaroori hai"); if(fl.vpnBlock===true && /VPN|PROXY|TOR|DATACENTER/.test(String(w.risk||""))) o.push("VPN/Proxy detect hua"); }
-  return o.join(" • ");
+  if(o.length) return o.join(" • ");
+  // nothing obvious: show the server-side state the rules look at, so the exact failing clause can be found
+  const ds = deviceId(), [u,dv,wc] = await Promise.all([getDoc("user","users",S.phone).catch(()=>null), getDoc("user","devices",ds).catch(()=>null), getDoc("user","wdc",S.phone).catch(()=>null)]);
+  const j = a=>a.map(v=>v===undefined||v===null?"-":v).join("/");
+  return "server ne rok diya • debug: lim "+(lm?j([lm.rate,lm.minCoins,lm.maxCoins,lm.usdToInr]):"-")+" | fee "+(fe&&fe.pct?fe.pct.Amazon:"-")+" | flags "+(fl?j([fl.maintenance,fl.minVer,fl.vpnBlock,fl.oneDevice]):"-")+" | blk "+(bl?(bl.list||[]).length:"-")
+    +" | user "+(u?j([u.coins,u.device===ds?"devOK":"devBAD",FBS.user&&u.ownerUid===FBS.user.uid?"ownOK":"ownBAD",u.banned]):"-")+" | devdoc "+(dv?(dv.mobile===S.phone?"OK":"BAD"):"-")+" | wdc "+(wc?j([wc.year,wc.month,wc.day,wc.count,wc.lastId]):"-")+" | v"+APP_VER+" | "+w.coins+"c "+Math.round(gross)+" "+cur+" pct"+w.pct;
 }
 const SHEET_STATUS = {Pending:"PENDING", Paid:"SUCCESS", Rejected:"REJECTED"};
 let wdSyncBusy = false;
