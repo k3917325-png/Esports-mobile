@@ -589,6 +589,7 @@ function defaultConfig(){ return {
   lbResetHour: 5,
   lbResetMode: "daily", lbResetDays: [0,1,2,3,4,5,6], lbResetIntervalDays: 1, // mode: "daily" (har din), "days" (sirf selected weekdays par; 0=Sun...6=Sat), ya "interval" (har N din mein ek baar)
   lbTopN: 100000,
+  lbGateOn: true, lbGateRP: 1000000, lbGateRanks: 3,   // top ranks 1..lbGateRanks are only given to players with at least lbGateRP RP (admin can turn it off / change it)
   lbPrizeRanges: [{f:1,t:1,c:13500},{f:2,t:2,c:6750},{f:3,t:3,c:4500},{f:4,t:5,c:2625},{f:6,t:10,c:1800},{f:11,t:20,c:1125},{f:21,t:35,c:900},{f:36,t:50,c:750}],
   tourPrizeRanges: [{f:1,t:1,c:3000},{f:2,t:2,c:2500},{f:3,t:3,c:2000},{f:4,t:4,c:1000},{f:5,t:5,c:950},{f:6,t:6,c:800},{f:7,t:7,c:750},{f:8,t:8,c:700},{f:9,t:9,c:650},{f:10,t:10,c:500},{f:11,t:20,c:350},{f:21,t:30,c:200},{f:31,t:40,c:100},{f:41,t:50,c:65}],   // Winning Report RP prize per rank (admin editable)
   outsideDiv: 4,   // Top 50 ke bahar: RP = score / outsideDiv (0 = koi RP nahi)
@@ -1878,14 +1879,27 @@ function lbpBoard(){
   const N = lbTopN(), lim = LBP.lim||50;
   const me = {uid:S.phone, name:lbpName(), rp:S.rp||0, me:true};
   const others = LBP.list.filter(b=>b.uid!==S.phone);
-  const all = others.concat(me.rp>0 ? [me] : []).sort((a,b)=>b.rp-a.rp || String(a.uid).localeCompare(String(b.uid))).slice(0,lim);
-  let rank = all.findIndex(b=>b.me);
-  if(rank<0 && LBP.far>0 && LBP.far<=N) rank = LBP.far-1;      // beyond loaded rows but still inside Top N
+  const sorted = others.concat(me.rp>0 ? [me] : []).sort((a,b)=>b.rp-a.rp || String(a.uid).localeCompare(String(b.uid)));
+  const g = lbGate(); let all = sorted, empty = 0;
+  if(g){   // ranks 1..g.n only for players with >= g.rp RP; unfilled gate slots stay empty (null) and everybody else starts below them
+    const q = sorted.filter(b=>b.rp>=g.rp).slice(0,g.n);
+    empty = g.n - q.length;
+    all = q.concat(Array(empty).fill(null), sorted.filter(b=>q.indexOf(b)<0));
+  }
+  all = all.slice(0, lim+empty);
+  let rank = all.findIndex(b=>b&&b.me);
+  if(rank<0 && LBP.far>0 && LBP.far+empty<=N) rank = LBP.far-1+empty;      // beyond loaded rows but still inside Top N
   if(rank>=N) rank = -1;
   return {list:all, rank, N, more:(LBP.list.length>=lim && lim<N), need:(others.length>=N?others[N-1].rp+1:1)};
 }
 
 function lbFmt(n){ return new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(n); }
+function lbGate(){   // {rp, n} or null when the admin switched the RP gate off
+  const c = cfg(); if(c.lbGateOn===false) return null;
+  let rp = Number(c.lbGateRP); rp = (Number.isFinite(rp) && rp>=0) ? Math.floor(rp) : 1000000;
+  let n = parseInt(c.lbGateRanks,10); n = (n>=1 && n<=50) ? n : 3;
+  return {rp, n};
+}
 function lbTopN(){ const n = parseInt(cfg().lbTopN,10); return (n>=50 && n<=1000000) ? n : 100000; }
 // rank -> coins, built from the admin "rank range" rows (prizes only for the ranks listed, normally Top 50)
 function lbPrizeTable(){
@@ -2215,14 +2229,14 @@ function board(chips){
     const head = `<div class="lb" style="background:transparent;border:none;padding:4px 14px;margin-bottom:2px;color:var(--muted);font-size:12px;font-weight:700"><b style="width:26px">#</b><span class="n">Name</span><span style="min-width:78px;text-align:right">RP</span><span style="width:74px;text-align:right">Coin</span></div>`;
     let rowsHtml = ""; for(let i=0;i<nRows;i++) rowsHtml += cell(i+1, top[i]);
     const rows = bd ? head + rowsHtml : `<div class="card mut" style="text-align:center">${LBP.err ? "Leaderboard load nahi hua, thodi der baad try karo" : "Leaderboard load ho raha hai…"}</div>`;
-    const youRow = (bd && !top.some(b=>b.me)) ? `<div class="lb" style="border:1px solid var(--acc);margin-top:6px"><b>${rank>=0?"#"+(rank+1):"—"}</b><span class="n">${esc(lbpName())} (You)</span><span class="p">💜 ${myRP}</span></div>` : "";
+    const youRow = (bd && !top.some(b=>b&&b.me)) ? `<div class="lb" style="border:1px solid var(--acc);margin-top:6px"><b>${rank>=0?"#"+(rank+1):"—"}</b><span class="n">${esc(lbpName())} (You)</span><span class="p">💜 ${myRP}</span></div>` : "";
     const loadMore = (bd && bd.more) ? `<button class="btn" style="width:100%;margin:10px 0" onclick="lbMore()">Aur dikhao ▾ (Top ${bd.N.toLocaleString("en-IN")} tak)</button>` : "";
     const payoutCard = `<div class="card" style="text-align:center">
       <div class="mut" style="margin-bottom:4px">⏰ Next Prize Distribution</div>
       <div id="lbCountdown" style="font-size:24px;font-weight:900;color:var(--gold)">${fmtCountdown(nextLbPayoutTime()-now())}</div>
       <div class="mut" style="margin-top:4px">${cfg().lbResetMode==="days" ? ((cfg().lbResetDays||[]).map(i=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i]).join(", ")||"Koi din select nahi") : cfg().lbResetMode==="interval" ? `Every ${cfg().lbResetIntervalDays||1} Day(s)` : "Daily"} ${String(cfg().lbResetHour).padStart(2,"0")}:00 • Top rank ka prize account mein add hota hai</div>
     </div>`;
-    v.innerHTML = adBox('matches') + noticeBanner('matches') + chips + payoutCard + `<div class="mut" style="margin:10px 0 8px">🏆 Top ${bd?bd.N.toLocaleString("en-IN"):"…"} • Prize: Top ${Math.max(0,...Object.keys(LB_PRIZE).map(Number).filter(k=>LB_PRIZE[k]>0))} • ${bd ? (rank>=0 ? `Your Rank: <b>#${rank+1}</b>` : `Top ${bd.N.toLocaleString("en-IN")} mein aane ke liye <b>${bd.need} RP</b> chahiye`) : "…"}</div>` + rows + youRow + loadMore; return; 
+    v.innerHTML = adBox('matches') + noticeBanner('matches') + chips + payoutCard + ((g=>g?`<div class="mut" style="font-size:12px;margin:8px 0 0">🔒 ${g.n>1?"Rank 1–"+g.n:"Rank 1"} ke liye kam se kam <b>${g.rp.toLocaleString("en-IN")} RP</b> chahiye — usse kam RP par in ranks ka prize nahi milta.</div>`:"")(lbGate())) + `<div class="mut" style="margin:10px 0 8px">🏆 Top ${bd?bd.N.toLocaleString("en-IN"):"…"} • Prize: Top ${Math.max(0,...Object.keys(LB_PRIZE).map(Number).filter(k=>LB_PRIZE[k]>0))} • ${bd ? (rank>=0 ? `Your Rank: <b>#${rank+1}</b>` : `Top ${bd.N.toLocaleString("en-IN")} mein aane ke liye <b>${bd.need} RP</b> chahiye`) : "…"}</div>` + rows + youRow + loadMore; return; 
 }
 function play(){
   const v = $("#view");
