@@ -612,6 +612,7 @@ function defaultConfig(){ return {
   lbResetHour: 5,
   lbResetMode: "daily", lbResetDays: [0,1,2,3,4,5,6], lbResetIntervalDays: 1, // mode: "daily" (har din), "days" (sirf selected weekdays par; 0=Sun...6=Sat), ya "interval" (har N din mein ek baar)
   lbTopN: 100000,
+  lbGateOn: true, lbGateRP: 1000000, lbGateRanks: 3,   // top ranks 1..lbGateRanks are only given to players with at least lbGateRP RP (admin can turn it off / change it)
   lbPrizeRanges: [{f:1,t:1,c:13500},{f:2,t:2,c:6750},{f:3,t:3,c:4500},{f:4,t:5,c:2625},{f:6,t:10,c:1800},{f:11,t:20,c:1125},{f:21,t:35,c:900},{f:36,t:50,c:750}],
   tourPrizeRanges: [{f:1,t:1,c:3000},{f:2,t:2,c:2500},{f:3,t:3,c:2000},{f:4,t:4,c:1000},{f:5,t:5,c:950},{f:6,t:6,c:800},{f:7,t:7,c:750},{f:8,t:8,c:700},{f:9,t:9,c:650},{f:10,t:10,c:500},{f:11,t:20,c:350},{f:21,t:30,c:200},{f:31,t:40,c:100},{f:41,t:50,c:65}],   // Winning Report RP prize per rank (admin editable)
   outsideDiv: 4,   // Top 50 ke bahar: RP = score / outsideDiv (0 = koi RP nahi)
@@ -4389,17 +4390,24 @@ function tourBlock(){
 function tLb(){
   const c = A.doc.config, mode = c.lbResetMode==="days"||c.lbResetMode==="interval" ? c.lbResetMode : "daily";
   const hours = Array.from({length:24},(_,h)=>[h, h===0?"12:00 AM":h<12?`${h}:00 AM`:h===12?"12:00 PM":`${h-12}:00 PM`]);
+  const curIv = Math.max(1, parseInt(c.lbResetIntervalDays,10)||1), ivOpts = [1,2,3,4,5,6,7,10,14,15,21,30].concat(curIv).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).map(n=>[n, n===1?"1 din (roz)":n+" din"]);
+  const gRp = (Number(c.lbGateRP)>=0 && c.lbGateRP!=="" && c.lbGateRP!=null) ? Math.floor(Number(c.lbGateRP)) : 1000000, gN = (parseInt(c.lbGateRanks,10)>=1 && parseInt(c.lbGateRanks,10)<=50) ? parseInt(c.lbGateRanks,10) : 3;
   return `<h3>2️⃣ Leaderboard & Prize Distribution</h3>
   ${tg("🏆 Leaderboard ON (niche icon + tab + daily prize)","config.lbOn","1")}
   ${tg("☁️ Server Payout (Cloud Function, Daily Reset Hour par)","config.lbServerPayout","0")}
   <div class="mut" style="margin-bottom:8px">ON karne se pehle Cloud Function deploy karo (Firebase/functions folder). ON hone par phone khud prize/RP reset nahi karta — server karta hai. Countdown sahi dikhane ke liye Daily Reset Hour = 9:00 AM rakho.</div>
   ${sel("Daily Reset Hour","config.lbResetHour",hours,"i")}
   <div class="ar"><span class="mut">Reset Frequency</span><select data-p="config.lbResetMode" data-t="t" data-rr="1">
-    <option value="daily" ${mode==="daily"?"selected":""}>Daily (har din)</option><option value="days" ${mode==="days"?"selected":""}>Specific Days</option><option value="interval" ${mode==="interval"?"selected":""}>Fix Days (har N din)</option></select></div>
+    <option value="daily" ${mode==="daily"?"selected":""}>Daily (har din)</option><option value="days" ${mode==="days"?"selected":""}>Specific Days</option><option value="interval" ${mode==="interval"?"selected":""}>Har N din baad (1 / 2 / 5 din...)</option></select></div>
   ${mode==="days"?days("Reset in din par hoga","config.lbResetDays"):""}
-  ${mode==="interval"?inp("Reset har (din)","config.lbResetIntervalDays","i",{w:80}):""}
+  ${mode==="interval"?sel("Reset har kitne din baad","config.lbResetIntervalDays",ivOpts,"i"):""}
   ${inp("🏆 Leaderboard list size (Top N players dikhenge)","config.lbTopN","i",{w:110})}
   <div class="mut" style="margin:4px 0 8px">Abhi: user ko <b>Top ${(parseInt(c.lbTopN,10)||100000).toLocaleString("en-IN")}</b> list dikhegi (100-100 karke "Aur dikhao"). Prize sirf neeche di gayi ranks ko milta hai.</div>
+  <div class="card2" style="margin:10px 0"><b>🔒 Top Ranks RP Gate</b>
+  ${tg("RP gate ON (top ranks ke liye minimum RP)","config.lbGateOn","1")}
+  ${inp("Minimum RP (10 lakh = 1000000)","config.lbGateRP","i",{w:130})}
+  ${inp("Kitni top ranks par lagana hai (1 se N)","config.lbGateRanks","i",{w:80})}
+  <div class="mut" style="font-size:12px;margin-top:6px">${c.lbGateOn===false ? "Abhi OFF hai — RP ranking normal chal rahi hai." : `Abhi: <b>Rank ${gN>1?"1–"+gN:"1"}</b> ke liye kam se kam <b>${gRp.toLocaleString("en-IN")} RP</b> chahiye. Itne RP wala koi nahi hoga to wo rank "— khali —" dikhegi aur uska prize kisi ko nahi milega; baaki players neeche ki ranks se shuru honge.`}</div></div>
   ${prizeRanges("lbPrizeRanges","🪙 Leaderboard Prize (Coins) — roz reset par RP ranking ke hisaab se","🪙",1000)}
   <div class="mut" style="margin:14px 0 6px">Manual Override</div>
   <button class="b s wf" data-a="resetMyRp">Is device ka RP 0 karo</button>
