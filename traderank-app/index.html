@@ -2377,7 +2377,6 @@ renderHome();
 .mkf span{display:block;font-size:9px;letter-spacing:1px;color:#9d96d6;font-weight:700}
 .mkf b{font-size:16px}`;
   document.head.appendChild(css);
-  const h=document.querySelector('#home .hh');if(h)h.insertAdjacentHTML('beforeend','<span class="pdm">PAPER DEMO</span>');
   const PK=['XAU','OIL','EUR'];
   const tile=k=>{const c=CFG[k],p=k===sym?mid:c.p,ch=p-c.open,pc=ch/c.open*100,col=ch>=0?'pos':'neg';
     return `<div class="pt" data-k="${k}" onclick="pickSym('${k}')"><b>${c.code}</b><em>${fmtPrice(c,p)}</em><small class="${col}">${ch>=0?'+':''}${pc.toFixed(2)}%</small></div>`};
@@ -2385,8 +2384,7 @@ renderHome();
   const _hh=homeHTML;
   homeHTML=function(){let t=_hh();const i=t.indexOf('<div class="supc');return i>0?t.slice(0,i)+pulseHTML()+t.slice(i):t+pulseHTML()};
   marketsHTML=function(){
-    const fl=float();
-    return `<div class="mkh"><div class="ttl">Markets<small>Kisi par tap karo, Pro chart khulega</small></div><div class="pro" onclick="pickSym('XAU')">📊 Pro<br>Terminal</div><div class="mkf"><span>FLOATING P&amp;L</span><b id="mkFl" class="${cls(fl)}">${money(fl)}</b></div></div>`
+    return `<div class="mkh"><div class="ttl">Markets<small>Kisi par tap karo, chart khulega</small></div></div>`
      +SECT.map(([n,ks])=>`<div class="hs" onclick="togSec('${n}')"><span class="chev">${closedSec[n]?'›':'⌄'}</span> ${n}</div>`+(closedSec[n]?'':ks.map(rowHTML).join(''))).join('');
   };
   const _up=updateHome;
