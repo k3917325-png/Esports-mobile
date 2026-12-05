@@ -569,9 +569,9 @@ const CFG0={
   TRX:{code:'TRXUSD',name:'TRON / U.S. dollar',ic:'T',color:'#d93a3a',cs:10000,spread:0.0003,vol:0.0003,dp:5,mid:0.31762,lots:0.10,lev:100,tv:'BINANCE:TRXUSDT'}
 };
 const CFG={
-  XAU:{code:'GOLD',name:'CFDs on Gold (US$ / OZ)',ic:'Au',color:'#d9a006',cs:100,spread:0.18,vol:0.22,dp:2,ldp:3,mid:3883.940,chg:7.48,lots:0.10,lev:500,tv:'OANDA:XAUUSD'},
-  XAG:{code:'SILVER',name:'CFDs on Silver (US$ / OZ)',ic:'Ag',color:'#a7a7b3',cs:5000,spread:0.02,vol:0.02,dp:4,ldp:4,sup:1,mid:48.6970,chg:-1.3326,lots:0.10,lev:200,tv:'OANDA:XAGUSD'},
-  OIL:{code:'USOIL',name:'CFDs on WTI Crude Oil',ic:'Oil',color:'#3d4350',cs:1000,spread:0.03,vol:0.04,dp:3,ldp:3,mid:88.910,chg:0.22,lots:0.10,lev:100,tv:'TVC:USOIL'},
+  XAU:{code:'GOLD',name:'CFDs on Gold (US$ / OZ)',ic:'Au',color:'#d9a006',cs:100,spread:0.18,vol:0.22,dp:2,ldp:3,mid:3794.890,chg:61.02,lots:0.10,lev:500,tv:'OANDA:XAUUSD'},
+  XAG:{code:'SILVER',name:'CFDs on Silver (US$ / OZ)',ic:'Ag',color:'#a7a7b3',cs:5000,spread:0.02,vol:0.02,dp:4,ldp:4,sup:1,mid:46.301,chg:0.3884,lots:0.10,lev:200,tv:'OANDA:XAGUSD'},
+  OIL:{code:'USOIL',name:'CFDs on WTI Crude Oil',ic:'Oil',color:'#3d4350',cs:1000,spread:0.03,vol:0.04,dp:3,ldp:3,mid:83.080,chg:-1.27,lots:0.10,lev:100,tv:'TVC:USOIL'},
   EUR:{code:'EURUSD',name:'Euro / U.S. Dollar',ic:'€',color:'#2b5fc9',cs:100000,spread:0.0001,vol:0.00035,dp:5,ldp:5,sup:1,mid:1.10216,chg:-0.0033,lots:0.10,lev:500,tv:'OANDA:EURUSD'},
   GBP:{code:'GBPUSD',name:'British Pound / U.S. Dollar',ic:'£',color:'#b8323f',cs:100000,spread:0.00012,vol:0.0004,dp:5,ldp:5,sup:1,mid:1.32109,chg:-0.0023,lots:0.10,lev:500,tv:'OANDA:GBPUSD'},
   JPY:{code:'USDJPY',name:'U.S. Dollar / Japanese Yen',ic:'¥',color:'#8e3a59',cs:626,spread:0.012,vol:0.03,dp:3,ldp:3,sup:1,mid:159.713,chg:-0.115,lots:0.10,lev:500,tv:'OANDA:USDJPY'},
@@ -1267,7 +1267,7 @@ function render(){
 
 $('lots').value=S.lots.toFixed(2);
 /* ================= HOME (Watchlist / Portfolio / Menu) ================= */
-const SECT=[['Futures',['XAU','OIL','XAG']],['Forex',['EUR','GBP','JPY']],['Crypto',['BTC','BTT','ETH']]];
+const SECT=[['Futures',['OIL','XAU','XAG']],['Forex',['EUR','GBP','JPY']],['Crypto',['BTC','BTT','ETH']]];
 const closedSec={};let homeTab='watch',portSig='';
 const ldpOf=c=>c.ldp!=null?c.ldp:c.dp;
 function fmtPrice(c,p){
@@ -1920,13 +1920,14 @@ const PROV={
   bnS:{kind:'bn',base:['https://api.binance.com','https://data-api.binance.vision'],path:'/api/v3'},
   bnF:{kind:'bn',base:['https://fapi.binance.com'],path:'/fapi/v1'},
   kr:{kind:'kr',base:['https://api.kraken.com']},
-  by:{kind:'by',base:['https://api.bybit.com']}
+  by:{kind:'by',base:['https://api.bybit.com']},
+  ok:{kind:'ok',base:['https://www.okx.com']}
 };
 /* har instrument ke liye source list (pehla chalta hai, fail hone par agla). 3rd item=1 matlab approx (proxy) price */
 const SRC={
-  XAU:[['bnF','XAUUSDT'],['by','XAUUSDT'],['bnS','PAXGUSDT',1]],
-  XAG:[['bnF','XAGUSDT'],['by','XAGUSDT']],
-  OIL:[['bnF','CLUSDT'],['by','CLUSDT']],
+  XAU:[['bnF','XAUUSDT'],['ok','XAU-USDT-SWAP'],['by','XAUUSDT'],['bnS','PAXGUSDT',1]],
+  XAG:[['bnF','XAGUSDT'],['ok','XAG-USDT-SWAP'],['by','XAGUSDT']],
+  OIL:[['bnF','CLUSDT'],['ok','CL-USDT-SWAP'],['by','CLUSDT']],
   EUR:[['kr','EURUSD'],['bnS','EURUSDT',1]],
   GBP:[['kr','GBPUSD'],['bnS','GBPUSDT',1]],
   JPY:[['kr','USDJPY']],
@@ -1952,6 +1953,12 @@ async function rawKlines(k,interval,count,idx,endTs){
   if(P.kind==='bn'){
     const a=await bnGet(P,'/klines','symbol='+sy+'&interval='+interval+'&limit='+Math.min(1000,count)+(endTs?'&endTime='+endTs:''));
     return a.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:Math.round(+r[5])}));
+  }
+  if(P.kind==='ok'){
+    const OKB={'1m':'1m','5m':'5m','15m':'15m','1h':'1H','1d':'1D','1w':'1W'};
+    const j=await jget(P.base[0]+'/api/v5/market/'+(endTs?'history-candles':'candles')+'?instId='+sy+'&bar='+OKB[interval]+'&limit='+(endTs?100:300)+(endTs?'&after='+endTs:''));
+    if(j.code!=='0'||!j.data||!j.data.length)throw new Error('ok'+j.code);
+    return j.data.slice().reverse().map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:Math.round(+r[5])}));
   }
   if(P.kind==='by'){
     const j=await jget(P.base[0]+'/v5/market/kline?category=linear&symbol='+sy+'&interval='+BYI[interval]+'&limit='+Math.min(1000,count)+(endTs?'&end='+endTs:''));
@@ -2000,6 +2007,11 @@ async function loadOlder(){
 async function fetchPrice(k){
   const s=curSrc(k);if(!s)throw new Error('nosrc');const P=PROV[s[0]],sy=s[1];
   if(P.kind==='bn'){const j=await bnGet(P,'/ticker/bookTicker','symbol='+sy);const b=+j.bidPrice,a=+j.askPrice;if(!(b>0&&a>0))throw new Error('px');return(a+b)/2}
+  if(P.kind==='ok'){
+    const j=await jget(P.base[0]+'/api/v5/market/ticker?instId='+sy);
+    if(j.code!=='0'||!j.data||!j.data.length)throw new Error('ok'+j.code);
+    const t=j.data[0],b=+t.bidPx,a=+t.askPx,c=+t.last;return(a>0&&b>0)?(a+b)/2:c;
+  }
   if(P.kind==='by'){
     const j=await jget(P.base[0]+'/v5/market/tickers?category=linear&symbol='+sy);
     if(j.retCode!==0||!j.result.list.length)throw new Error('by'+j.retCode);
@@ -2136,21 +2148,30 @@ window.addEventListener('online',hubSync);
 /* REST backup: sirf us symbol ke liye jiska WebSocket price (5 sec se zyada) nahi aaya */
 async function pollOne(k){
   if(!SRC[k])return;
-  try{setPx(k,await fetchPrice(k))}catch(e){srcFail(k)}
+  try{setPx(k,await fetchPrice(k))}
+  catch(e){
+    if(k!==sym&&SRC[k].length>1){const old=FS[k].i;
+      for(let i=0;i<SRC[k].length;i++){if(i===old)continue;FS[k].i=i;try{setPx(k,await fetchPrice(k));return}catch(_){}}
+      FS[k].i=old}
+    srcFail(k)}
 }
+setTimeout(()=>{if(!FEED_SIM)Object.keys(SRC).forEach(pollOne)},1500);
 let pollN=0;
 setInterval(()=>{
   if(FEED_SIM||!netOk||document.hidden)return;
   pollN++;hubSync();
   const stale=k=>!FS[k].ts||Date.now()-FS[k].ts>5000;
   if(document.body.className==='chart'){if(stale(sym)&&pollN%3===0)pollOne(sym);if(pollN%30===0)resync()}
-  else if(pollN%15===0)Object.keys(SRC).forEach(k=>{if(stale(k))pollOne(k)});
+  else{if(pollN%45===0)Object.keys(SRC).forEach(k=>{if(FS[k].state==='down'){FS[k].i=0;FS[k].fail=0;FS[k].state='wait'}});
+    if(pollN%15===0)Object.keys(SRC).forEach(k=>{if(stale(k))pollOne(k)})}
 },1000);
 /* din ka open (change % ke liye) */
 async function loadOpens(){
   if(FEED_SIM)return;
   for(const k of Object.keys(SRC)){
-    try{const r=await rawKlines(k,'1d',3);const l=r[r.length-1];if(l&&l.o>0){CFG[k].open=l.o}}catch(_){}
+    for(let i=0;i<SRC[k].length;i++){
+      try{const r=await rawKlines(k,'1d',3,i);const l=r[r.length-1],pv=r[r.length-2],o=(pv&&pv.c>0)?pv.c:(l&&l.o);if(o>0){CFG[k].open=o;break}}catch(_){}
+    }
   }
 }
 loadOpens();setInterval(loadOpens,600000);
