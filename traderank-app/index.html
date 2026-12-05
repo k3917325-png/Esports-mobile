@@ -2355,6 +2355,46 @@ function updateHome(){
 }
 renderHome();
 
+/* ---- Home polish: PAPER DEMO badge, Live Market Pulse, Markets Pro Terminal ---- */
+(function(){
+  const css=document.createElement('style');
+  css.textContent=`.hh{display:flex!important;flex-wrap:nowrap!important;align-items:center}.hh .hb{display:none}.pdm{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.8px;color:#5ef0b0;background:rgba(40,200,140,.12);border:1px solid rgba(60,220,150,.45)}
+.pdm::before{content:"";width:6px;height:6px;border-radius:50%;background:#34e0a0;box-shadow:0 0 6px #34e0a0}
+.pulse{margin:10px 14px;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(30,22,80,.8),rgba(10,7,36,.9));border:1px solid rgba(110,80,240,.35)}
+.pulse .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pulse .ph span{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#b9b2ee}
+.pulse .ph a{font-size:12px;font-weight:700;color:#f5b53d;cursor:pointer}
+.pulse .pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pulse .pt{padding:9px 8px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer;min-width:0}
+.pulse .pt b{display:block;font-size:10px;letter-spacing:.5px;color:#c9c4f5}
+.pulse .pt em{display:block;font-style:normal;font-size:14px;font-weight:800;margin:3px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pulse .pt small{font-size:10px;font-weight:700}
+.mkh{display:flex;align-items:flex-start;gap:10px;padding:10px 16px 4px}
+.mkh .ttl{padding:0;flex:1;min-width:0}
+.mkh .ttl small{display:block;font-size:12px;font-weight:500;color:#9d96d6;margin-top:2px}
+.pro{flex:none;padding:8px 10px;border-radius:12px;font-size:11px;font-weight:800;line-height:1.25;text-align:center;color:#f5d58a;background:linear-gradient(135deg,#3a2a08,#1c1405);border:1px solid #7a5a12;cursor:pointer}
+.mkf{flex:none;text-align:right}
+.mkf span{display:block;font-size:9px;letter-spacing:1px;color:#9d96d6;font-weight:700}
+.mkf b{font-size:16px}`;
+  document.head.appendChild(css);
+  const h=document.querySelector('#home .hh');if(h)h.insertAdjacentHTML('beforeend','<span class="pdm">PAPER DEMO</span>');
+  const PK=['XAU','OIL','EUR'];
+  const tile=k=>{const c=CFG[k],p=k===sym?mid:c.p,ch=p-c.open,pc=ch/c.open*100,col=ch>=0?'pos':'neg';
+    return `<div class="pt" data-k="${k}" onclick="pickSym('${k}')"><b>${c.code}</b><em>${fmtPrice(c,p)}</em><small class="${col}">${ch>=0?'+':''}${pc.toFixed(2)}%</small></div>`};
+  const pulseHTML=()=>`<div class="pulse"><div class="ph"><span>LIVE MARKET PULSE</span><a onclick="homeTab='watch';renderHome()">Sab dekho →</a></div><div class="pg" id="pulseG">${PK.map(tile).join('')}</div></div>`;
+  const _hh=homeHTML;
+  homeHTML=function(){let t=_hh();const i=t.indexOf('<div class="supc');return i>0?t.slice(0,i)+pulseHTML()+t.slice(i):t+pulseHTML()};
+  marketsHTML=function(){
+    const fl=float();
+    return `<div class="mkh"><div class="ttl">Markets<small>Kisi par tap karo, Pro chart khulega</small></div><div class="pro" onclick="pickSym('XAU')">📊 Pro<br>Terminal</div><div class="mkf"><span>FLOATING P&amp;L</span><b id="mkFl" class="${cls(fl)}">${money(fl)}</b></div></div>`
+     +SECT.map(([n,ks])=>`<div class="hs" onclick="togSec('${n}')"><span class="chev">${closedSec[n]?'›':'⌄'}</span> ${n}</div>`+(closedSec[n]?'':ks.map(rowHTML).join(''))).join('');
+  };
+  const _up=updateHome;
+  updateHome=function(){_up();if(document.body.className!=='home')return;
+    if(homeTab==='home'){const g=document.getElementById('pulseG');if(g)g.innerHTML=PK.map(tile).join('')}
+    else if(homeTab==='watch'){const f=document.getElementById('mkFl');if(f){const v=float();f.textContent=money(v);f.className=cls(v)}}};
+  renderHome();
+})();
 /* ---- Chart colors panel ---- */
 (function(){
   const ROWS=[['up','Candle UP (body)'],['dn','Candle DOWN (body)'],['wu','Wick UP (batti)'],['wd','Wick DOWN (batti)'],['bg','Background'],['grid','Grid lines'],['ma','MA line']];
