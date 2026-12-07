@@ -1,5 +1,5 @@
 rules_version = '2';
-// GameNest Rewards - Firestore rules v23
+// GameNest Rewards - Firestore rules v24
 // After publishing: open the Admin panel and press Save once (it rewrites config/fees, config/wdlimits, config/flags, config/blocked).
 service cloud.firestore {
  match /databases/{database}/documents {
@@ -194,10 +194,14 @@ service cloud.firestore {
   match /lbp/{m} {
    allow get, list: if signedIn();
    allow create, update: if isGoogle() && m == request.auth.uid && isAcct(m)
-    && request.resource.data.keys().hasOnly(['uid','name','rp','updated'])
+    && request.resource.data.keys().hasOnly(['uid','name','rp','per','k','pk','updated'])
+    && request.resource.data.keys().hasAll(['uid','name','rp','per','k','updated'])
     && request.resource.data.uid == m
     && request.resource.data.name is string && request.resource.data.name.size() <= 20
     && request.resource.data.rp is int && request.resource.data.rp >= 0 && request.resource.data.rp <= 100000000
+    && request.resource.data.per is int && request.resource.data.per > 19000 && request.resource.data.per < 60000
+    && request.resource.data.k == request.resource.data.per * 1000000000 + request.resource.data.rp
+    && (!('pk' in request.resource.data) || (request.resource.data.pk is int && request.resource.data.pk >= 0))
     && request.resource.data.updated == request.time;
    allow delete: if isAdmin() || (isGoogle() && m == request.auth.uid);
   }

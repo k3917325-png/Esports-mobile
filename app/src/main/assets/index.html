@@ -589,6 +589,7 @@ function defaultConfig(){ return {
   lbResetHour: 5,
   lbResetMode: "daily", lbResetDays: [0,1,2,3,4,5,6], lbResetIntervalDays: 1, // mode: "daily" (har din), "days" (sirf selected weekdays par; 0=Sun...6=Sat), ya "interval" (har N din mein ek baar)
   lbTopN: 100000,
+  lbResetAnchor: "2026-12-01",   // first day (IST) of the repeating cycle for "every N days" mode - the same for every player
   lbGateOn: true, lbGateRP: 1000000, lbGateRanks: 3,   // top ranks 1..lbGateRanks are only given to players with at least lbGateRP RP (admin can turn it off / change it)
   lbPrizeRanges: [{f:1,t:1,c:13500},{f:2,t:2,c:6750},{f:3,t:3,c:4500},{f:4,t:5,c:2625},{f:6,t:10,c:1800},{f:11,t:20,c:1125},{f:21,t:35,c:900},{f:36,t:50,c:750}],
   tourPrizeRanges: [{f:1,t:1,c:3000},{f:2,t:2,c:2500},{f:3,t:3,c:2000},{f:4,t:4,c:1000},{f:5,t:5,c:950},{f:6,t:6,c:800},{f:7,t:7,c:750},{f:8,t:8,c:700},{f:9,t:9,c:650},{f:10,t:10,c:500},{f:11,t:20,c:350},{f:21,t:30,c:200},{f:31,t:40,c:100},{f:41,t:50,c:65}],   // Winning Report RP prize per rank (admin editable)
@@ -1849,11 +1850,69 @@ function estimateRank(myScore){
 }
 let LBP = {n:50, far:0, list:null, at:0, busy:false, err:false, sig:"", payAt:0, payBusy:false};
 function lbpName(){ return (String(S&&S.name||"Player").trim().split(/\s+/)[0]||"Player").slice(0,14); }
+// ---- ONE global leaderboard schedule for every player (IST). P = day number of the latest reset boundary; prev = the boundary before it.
+const IST_MS = 19800000;
+function lbSched(ts){
+  const c = cfg(), hr = Math.min(23, Math.max(0, parseInt(c.lbResetHour,10)||0)), t = ts===undefined ? now() : ts;
+  const D = Math.floor((t + IST_MS - hr*3600000)/86400000);          // board-day number (a day starts at the reset hour, IST)
+  const at = B => B*86400000 + hr*3600000 - IST_MS;
+  let isB;
+  if(c.lbResetMode==="days" && (c.lbResetDays||[]).length){ const ds = c.lbResetDays.map(Number); isB = B => ds.indexOf((B+4)%7)>=0; }   // 1970-01-01 was a Thursday
+  else {
+    const iv = c.lbResetMode==="interval" ? Math.max(1, parseInt(c.lbResetIntervalDays,10)||1) : 1;
+    let a = Date.parse((c.lbResetAnchor||"2026-12-01")+"T00:00:00Z"); if(isNaN(a)) a = Date.parse("2026-12-01T00:00:00Z");
+    const A = Math.floor(a/86400000);
+    isB = B => (((B-A)%iv)+iv)%iv===0;
+  }
+  let cur = D; for(let i=0;i<400 && !isB(cur);i++) cur--;
+  let prev = cur-1; for(let i=0;i<400 && !isB(prev);i++) prev--;
+  let nxt = cur+1; for(let i=0;i<400 && !isB(nxt);i++) nxt++;
+  return {P:cur, prev, next:at(nxt), start:at(cur)};
+}
+const LB_K = 1000000000;   // k = cycle*1e9 + rp  (one number per player: the board only reads the current cycle, so an old cycle's RP can never show)
 async function lbpPush(){
   if(!SHEETS_URL || !S || S.isGuest || !acctOf(S.phone) || !earnOk()) return;   // earn-OFF country: never listed on the leaderboard
-  const rp = Math.max(0, Math.min(100000000, Math.floor(S.rp||0))), sig = rp+"|"+lbpName();
+  const sc = lbSched(); if(S.lbPer !== sc.P) return;                           // the reset for the new cycle has not been applied yet
+  const rp = Math.max(0, Math.min(100000000, Math.floor(S.rp||0))), sig = sc.P+"|"+rp+"|"+lbpName()+"|"+(S.lbPk||0);
   if(sig===LBP.sig) return;
-  try{ await commit("user", [wUpdate("lbp", S.phone, {uid:S.phone, name:lbpName(), rp}, {now:["updated"]})]); LBP.sig = sig; }catch(e){}
+  const o = {uid:S.phone, name:lbpName(), rp, per:sc.P, k:sc.P*LB_K+rp}; if(S.lbPk>0) o.pk = S.lbPk;   // pk = my final standing of the cycle that just ended (so late players are still ranked fairly)
+  try{ await commit("user", [wUpdate("lbp", S.phone, o, {now:["updated"]})]); LBP.sig = sig; }catch(e){}
+}
+const lbRng = (f, lo, hi) => ({compositeFilter:{op:"AND", filters:[{fieldFilter:{field:{fieldPath:f}, op:"GREATER_THAN_OR_EQUAL", value:toV(lo)}}, {fieldFilter:{field:{fieldPath:f}, op:"LESS_THAN", value:toV(hi)}}]}});
+// final standings of the cycle that just ended = docs still in that cycle (k) + docs that already moved on (pk)
+async function lbPrevRows(prev, cur, limit){
+  const q = f => runQuery("user", {from:[{collectionId:"lbp"}], where:lbRng(f, prev*LB_K, cur*LB_K), orderBy:[{field:{fieldPath:f}, direction:"DESCENDING"}], limit});
+  const [a, b] = await Promise.all([q("k"), q("pk")]), seen = {}, out = [];
+  a.forEach(d=>{ if(d.uid && !seen[d.uid]){ seen[d.uid] = 1; out.push({uid:d.uid, name:d.name, rp:d.k - prev*LB_K}); } });
+  b.forEach(d=>{ if(d.uid && !seen[d.uid]){ seen[d.uid] = 1; out.push({uid:d.uid, name:d.name, rp:d.pk - prev*LB_K}); } });
+  return out.filter(d=>d.rp>0);
+}
+function lbRankIn(others, me){   // 0-based position of me (RP gate aware), -1 = not listed
+  const sorted = others.concat([me]).sort((a,b)=>b.rp-a.rp || String(a.uid).localeCompare(String(b.uid))), g = lbGate();
+  if(!g) return sorted.indexOf(me);
+  const q = sorted.filter(b=>b.rp>=g.rp).slice(0,g.n), empty = g.n - q.length;
+  return q.concat(Array(empty).fill(null), sorted.filter(b=>q.indexOf(b)<0)).indexOf(me);
+}
+async function lbRollover(sc){
+  LBP.payBusy = true;
+  try{
+    const had = S.lbPer, mine = Math.max(0, Math.floor(S.rp||0)), canWin = (had===sc.prev) && mine>0 && !S.isGuest && acctOf(S.phone) && earnOk();   // only the cycle that just ended can still win a prize
+    let prize = 0, rank = 0;
+    if(canWin){
+      const tbl = lbPrizeTable(), mx = Math.max(0, ...Object.keys(tbl).map(Number)), g = lbGate();
+      const rows = await lbPrevRows(sc.prev, sc.P, Math.min(1000, mx + (g?g.n:0) + 5));
+      const me = {uid:S.phone, name:lbpName(), rp:mine, me:true}, pos = lbRankIn(rows.filter(b=>b.uid!==S.phone), me);
+      if(pos>=0){ rank = pos+1; prize = tbl[rank]||0; }
+    }
+    if(prize>0) S.coins = (S.coins||0)+prize;
+    S.lbPk = (canWin || (had===sc.prev && mine>0)) ? sc.prev*LB_K+mine : 0;
+    S.rp = 0; S.lbPer = sc.P; LBP.sig = ""; save();
+    const msg = prize>0 ? "🏆 Leaderboard rank #"+rank+": +"+prize+" coins! Your RP has been reset." : (mine>0 ? "The leaderboard has been reset — fresh RP for everyone."+(rank?" (Your rank was #"+rank+")":"") : "");
+    if(msg){ S.wdNotify = msg; saveLocal(); try{ toast(msg); }catch(e){} }
+    await lbpPush(); LBP.at = 0;
+    if(!$("#gm")) render();
+  }catch(e){ LBP.payAt = Date.now()+30000; }   // no network / board unreadable: keep my RP and try again shortly
+  LBP.payBusy = false;
 }
 async function lbpFetch(force){
   if(LBP.busy || !SHEETS_URL || !S || S.isGuest) return LBP.list;
@@ -1862,12 +1921,13 @@ async function lbpFetch(force){
   try{
     await lbpPush();
     const lim = Math.max(50, Math.min(lbTopN(), LBP.n||50));
-    LBP.list = (await runQuery("user", {from:[{collectionId:"lbp"}], orderBy:[{field:{fieldPath:"rp"}, direction:"DESCENDING"}], limit:lim})).filter(b=>b.rp>0);
+    const P = lbSched().P;
+    LBP.list = (await runQuery("user", {from:[{collectionId:"lbp"}], where:{fieldFilter:{field:{fieldPath:"k"}, op:"GREATER_THAN_OR_EQUAL", value:toV(P*LB_K)}}, orderBy:[{field:{fieldPath:"k"}, direction:"DESCENDING"}], limit:lim})).filter(b=>b.rp>0 && b.per===P);
     LBP.lim = lim; LBP.far = 0;
-    const mine = Math.floor(S.rp||0);
+    const mine = S.lbPer===P ? Math.floor(S.rp||0) : 0;
     if(mine>0 && LBP.list.length>=lim && !LBP.list.some(b=>b.uid===S.phone) && mine < LBP.list[LBP.list.length-1].rp+1){
       // my rank is beyond the loaded rows: 1 cheap count query (players with more RP than me)
-      LBP.far = 1 + await countQuery("user", {from:[{collectionId:"lbp"}], where:{fieldFilter:{field:{fieldPath:"rp"}, op:"GREATER_THAN", value:toV(mine)}}});
+      LBP.far = 1 + await countQuery("user", {from:[{collectionId:"lbp"}], where:{fieldFilter:{field:{fieldPath:"k"}, op:"GREATER_THAN", value:toV(P*LB_K+mine)}}});
     }
     LBP.err = false;
   }catch(e){ LBP.err = true; }
@@ -1877,7 +1937,7 @@ async function lbpFetch(force){
 function lbpBoard(){
   if(!LBP.list) return null;
   const N = lbTopN(), lim = LBP.lim||50;
-  const me = {uid:S.phone, name:lbpName(), rp:S.rp||0, me:true};
+  const me = {uid:S.phone, name:lbpName(), rp:(S.lbPer===lbSched().P ? S.rp||0 : 0), me:true};
   const others = LBP.list.filter(b=>b.uid!==S.phone);
   const sorted = others.concat(me.rp>0 ? [me] : []).sort((a,b)=>b.rp-a.rp || String(a.uid).localeCompare(String(b.uid)));
   const g = lbGate(); let all = sorted, empty = 0;
@@ -2234,7 +2294,7 @@ function board(chips){
     const payoutCard = `<div class="card" style="text-align:center">
       <div class="mut" style="margin-bottom:4px">⏰ Next Prize Distribution</div>
       <div id="lbCountdown" style="font-size:24px;font-weight:900;color:var(--gold)">${fmtCountdown(nextLbPayoutTime()-now())}</div>
-      <div class="mut" style="margin-top:4px">${cfg().lbResetMode==="days" ? ((cfg().lbResetDays||[]).map(i=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i]).join(", ")||"No days selected") : cfg().lbResetMode==="interval" ? `Every ${cfg().lbResetIntervalDays||1} Day(s)` : "Daily"} ${String(cfg().lbResetHour).padStart(2,"0")}:00 • The top rank’s prize is added to the winner’s account</div>
+      <div class="mut" style="margin-top:4px">${cfg().lbResetMode==="days" ? ((cfg().lbResetDays||[]).map(i=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i]).join(", ")||"No days selected") : cfg().lbResetMode==="interval" ? `Every ${cfg().lbResetIntervalDays||1} Day(s)` : "Daily"} ${String(cfg().lbResetHour).padStart(2,"0")}:00 IST • The top rank’s prize is added to the winner’s account</div>
     </div>`;
     v.innerHTML = adBox('matches') + noticeBanner('matches') + chips + payoutCard + ((g=>g?`<div class="mut" style="font-size:12px;margin:8px 0 0">🔒 ${g.n>1?"Ranks 1–"+g.n+" require":"Rank 1 requires"} at least <b>${g.rp.toLocaleString("en-US")} RP</b> — players with less RP don’t win prizes in ${g.n>1?"these ranks":"this rank"}.</div>`:"")(lbGate())) + `<div class="mut" style="margin:10px 0 8px">🏆 Top ${bd?bd.N.toLocaleString("en-US"):"…"} • Prize: Top ${Math.max(0,...Object.keys(LB_PRIZE).map(Number).filter(k=>LB_PRIZE[k]>0))} • ${bd ? (rank>=0 ? `Your Rank: <b>#${rank+1}</b>` : `Top ${bd.N.toLocaleString("en-US")} — you need <b>${bd.need} RP</b> to get in`) : "…"}</div>` + rows + youRow + loadMore; return; 
 }
@@ -2261,23 +2321,7 @@ function play(){
   const glist = `<div class="gl">` + toursSorted.map(t=>`<div class="gr">${t.g==="bubbleshoot"?'<span class="grn">NEW</span>':''}<div class="gri">${gLogo(t.g,68,0)}</div><div class="grt"><b>${esc(t.name)}</b><div class="grs"><i>🎮 Free Play</i></div></div><button class="grb" onclick="playT(${t.id})">▶ Play</button></div>`).join("") + `</div>`;
   v.innerHTML = adBox('matches') + noticeBanner('matches') + (earnOk() ? chips + tcards : glist) + customLinks + `<div class="mut" style="text-align:center;font-size:11.5px;line-height:1.5;margin:6px 6px 16px">✅ 100% free to play — no deposit or entry fee. Rewards are promotional and funded by ads. This is not a gambling or betting app.</div>`;
 }
-function nextLbPayoutTime(){
-  const c = cfg(), d = new Date();
-  let t = new Date(d.getFullYear(),d.getMonth(),d.getDate(),c.lbResetHour,0,0,0);
-  if(d >= t) t.setDate(t.getDate()+1);
-  if(c.lbResetMode==="days" && (c.lbResetDays||[]).length){
-    for(let i=0;i<8 && !(c.lbResetDays||[]).includes(t.getDay());i++) t.setDate(t.getDate()+1);
-  } else if(c.lbResetMode==="interval"){
-    const iv = Math.max(1, c.lbResetIntervalDays||1);
-    if(S.lastLbPayout){
-      const last = new Date(S.lastLbPayout);
-      let base = new Date(last.getFullYear(),last.getMonth(),last.getDate(),c.lbResetHour,0,0,0);
-      base.setDate(base.getDate()+iv);
-      if(base.getTime() > t.getTime()) t = base;
-    }
-  }
-  return t.getTime();
-}
+function nextLbPayoutTime(){ return lbSched().next; }   // same moment for every player (IST)
 function fmtCountdown(ms){
   if(!ms || ms<0) ms = 0;
   const pad = n => (n<10?"0":"")+n;
@@ -2288,33 +2332,13 @@ setInterval(()=>{
   if(!S || !S.tours) return; let ch = false;
   S.tours.forEach(t=>{ if(t.end<=now()){ const o = (S.tbBest||{})[t.id]; if(o){ S.settle = (S.settle||[]).concat([o]).slice(-8); delete S.tbBest[t.id]; } S.best[t.id] = 0; if(S.playCount) S.playCount[t.id] = 0; t.end = slotEnd(t.dur||tourDur(t)); ch = true; } });
   if(ch) save(); if((S.settle||[]).length) tbSettle();
-  const d = new Date(), todayStr = d.toDateString(), lbc = cfg();
-  let lbDayOk;
-  if(lbc.lbResetMode==="days"){
-    lbDayOk = (lbc.lbResetDays||[]).includes(d.getDay());
-  } else if(lbc.lbResetMode==="interval"){
-    const iv = Math.max(1, lbc.lbResetIntervalDays||1);
-    if(!S.lastLbPayout){ lbDayOk = true; }
-    else {
-      const last = new Date(S.lastLbPayout);
-      const lastMid = new Date(last.getFullYear(),last.getMonth(),last.getDate());
-      const todMid = new Date(d.getFullYear(),d.getMonth(),d.getDate());
-      lbDayOk = Math.round((todMid-lastMid)/86400000) >= iv;
-    }
-  } else { lbDayOk = true; }
-  if(lbc.lbOn!==false && !lbc.lbServerPayout && lbDayOk && d.getHours()>=lbc.lbResetHour && S.lastLbPayout !== todayStr){
-    if(S.isGuest || !acctOf(S.phone)){ S.rp = 0; S.lastLbPayout = todayStr; ch = true; }
-    else if(!LBP.payBusy && Date.now()>LBP.payAt){
-      LBP.payBusy = true;
-      lbpFetch(true).then(()=>{
-        LBP.payBusy = false;
-        if(LBP.err || !LBP.list){ LBP.payAt = Date.now()+30000; return; }   // real data nahi mila: baad mein dobara try
-        if(S.lastLbPayout === todayStr) return;
-        const bd = lbpBoard(), prize = (earnOk() && bd && bd.rank>=0) ? lbPrizeTable()[bd.rank+1] : 0;
-        if(prize){ S.coins = (S.coins||0)+prize; }
-        S.rp = 0; // daily leaderboard reset
-        S.lastLbPayout = todayStr; save(); lbpPush(); if(!$("#gm")) render();
-      });
+  const lbc = cfg();
+  if(lbc.lbOn!==false && !lbc.lbServerPayout && !LBP.payBusy && Date.now()>LBP.payAt){
+    const sc = lbSched();
+    if(S.lbPer===undefined){ S.lbPer = sc.P; ch = true; }          // first run of this version: the RP you have belongs to the running cycle
+    else if(S.lbPer!==sc.P){
+      if(S.isGuest || !acctOf(S.phone)){ S.rp = 0; S.lbPer = sc.P; S.lbPk = 0; ch = true; }
+      else lbRollover(sc);
     }
   }
   if(ch){ save(); if(!$("#gm")) render(); }
