@@ -461,7 +461,7 @@ function supportLinksCard(){
   const links = (cfg().supportLinks||[]).filter(l=>l.url);
   if(!links.length) return "";
   return `<div class="card"><h3>🎧 Support</h3>
-    <div class="mut" style="margin-bottom:10px">Kisi bhi help ke liye humse yahan judo</div>
+    <div class="mut" style="margin-bottom:10px">Get in touch with us here for any help</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px">
       ${links.map(l=>{ const p = SUPPORT_PLATFORMS[l.platform]||SUPPORT_PLATFORMS.website;
         return `<a href="${esc(l.url)}" target="_blank" rel="noopener" style="text-decoration:none;flex:1 1 auto;min-width:120px;display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:10px;background:${p.bg};color:#fff;font-weight:700;font-size:13px"><span style="font-size:16px">${p.icon}</span>${esc(p.label)}</a>`;
@@ -470,35 +470,35 @@ function supportLinksCard(){
 }
 const TERMS_HTML = `
 <h3 style="margin-top:0">1. Eligibility & Account Rules</h3>
-<p>Is app ka use karne ke liye user ki minimum age 18 years honi chahiye (ya kam age par parental guidance zaroori hai). Har user ko sirf ek (1) account rakhne ki permission hai — multiple accounts banana, fake details use karna, ya bots/automation ka use karna strictly prohibited hai aur isse account ban ho sakta hai.</p>
+<p>You must be at least 18 years old to use this app. Each user may have only one (1) account — creating multiple accounts, using fake details, or using bots or automation is strictly prohibited and can lead to a ban.</p>
 <h3>2. RP Points & Reward Policy</h3>
-<p>RP (Reward Points) is app ke andar ki ek virtual in-app currency hai. Jab tak isse kisi reward (coins/cash/gift) ke roop mein claim na kiya jaye, RP ki koi real-world cash value nahi hai. Rewards, Leaderboard Ranks, aur RP points ko kisi bhi waqt change, adjust ya void karne ka right Admin/Management ke paas reserved hai.</p>
-<p><b>Free to play:</b> App mein koi deposit, entry fee ya in-app purchase nahi hai. Rewards promotional hote hain, ads se funded hain, aur har tournament round mein score ke rank (Top 50) ke hisaab se milte hain — ye free ranking hai, paise lagakar jeetne ya betting jaisa koi system nahi hai. Ye app gambling, betting ya real-money gaming nahi hai.</p>
+<p>RP (Reward Points) is a virtual in-app currency. Unless it is claimed as a reward (coins, cash or gift cards), RP has no real-world cash value. Admin/Management reserves the right to change, adjust or void rewards, leaderboard ranks and RP at any time.</p>
+<p><b>Free to play:</b> There are no deposits, entry fees or in-app purchases. Rewards are promotional, funded by ads, and awarded by your score rank (Top 50) in each tournament round — this is a free ranking, not a pay-to-win or betting system. This app is not gambling, betting or real-money gaming.</p>
 <h3>3. Anti-Fraud & Cheating Policy</h3>
-<p>Auto-clickers, VPN, Proxy, Emulators, ya kisi bhi tarah ke app modification/hacking/cheating tools ka use strictly forbidden hai. Agar fraud ya cheating detect hoti hai to Admin bina kisi prior warning ke account suspend ya permanently ban kar sakta hai, aur saare earned RP/rewards void kiye ja sakte hain.</p>
+<p>Auto-clickers, VPNs, proxies, emulators, and any app modification, hacking or cheating tools are strictly forbidden. If fraud or cheating is detected, Admin may suspend or permanently ban the account without prior warning, and all earned RP and rewards may be voided.</p>
 <h3>4. Taxes</h3>
-<p>Users apni individual tax liability ke liye khud responsible hain. App kisi bhi personal tax filing ke liye responsible nahi hai.</p>
+<p>Users are solely responsible for their own tax liability. The app is not responsible for any user's personal tax filing.</p>
 <h3>5. Ad Serving & Third-Party Services</h3>
-<p>Rewards claim karne ke liye user ko third-party rewarded ads (Unity LevelPlay aur uske mediation partner networks) dekhne pad sakte hain. App in third-party ad networks ki kisi bhi downtime, failure ya malfunction ke liye responsible nahi hai.</p>
+<p>To claim rewards you may need to watch third-party rewarded ads (Unity LevelPlay and its mediation partner networks). The app is not responsible for any downtime, failure or malfunction of these third-party ad networks.</p>
 <h3>6. Service Termination & Modifications</h3>
-<p>Management ke paas kisi bhi samay, bina prior notice ke, app ke features, RP allocation rates, reward structure, ya leaderboard rules ko update/modify/discontinue karne ka adhikar surakshit hai.</p>
+<p>Management reserves the right to update, modify or discontinue the app's features, RP allocation rates, reward structure or leaderboard rules at any time without prior notice.</p>
 <h3>7. Agreement</h3>
-<p>App install/use/signup karke user in sabhi Terms & Conditions aur hamari Privacy Policy se agree (sehmat) hota hai.</p>`;
+<p>By installing, using or signing up for the app, you agree to these Terms & Conditions and our Privacy Policy.</p>`;
 const PRIVACY_HTML = `
 <h3 style="margin-top:0">1. Information We Collect</h3>
-<p>Login ke waqt hum aapka Gmail address, naam aur country (IP se) collect karte hain. Fraud rokne ke liye ek device-ID (hashed) aur IP/VPN check bhi hota hai. Gameplay ke dauraan scores, coins, RP, game history aur withdrawal requests ka data store hota hai. Ads dikhane ke liye ad networks device/advertising ID use kar sakte hain.</p>
+<p>When you sign in, we collect your Gmail address, name and country (detected from your IP address). To prevent fraud, we also use a hashed device ID and run IP/VPN checks. Scores, coins, RP, game history, leaderboard entries and withdrawal requests are stored while you play. Before a withdrawal, the app checks on your phone that location (GPS) is on; the exact coordinates are not stored or sent. Ad networks may use your device/advertising ID to show ads.</p>
 <h3>2. How We Use Your Information</h3>
-<p>Collected data ka use account verification, rewards/leaderboard calculate karne, withdrawal process karne, fraud prevention, aur app ki services improve karne ke liye hota hai. Aapka data kisi third party ko bina zaroorat ke becha ya share nahi kiya jaata.</p>
+<p>We use the data to verify accounts, calculate rewards and leaderboards, process withdrawals, prevent fraud, and improve the app. Your data is not sold, and it is not shared with third parties except as needed to run the service.</p>
 <h3>3. Third-Party Services</h3>
-<p>App rewarded ads dikhane ke liye third-party ad networks (Unity LevelPlay aur uske mediation partner networks) use karta hai — in networks ki apni alag privacy policies hoti hain jo device/ad data collect kar sakti hain.</p>
+<p>The app uses Google Firebase and Google Sign-In, IP-lookup services, and third-party ad networks (Unity LevelPlay and its mediation partners) to show rewarded, banner and interstitial ads. These services have their own privacy policies and may collect device and ad data.</p>
 <h3>4. Data Security</h3>
-<p>Hum aapke data ko surakshit rakhne ke liye reasonable security measures use karte hain, lekin koi bhi internet-based service 100% secure hone ki guarantee nahi de sakti.</p>
-<h3>5. Payout Information</h3>
-<p>Withdrawal ke liye diya gaya UPI ID / mobile number / email / wallet ID sirf payout process karne ke liye use hota hai aur secure backend ke zariye handle kiya jaata hai.</p>
+<p>We use reasonable security measures to protect your data, but no internet-based service can guarantee 100% security.</p>
+<h3>5. Withdrawal Information</h3>
+<p>The email address you enter for a gift card is used only to deliver that gift card and is handled through our secure backend.</p>
 <h3>6. Your Rights</h3>
-<p>Aap app mein <b>Profile → Account delete karo</b> se apna account aur data kabhi bhi delete kar sakte hain. Withdrawal/payment ke purane records tax aur fraud-check ke liye kanooni zaroorat tak rakhe ja sakte hain. Questions ya delete request ke liye: Profile → Support/Report, ya email: sportsrewardhelp@gmail.com</p>
+<p>You can delete your account and data at any time from <b>Profile → Delete account</b>. Past withdrawal/payment records may be kept for as long as required for tax, legal and fraud-prevention purposes. For questions or deletion requests, go to Profile → Support/Report, or email sportsrewardhelp@gmail.com</p>
 <h3>7. Policy Changes</h3>
-<p>Yeh Privacy Policy samay-samay par update ho sakti hai. App ka use jaari rakhke aap updated policy se agree karte hain.</p>`;
+<p>This Privacy Policy may be updated from time to time. By continuing to use the app, you agree to the updated policy.</p>`;
 function legalBox(type){
   const title = type==="privacy" ? "🔒 Privacy Policy" : "📜 Terms & Conditions";
   const body = type==="privacy" ? PRIVACY_HTML : TERMS_HTML;
@@ -575,7 +575,7 @@ function defaultConfig(){ return {
   fx: {GBP:0.78,EUR:0.92,CAD:1.38,AUD:1.55,CHF:0.88,AED:3.673,SAR:3.75,QAR:3.64,SGD:1.34,MYR:4.4,KWD:0.31,BHD:0.377,OMR:0.385,BRL:5.5},
   lbServerPayout: false,
   geoBlockOn: true, oneDeviceOn: true, loginRestrictOn: true, wdRestrictOn: true, vpnBlock: true, gpsRequired: true, extAppOn: false, extAppName: "", extAppPkg: "", extAppUrl: "",
-  maintenanceOn: false, maintenanceMsg: "App abhi maintenance par hai. Thodi der baad dobara aao.", forceUpdateOn: false, minVersion: 1, updateUrl: "", updateMsg: "App ka naya version aa gaya hai. Aage use karne ke liye update karo.",
+  maintenanceOn: false, maintenanceMsg: "The app is under maintenance right now. Please try again in a little while.", forceUpdateOn: false, minVersion: 1, updateUrl: "", updateMsg: "A new version of the app is available. Please update to keep using it.",
   upiEnabled: true, paypalEnabled: true, usdToInr: 94, fxInr: {USD:94,GBP:127,EUR:106,CHF:116,AED:25,SAR:25,QAR:25,SGD:74,MYR:23,KWD:300,BHD:250,OMR:245,BRL:17,AUD:66,CAD:67,NZD:54},
   binanceEnabled: true,
   bybitEnabled: true,
@@ -789,16 +789,16 @@ async function fbGoogleLogin(idToken){
 const GMAIL_RE = /^[a-z0-9._]{6,40}@gmail\.com$/;
 async function fbEmailAuth(mode, email, pass){
   email = String(email||"").trim().toLowerCase();
-  if(!GMAIL_RE.test(email)) throw new Error("Sahi Gmail address daalo (example@gmail.com, '+' allowed nahi)");
-  if(String(pass||"").length < 8) throw new Error("Password kam se kam 8 characters ka rakho");
+  if(!GMAIL_RE.test(email)) throw new Error("Enter a valid Gmail address (example@gmail.com, '+' is not allowed)");
+  if(String(pass||"").length < 8) throw new Error("Password must be at least 8 characters");
   const r = await fbJson(AUTH_URL(mode==="new" ? "accounts:signUp" : "accounts:signInWithPassword"), {email, password:pass, returnSecureToken:true});
   if(!r.ok || !r.d.idToken){
     const m = String((r.d.error&&r.d.error.message)||"");
-    if(/EMAIL_EXISTS/.test(m)) throw new Error("Ye Gmail pehle se registered hai — 'Login' dabao");
-    if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)) throw new Error("Gmail ya password galat (naya hai to 'Naya Account' dabao)");
-    if(/TOO_MANY/.test(m)) throw new Error("Bahut zyada try — thodi der baad dobara");
-    if(/OPERATION_NOT_ALLOWED/.test(m)) throw new Error("Firebase mein Email/Password sign-in ON nahi hai");
-    throw new Error("Login nahi hua ("+(m||"network")+")");
+    if(/EMAIL_EXISTS/.test(m)) throw new Error("This Gmail is already registered — tap 'Login'");
+    if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)) throw new Error("Incorrect Gmail or password (if you’re new, tap 'New Account')");
+    if(/TOO_MANY/.test(m)) throw new Error("Too many attempts — please try again in a little while");
+    if(/OPERATION_NOT_ALLOWED/.test(m)) throw new Error("Email/Password sign-in is not turned on in Firebase");
+    throw new Error("Login failed ("+(m||"network")+")");
   }
   const lk = await fbJson(AUTH_URL("accounts:lookup"), {idToken:r.d.idToken});
   const verified = !!(lk.ok && lk.d.users && lk.d.users[0] && lk.d.users[0].emailVerified);
@@ -813,14 +813,14 @@ async function fbEmailAuth(mode, email, pass){
 }
 async function fbResetPassword(email){
   email = String(email||"").trim().toLowerCase();
-  if(!GMAIL_RE.test(email)) throw new Error("Pehle apna Gmail address daalo");
+  if(!GMAIL_RE.test(email)) throw new Error("Enter your Gmail address first");
   const r = await fbJson(AUTH_URL("accounts:sendOobCode"), {requestType:"PASSWORD_RESET", email});
-  if(!r.ok) throw new Error("Reset mail nahi ja payi — Gmail check karo");
+  if(!r.ok) throw new Error("Couldn’t send the reset email — check your Gmail address");
 }
 const IN_WEBVIEW = /; wv\)|Version\/[\d.]+ Chrome\//.test(navigator.userAgent||"");   // Android WebView (AppMint etc.): Google blocks OAuth here, so only Gmail+password is offered
 // Native Android bridge (MainActivity) -> window.__googleResult(idToken, error). Web fallback: Google Identity Services button (works in Chrome, NOT in plain WebView wrappers).
 let gWait = null;
-window.__googleResult = function(tok, err){ const w = gWait; gWait = null; if(!w) return; if(tok) w.ok(String(tok)); else w.no(new Error(err||"Google sign-in cancel")); };
+window.__googleResult = function(tok, err){ const w = gWait; gWait = null; if(!w) return; if(tok) w.ok(String(tok)); else w.no(new Error(err||"Google sign-in canceled")); };
 function googleIdToken(){
   return new Promise((ok,no)=>{
     if(window.AndroidDevice && window.AndroidDevice.googleSignIn){
@@ -828,10 +828,10 @@ function googleIdToken(){
       try{ window.AndroidDevice.googleSignIn(FB.googleClientId); }catch(e){ gWait = null; no(e); }
       return;
     }
-    if(!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(FB.googleClientId)) return no(new Error("Google Client ID set nahi hai"));
+    if(!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(FB.googleClientId)) return no(new Error("Google Client ID is not set"));
     const go = () => {
       try{
-        google.accounts.id.initialize({client_id:FB.googleClientId, callback:r=>r&&r.credential?ok(r.credential):no(new Error("Google sign-in cancel"))});
+        google.accounts.id.initialize({client_id:FB.googleClientId, callback:r=>r&&r.credential?ok(r.credential):no(new Error("Google sign-in canceled"))});
         let h = document.getElementById("gsiHost");
         if(!h){ h = document.createElement("div"); h.id = "gsiHost"; h.style.cssText = "display:flex;justify-content:center;margin:10px 0"; (document.getElementById("gbtn")||document.body).appendChild(h); }
         google.accounts.id.renderButton(h, {theme:"filled_blue", size:"large", text:"continue_with", width:260});
@@ -839,7 +839,7 @@ function googleIdToken(){
       }catch(e){ no(e); }
     };
     if(window.google && google.accounts && google.accounts.id) return go();
-    const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = go; sc.onerror = ()=>no(new Error("Google script load nahi hua")); document.head.appendChild(sc);
+    const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = go; sc.onerror = ()=>no(new Error("Google script failed to load")); document.head.appendChild(sc);
   });
 }
 /* ---------- IP -> country (fraud check). Free no-key services, tried in order. Client-side only: see SECURITY notes. ---------- */
@@ -948,8 +948,8 @@ const FBA = {
     const u = await getDoc("user","users",digits);
     if(!u || u.ownerUid!==uid || u.device!==dev) return {ok:false, error:"account sync pending"};
     const dv = await getDoc("user","devices",dev);
-    if(oneDevOn() && (!dv || dv.mobile!==digits)) return bad("is device par doosra account bhi hai");
-    if(coins > (u.coins||0) + COIN_TOLERANCE) return bad("coins server balance se zyada hain");
+    if(oneDevOn() && (!dv || dv.mobile!==digits)) return bad("another account is also on this device");
+    if(coins > (u.coins||0) + COIN_TOLERANCE) return bad("coins are higher than the server balance");
     const now = new Date(), wc = await getDoc("user","wdc",digits);
     const same = wc && wc.year===now.getUTCFullYear() && wc.month===now.getUTCMonth()+1 && wc.day===now.getUTCDate();
     const count = same ? (wc.count||0)+1 : 1;
@@ -963,7 +963,7 @@ const FBA = {
       await commit("user", [wUpdate("withdrawals", id, w, {exists:false, now:["created"]}), wUpdate("wdc", digits, wcDoc, {})]);
     }catch(e){
       if(e.status===409) return {ok:true, duplicate:true};
-      if(e.auth) return bad("server ne request reject ki (limit/ban/check) ["+e.status+" "+String(e.message||"").slice(0,40)+"]");
+      if(e.auth) return bad("the server rejected the request (limit/ban/check) ["+e.status+" "+String(e.message||"").slice(0,40)+"]");
       throw e;
     }
     return {ok:true};
@@ -977,12 +977,12 @@ const FBA = {
 
   /* ---------- admin ---------- */
   async adminLogin(b){
-    const pin = String(b.pin||""); if(!pin) return {ok:false, error:"PIN daalo"};
+    const pin = String(b.pin||""); if(!pin) return {ok:false, error:"Enter the PIN"};
     const r = await fbJson(AUTH_URL("accounts:signInWithPassword"), {email:FB.adminEmail, password:pin, returnSecureToken:true});
     if(!r.ok){
       const m = String((r.d.error&&r.d.error.message)||"");
-      if(/TOO_MANY_ATTEMPTS/.test(m)) return {ok:false, error:"Bahut zyada galat try — thodi der baad dobara"};
-      if(/EMAIL_NOT_FOUND|INVALID_LOGIN|INVALID_PASSWORD|INVALID_EMAIL/.test(m)||!m) return {ok:false, error:"Galat PIN ya email"+(m?" ("+m+")":"")};
+      if(/TOO_MANY_ATTEMPTS/.test(m)) return {ok:false, error:"Too many incorrect attempts — please try again in a little while"};
+      if(/EMAIL_NOT_FOUND|INVALID_LOGIN|INVALID_PASSWORD|INVALID_EMAIL/.test(m)||!m) return {ok:false, error:"Incorrect PIN or email"+(m?" ("+m+")":"")};
       return {ok:false, error:"Firebase: "+m};
     }
     setSess("admin", r.d); return {ok:true, token:"firebase"};
@@ -1025,7 +1025,7 @@ const FBA = {
   },
   async adminPayoutSet(b){
     const p = b.payout||{}, url = String(p.webhookUrl||"").trim();
-    if(url && !/^https:\/\/[^\s]{4,300}$/i.test(url)) return {ok:false, error:"Webhook URL https:// se shuru hona chahiye"};
+    if(url && !/^https:\/\/[^\s]{4,300}$/i.test(url)) return {ok:false, error:"Webhook URL must start with https://"};
     const list = ["upi","phonepe","paytm","paypal","binance","bybit"];
     const out = {auto:p.auto===true, providers:(Array.isArray(p.providers)?p.providers:[]).filter(x=>list.indexOf(x)>=0), merchantId:cleanTxt(p.merchantId,80), webhookUrl:url};
     await commit("admin",[wUpdate("config","private",{json:JSON.stringify(out)},{})]);
@@ -1055,9 +1055,9 @@ const FBA = {
       for(const m of ms){
         const u = await getDoc("admin","users",m).catch(()=>null); if(!u) continue;
         const ageD = Math.max(0, (Date.now() - new Date(u.first).getTime())/86400000), exp = Math.round(18000*(ageD+1)), have = Number(u.coins)||0, why = [];
-        if(have > exp*1.5) why.push("coins "+have+" hain, par "+ageD.toFixed(1)+" din purane account ka andaza sirf ~"+exp+" hai");
-        if(ageD < 1) why.push("account 1 din se kam purana hai");
-        if(String(u.flag||"").indexOf("COIN JUMP")===0) why.push("pehle coin jump flag hua tha");
+        if(have > exp*1.5) why.push("has "+have+" coins, but an account "+ageD.toFixed(1)+" days old is expected to have only ~"+exp);
+        if(ageD < 1) why.push("account is less than 1 day old");
+        if(String(u.flag||"").indexOf("COIN JUMP")===0) why.push("was flagged for a coin jump before");
         if(why.length) sus[m] = why.join(" • ");
       }
     }
@@ -1070,9 +1070,9 @@ const FBA = {
   // Report rows: ONE range query on `created` (single-field index = automatic, no composite index to deploy); country / method / status are filtered here.
   async adminReport(b){
     const okD = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x||""));
-    if(!okD(b.from) || !okD(b.to)) return {ok:false, error:"Start aur End date chuno"};
+    if(!okD(b.from) || !okD(b.to)) return {ok:false, error:"Select a start and end date"};
     const t0 = new Date(b.from+"T00:00:00+05:30"), t1 = new Date(new Date(b.to+"T00:00:00+05:30").getTime()+86400000);
-    if(!(t1>t0)) return {ok:false, error:"End date Start date ke baad honi chahiye"};
+    if(!(t1>t0)) return {ok:false, error:"End date must be after the start date"};
     const q = {from:[{collectionId:"withdrawals"}], limit:5000,
       where:{compositeFilter:{op:"AND", filters:[
         {fieldFilter:{field:{fieldPath:"created"}, op:"GREATER_THAN_OR_EQUAL", value:{timestampValue:t0.toISOString()}}},
@@ -1110,11 +1110,11 @@ const FBA = {
   async ticketSubmit(b){
     const uid = (await fbToken("user"), FBS.user.uid);
     const subject = cleanTxt(b.subject,80), message = cleanTxt(b.message,1000);
-    if(subject.length<3) return {ok:false, error:"Subject kam se kam 3 akshar ka likho"};
-    if(message.length<5) return {ok:false, error:"Message thoda detail mein likho"};
+    if(subject.length<3) return {ok:false, error:"Subject must be at least 3 characters"};
+    if(message.length<5) return {ok:false, error:"Please describe the issue in a bit more detail"};
     const id = "T"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
     try{ await commit("user",[wUpdate("tickets",id,{id, uid, email:String(FBUSER.email||"").slice(0,100), name:cleanTxt(b.name,40), subject, message, status:"Open", reply:""},{exists:false, now:["created"]})]); }
-    catch(e){ if(e.auth) return {ok:false, error:"Ticket server ne reject kiya — login check karo"}; throw e; }
+    catch(e){ if(e.auth) return {ok:false, error:"The server rejected the ticket — check your login"}; throw e; }
     return {ok:true, id};
   },
   async ticketList(){
@@ -1149,11 +1149,11 @@ const FBA = {
   async adminAdjust(b){
     let m = acctOf(b.mobile);
     if(!m){ const em = String(b.mobile||"").trim().toLowerCase(); if(/^[^\s@]+@[^\s@]+$/.test(em)){ const f = await runQuery("admin",{from:[{collectionId:"users"}], where:fEq("email", em), limit:1}).catch(()=>[]); if(f[0]) m = acctOf(f[0].mobile); } }
-    if(!m) return {ok:false, error:"account nahi mila"};
+    if(!m) return {ok:false, error:"account not found"};
     const delta = Math.trunc(Number(b.delta)), reason = cleanTxt(b.reason,100);
-    if(!delta || Math.abs(delta)>1000000) return {ok:false, error:"Coins 1 se 10,00,000 ke beech daalo (+ credit / - debit)"};
-    if(reason.length<3) return {ok:false, error:"Reason zaroor likho (audit ke liye)"};
-    const u = await getDoc("admin","users",m); if(!u) return {ok:false, error:"user database mein nahi hai"};
+    if(!delta || Math.abs(delta)>1000000) return {ok:false, error:"Enter coins between 1 and 1,000,000 (+ credit / - debit)"};
+    if(reason.length<3) return {ok:false, error:"A reason is required (for the audit log)"};
+    const u = await getDoc("admin","users",m); if(!u) return {ok:false, error:"user is not in the database"};
     const id = "J"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
     await commit("admin",[wUpdate("adjustments",id,{id, uid:m, email:String(u.email||"").slice(0,100), delta, reason, applied:false},{exists:false, now:["at"]}),
       auditW(delta>0?"coin credit":"coin debit", String(u.email||m), (delta>0?"+":"")+delta+" coins • "+reason)]);
@@ -1161,8 +1161,8 @@ const FBA = {
   },
   async adminBroadcast(b){
     const title = cleanTxt(b.title,80), body = cleanTxt(b.body,500), url = String(b.url||"").trim();
-    if(title.length<2 || body.length<2) return {ok:false, error:"Title aur message likho"};
-    if(url && !/^https:\/\/\S{4,300}$/i.test(url)) return {ok:false, error:"Link https:// se shuru hona chahiye"};
+    if(title.length<2 || body.length<2) return {ok:false, error:"Enter a title and a message"};
+    if(url && !/^https:\/\/\S{4,300}$/i.test(url)) return {ok:false, error:"Link must start with https://"};
     const id = String(Date.now());
     await commit("admin",[wUpdate("config","broadcast",{id, title, body, url},{now:["at"]}), auditW("broadcast", title, body.slice(0,120))]);
     return {ok:true};
@@ -1176,7 +1176,7 @@ const FBA = {
   async adminTicketReply(b){
     const id = String(b.id||""); if(!/^T[A-Za-z0-9]{6,20}$/.test(id)) return {ok:false, error:"bad id"};
     const reply = cleanTxt(b.reply,1000), st = b.resolve===true ? "Resolved" : "Open";
-    if(!reply && st!=="Resolved") return {ok:false, error:"Reply likho"};
+    if(!reply && st!=="Resolved") return {ok:false, error:"Write a reply"};
     await commit("admin",[wUpdate("tickets",id,{status:st, reply},{mask:["status","reply"], exists:true, now:["repliedAt"]}), auditW("ticket "+st.toLowerCase(), id, reply.slice(0,120))]);
     return {ok:true};
   },
@@ -1210,14 +1210,14 @@ const FBA = {
   },
   async adminGcAdd(b){
     const cc = cleanCc(b.country), denom = Math.round(Number(b.denom)*100)/100;
-    if(!cc) return {ok:false, error:"country chuno"};
-    if(!(denom>0 && denom<=100000)) return {ok:false, error:"card ki value (amount) sahi daalo"};
+    if(!cc) return {ok:false, error:"select a country"};
+    if(!(denom>0 && denom<=100000)) return {ok:false, error:"enter a valid card value (amount)"};
     const seen = new Set(), codes = [];
     String(b.codes||"").split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).forEach(c=>{ if(!seen.has(c)){ seen.add(c); codes.push(c); } });
-    if(!codes.length) return {ok:false, error:"koi code nahi mila"};
-    if(codes.length>300) return {ok:false, error:"ek baar mein max 300 codes"};
+    if(!codes.length) return {ok:false, error:"no codes found"};
+    if(codes.length>300) return {ok:false, error:"300 codes max at a time"};
     const badC = codes.find(c=>!/^[A-Za-z0-9\- ]{4,60}$/.test(c));
-    if(badC) return {ok:false, error:"galat code format: "+badC.slice(0,24)};
+    if(badC) return {ok:false, error:"invalid code format: "+badC.slice(0,24)};
     const ex = new Set((await runQuery("admin",{from:[{collectionId:"giftcards"}], limit:5000})).map(r=>String(r.code||"")));
     const fresh = codes.filter(c=>!ex.has(c)), dup = codes.length-fresh.length;
     const cur = curOf(cc), stamp = Date.now().toString(36).toUpperCase();
@@ -1230,21 +1230,21 @@ const FBA = {
   },
   async adminGcDel(b){
     const id = String(b.id||""); if(!/^G[A-Z0-9]{5,30}$/.test(id)) return {ok:false, error:"bad id"};
-    const c = await getDoc("admin","giftcards",id); if(!c) return {ok:false, error:"nahi mila"};
-    if(c.status!=="available") return {ok:false, error:"sold card delete nahi hota"};
+    const c = await getDoc("admin","giftcards",id); if(!c) return {ok:false, error:"not found"};
+    if(c.status!=="available") return {ok:false, error:"a sold card can’t be deleted"};
     await commit("admin",[wDelete("giftcards",id)]); return {ok:true};
   },
   async adminGcAssign(b){
     const id = String(b.id||""); if(!/^WD\d{3,9}$/.test(id)) return {ok:false, error:"bad id"};
     const w = await getDoc("admin","withdrawals",id);
-    if(!w) return {ok:false, error:"withdrawal nahi mila"};
+    if(!w) return {ok:false, error:"withdrawal not found"};
     if(w.status!=="Pending") return {ok:false, error:"already "+w.status};
-    if(w.method!=="Amazon") return {ok:false, error:"sirf Amazon request"};
+    if(w.method!=="Amazon") return {ok:false, error:"Amazon requests only"};
     const cc = cleanCc(w.country);
     const stock = (await runQuery("admin",{from:[{collectionId:"giftcards"}], where:andF([fEq("country",cc), fEq("status","available")]), limit:2000})).filter(x=>x.cur===w.currency);
     const net = Number(w.net_payable_amount), gross = Number(w.gross_amount);
     const pick = gcPick(stock, net) || gcPick(stock, gross);
-    if(!pick) return {ok:false, error:"stock mein "+(CUR_SYM[w.currency]||w.currency+" ")+net+" ka "+cc+" card nahi hai — Gift Cards tab mein add karo"};
+    if(!pick) return {ok:false, error:"no "+cc+" card worth "+(CUR_SYM[w.currency]||w.currency+" ")+net+" in stock — add one in the Gift Cards tab"};
     const codes = pick.map(c=>c.code).join("\n");
     const ws = pick.map(c=>wUpdate("giftcards", c.id, {status:"sold", wd:id}, {mask:["status","wd","soldAt"], exists:true, now:["soldAt"]}));
     ws.push(wUpdate("withdrawals", id, {status:"Paid", txn:"GC-"+id, giftCode:codes}, {mask:["status","txn","giftCode"], exists:true, now:["decidedAt"]}));
@@ -1258,7 +1258,7 @@ const FBA = {
       const em = String(b.mobile||"").trim().toLowerCase();
       if(/^[^\s@]+@[^\s@]+$/.test(em)){ const f = await runQuery("admin",{from:[{collectionId:"users"}], where:fEq("email", em), limit:1}).catch(()=>[]); if(f[0]) m = acctOf(f[0].mobile); }
     }
-    if(!m) return {ok:false, error:"account nahi mila (uid ya Gmail daalo)"};
+    if(!m) return {ok:false, error:"account not found (enter a UID or Gmail)"};
     const ban = b.banned===true;
     await commit("admin",[ban ? wUpdate("bans",m,{mobile:m,banned:true},{now:["at"]}) : wDelete("bans",m), auditW(ban?"user banned":"user unbanned", m, "")]);
     try{ await commit("admin",[wUpdate("users",m,{banned:ban},{mask:["banned"], exists:true})]); }catch(e){ if(e.auth) throw e; }
@@ -1268,11 +1268,11 @@ const FBA = {
 const FB_ADMIN = new Set(["adminSummary","adminAudit","adminAdjust","adminBroadcast","adminTickets","adminTicketReply","adminReport","adminLogin","adminConfigGet","adminConfigSet","adminUnitySet","adminPayoutSet","adminList","adminSet","adminUsers","adminBan","adminGcList","adminGcAdd","adminGcDel","adminGcAssign"]);
 async function sheetsCall(body){   // legacy name kept: now talks to Firestore
   const f = FBA[body && body.action];
-  if(!FB_READY) return {ok:false, error:"Firebase config set nahi hai"};
+  if(!FB_READY) return {ok:false, error:"Firebase config is not set"};
   if(!f) return {ok:false, error:"bad action"};
   try{ return await f(body); }
   catch(e){
-    if(e && e.auth && FB_ADMIN.has(body.action)){ if(e.status){ return {ok:false, error:"auth", auth:true, why:(e.message||"")+" (http "+e.status+") • app ke admin login ki UID: "+(FBS.admin&&FBS.admin.uid||"?")}; } FBS.admin = null; return {ok:false, error:"auth", auth:true}; }
+    if(e && e.auth && FB_ADMIN.has(body.action)){ if(e.status){ return {ok:false, error:"auth", auth:true, why:(e.message||"")+" (http "+e.status+") • admin login UID in the app: "+(FBS.admin&&FBS.admin.uid||"?")}; } FBS.admin = null; return {ok:false, error:"auth", auth:true}; }
     if(e && e.message==="noauth") return {ok:false, error:"auth", auth:true};
     return {ok:false, error:"server error"+(e&&e.message?" ("+String(e.message).slice(0,90)+")":"")};
   }
@@ -1306,9 +1306,9 @@ function checkGate(){
   const mm = (t,sub,btn) => `<div style="font-size:54px">${t}</div><h2 style="margin:10px 0">${sub[0]}</h2><div style="opacity:.85;max-width:300px;margin:0 auto 18px;line-height:1.5">${esc(sub[1])}</div>${btn||""}`;
   if(c.forceUpdateOn===true && APP_VER < (Number(c.minVersion)||0)){
     const u = String(c.updateUrl||""), ok = /^https:\/\//i.test(u);
-    h = mm("⬆️", ["Update Required", c.updateMsg||"Naya version aa gaya hai. Update karke dobara aao."], ok ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="display:inline-block;background:#7c3aed;color:#fff;padding:12px 28px;border-radius:12px;font-weight:800;text-decoration:none">Update Now</a>` : "");
+    h = mm("⬆️", ["Update Required", c.updateMsg||"A new version is available. Please update and come back."], ok ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="display:inline-block;background:#7c3aed;color:#fff;padding:12px 28px;border-radius:12px;font-weight:800;text-decoration:none">Update Now</a>` : "");
   } else if(c.maintenanceOn===true){
-    h = mm("🚧", ["Under Maintenance", c.maintenanceMsg||"App abhi maintenance par hai."], "");
+    h = mm("🚧", ["Under Maintenance", c.maintenanceMsg||"The app is under maintenance right now."], "");
   }
   let el = document.getElementById("gate");
   if(!h){ if(el) el.remove(); return; }
@@ -1322,7 +1322,7 @@ async function geoCheck(){
     const cc = await ipCountry();
     if(cc && loginBlockedCc(cc)){
       if(!el){ el = document.createElement("div"); el.id = "geoGate"; el.style.cssText = "position:fixed;inset:0;z-index:2147482900;background:#160c2e;color:#f3ecff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px"; document.body.appendChild(el); }
-      el.innerHTML = `<div style="font-size:54px">🚫</div><h2 style="margin:10px 0">Access restricted in your region.</h2><div style="opacity:.85;max-width:300px;line-height:1.5">Aapki country (${esc(cc)}) se ye app use karna allowed nahi hai.</div>`;
+      el.innerHTML = `<div style="font-size:54px">🚫</div><h2 style="margin:10px 0">Access restricted in your region.</h2><div style="opacity:.85;max-width:300px;line-height:1.5">Using this app is not allowed from your country (${esc(cc)}).</div>`;
     } else if(el) el.remove();
   }catch(e){}
 }
@@ -1349,7 +1349,7 @@ async function applyAdjustments(){
       for(const it of d.items){
         if(!S.adjDone[it.id]){
           S.coins = Math.max(0, (S.coins||0) + it.delta); S.adjDone[it.id] = 1;
-          msg = (it.delta>0 ? "✅ Admin ne +"+it.delta+" coins add kiye" : "⚠️ Admin ne "+Math.abs(it.delta)+" coins kam kiye")+(it.reason?" ("+it.reason+")":"");
+          msg = (it.delta>0 ? "✅ Admin added +"+it.delta+" coins" : "⚠️ Admin deducted "+Math.abs(it.delta)+" coins")+(it.reason?" ("+it.reason+")":"");
           S.adjLog = (S.adjLog||[]).concat({t:Date.now(), d:it.delta, r:it.reason}).slice(-20);
         }
         saveLocal();                                    // credit is stored locally BEFORE the server is told, so a crash can never double-credit
@@ -1398,8 +1398,8 @@ async function lbEpochSync(){
         if(S.lbApplied[it.id]) return;
         S.lbApplied[it.id] = 1;
         S.rp = Math.max(0, (S.rp||0) - it.rpSnap);
-        if(it.prize > 0){ S.coins = (S.coins||0) + it.prize; msg = "🏆 Leaderboard rank #"+it.rank+": +"+it.prize+" coins mile! RP reset ho gaya."; }
-        else if(!msg) msg = "Leaderboard reset ho gaya — naya din, naye RP. (Aapka rank #"+it.rank+")";
+        if(it.prize > 0){ S.coins = (S.coins||0) + it.prize; msg = "🏆 Leaderboard rank #"+it.rank+": +"+it.prize+" coins! Your RP has been reset."; }
+        else if(!msg) msg = "The leaderboard has been reset — new day, fresh RP. (Your rank was #"+it.rank+")";
         S.lastLbPayout = new Date().toDateString();
       });
       const keys = Object.keys(S.lbApplied); if(keys.length>60) keys.sort().slice(0, keys.length-60).forEach(k=>delete S.lbApplied[k]);
@@ -1430,7 +1430,7 @@ function showBan(){
   if(document.getElementById("banGate")) return;
   const o = document.createElement("div"); o.id = "banGate";
   o.style.cssText = "position:fixed;inset:0;z-index:2147483200;background:#160c2e;color:#f3ecff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;font-family:inherit";
-  o.innerHTML = '<div style="font-size:54px">🚫</div><div style="font-size:18px;font-weight:800">Account blocked</div><div style="font-size:13px;opacity:.75">' + ((S && S.devBlocked) ? 'Is phone par pehle se doosra account chal raha hai. Ek phone par sirf ek account allowed hai. Support se sampark karo.' : 'Is number ko admin ne block kar diya hai. Support se sampark karo.') + '</div>';
+  o.innerHTML = '<div style="font-size:54px">🚫</div><div style="font-size:18px;font-weight:800">Account blocked</div><div style="font-size:13px;opacity:.75">' + ((S && S.devBlocked) ? 'Another account is already active on this phone. Only one account is allowed per phone. Please contact support.' : 'This account has been blocked by the admin. Please contact support.') + '</div>';
   document.body.appendChild(o);
 }
 function hideBan(){ const o = document.getElementById("banGate"); if(o) o.remove(); }
@@ -1483,10 +1483,10 @@ async function cloudPush(){
   if(typeof tab!=="undefined" && tab==="me" && (typeof G==="undefined"||!G)) { const el = $("#cloudStat"); if(el) el.innerHTML = cloudStatText(); }
 }
 function cloudStatText(){
-  if(S.isGuest) return "Guest — cloud sync nahi hota";
-  if(!cloudUrl()) return "⚪ Cloud server set nahi hai (Admin Panel → Cloud Backend)";
-  if(!S.cloudToken) return "⚠️ Account cloud se linked nahi — <a href='#' onclick='event.preventDefault();cloudRegister()' style='color:var(--acc)'>Link karo</a>";
-  return cloudStatus==="ok" ? "✅ Progress cloud par safe hai" : cloudStatus==="err" ? "⚠️ Server tak nahi pahunch pa raha — baad mein auto-retry hoga" : "☁️ Sync ho raha hai...";
+  if(S.isGuest) return "Guest — cloud sync is not available";
+  if(!cloudUrl()) return "⚪ Cloud server is not set (Admin Panel → Cloud Backend)";
+  if(!S.cloudToken) return "⚠️ Account is not linked to the cloud — <a href='#' onclick='event.preventDefault();cloudRegister()' style='color:var(--acc)'>Link it</a>";
+  return cloudStatus==="ok" ? "✅ Your progress is safely backed up" : cloudStatus==="err" ? "⚠️ Can’t reach the server — will retry automatically" : "☁️ Syncing...";
 }
 // Called right after a verified signup/login. New phone -> account created; existing phone -> server OTP restore.
 async function cloudRegister(){
@@ -1651,11 +1651,11 @@ function tbPaint(t){
       <span class="n" style="${top3?'font-size:16px':''}">${e ? esc(e.name||"Player")+(e.me?" (You)":"")+`<small style="display:block;font-size:11px;color:${e.me?'var(--acc)':'var(--muted)'};font-weight:700">🎯 Score ${e.score}</small>` : '<span style="opacity:.5">Open slot</span>'}</span>
       <span class="p" style="${top3?'font-size:18px;font-weight:900':''}">${tp[i]?"💜 "+tp[i]:"-"}</span></div>`;
   }).join("");
-  const st = !c || !c.at ? " • Board load ho raha hai..." : c.err ? " • Board abhi load nahi hua" : "";
-  const out = my>0 && !all.some(e=>e.me) ? `<div class="mut" style="margin-bottom:8px">Aapka score Top 50 ke bahar hai — abhi ke liye score ke hisaab se kam RP milega.</div>` : "";
+  const st = !c || !c.at ? " • Loading the board..." : c.err ? " • Board hasn’t loaded yet" : "";
+  const out = my>0 && !all.some(e=>e.me) ? `<div class="mut" style="margin-bottom:8px">Your score is outside the Top 50 — you’ll earn reduced RP based on your score for now.</div>` : "";
   o.innerHTML = `<div style="background:var(--card);width:100%;max-width:440px;max-height:78vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px">
     <div class="row" style="margin-bottom:10px"><h3 style="margin:0">🏁 ${esc(t.name)} - Winning Report</h3><button class="btn s sm" onclick="document.getElementById('rp').remove()">✕</button></div>
-    <div class="mut" style="margin-bottom:8px">Asli players ka live board — barabar score par jisne pehle kiya wo upar. Timer khatam hote hi aapke rank ka RP mil jata hai. Aapka best: <b>${my}</b>${st}</div>${out}${rows}</div>`;
+    <div class="mut" style="margin-bottom:8px">Live board of real players — if scores are tied, whoever scored first ranks higher. RP for your rank is paid when the timer ends. Your best: <b>${my}</b>${st}</div>${out}${rows}</div>`;
 }
 function showPrizes(){
   const rows = tourPrizes().map((p,i)=>`<div class="lb"><b>${i+1}</b><span class="n">Winner</span><span class="p">💜 ${p} RP</span></div>`).join("");
@@ -1769,7 +1769,7 @@ function runMinsTxt(){ const m = runSecs()/60; return (Number.isInteger(m)?m:+m.
 // Run end: score collected is always credited (Skip / close). "2X" = watch ad -> score & RP doubled. Leaderboard ranks by RP (more score = higher rank).
 // Reward = the Winning-Report rank prize for the score (same table the player sees under "Winning Report"). Only that rank's prize, nothing cumulative.
 function runRankOf(sc){ return tbRank(G.t, sc); }   // 0 = outside Top 50
-function runRankTxt(sc){ const r = runRankOf(sc); return r ? "Rank #"+r : "Top 50 se bahar"; }
+function runRankTxt(sc){ const r = runRankOf(sc); return r ? "Rank #"+r : "Outside the Top 50"; }
 function x2Html(sc){ const s2 = sc*2; return '🎬 2X Score → '+s2+'<br><span style="font-size:12px;font-weight:800">'+runRankTxt(s2)+'</span>'; }
 function claimBase(){
   if(!G || !G.eligible || G.claimed || G.adBusy || !earnOk()) return 0;
@@ -1787,7 +1787,7 @@ function exitRun(){
   if(G.zz){ const f = $("#zzf"); if(f) f.srcdoc = "<body style='margin:0;background:#12a3eb'></body>"; }   // stop the boat behind the result screen
   gameOver();
 }
-function skipRun(){ const a = claimBase(); if(a) gToast("✅ Score save ho gaya • timer khatam hote hi prize milega"); closeGame(); }   // Skip = credit + straight out of the game
+function skipRun(){ const a = claimBase(); if(a) gToast("✅ Score saved • your prize is paid when the timer ends"); closeGame(); }   // Skip = credit + straight out of the game
 function closeRun(){ claimBase(); closeGame(); }
 function boostMinSecs(){ const v = cfg().boostMinSecs; return v===undefined||v===null||v==="" ? 60 : Math.max(0, Number(v)||0); }
 function boostPlayed(){ return !!G && (G.elapsedSec||0) >= boostMinSecs(); }
@@ -1799,13 +1799,13 @@ function claimRun(){   // BOOST SCORE: needle stops on x2..x5 -> watch ad -> sco
   const btn = $("#boostBtn"); if(btn){ btn.disabled = true; btn.innerHTML = '<span class="bst-bt">x'+m+' • Ad load...</span>'; }
   const sc2 = (G.runSc||0)*m, amt = runReward(G.t, sc2);
   G.adBusy = true;
-  watchAd("Ad khatam hone par aapka score x"+m+" ho jayega ("+sc2+")", ()=>{
+  watchAd("After the ad, your score becomes x"+m+" ("+sc2+")", ()=>{
     if(!G || G.claimed) return; G.adBusy = false; G.claimed = true;
     S.best[G.t.id] = Math.max(S.best[G.t.id]||0, sc2); save(); tbRec(G.t, sc2); try{ cloudScore(G.t, sc2, 2, G.elapsedSec||0.5); }catch(e){}
     const gsEl = $("#gs"); if(gsEl) gsEl.textContent = "Score: "+sc2; const skEl = $("#skipBtn"); if(skEl) skEl.style.display = "none";
     const bl = $(".bal"); if(bl) bl.textContent = balText();
     const sb = $("#runScore"); if(sb) sb.textContent = sc2; const rb = $("#runRp"); if(rb) rb.textContent = runRankOf(sc2)||"50+";
-    const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.innerHTML = '<span class="bst-bt">✅ Score x'+m+'!</span>'; gToast("✅ Score x"+m+"! Timer khatam hote hi prize milega"); setTimeout(()=>{ if(G && G.claimed) closeGame(); }, 1800); }
+    const b = $("#boostBtn"); if(b){ b.dataset.done = "1"; b.disabled = true; b.innerHTML = '<span class="bst-bt">✅ Score x'+m+'!</span>'; gToast("✅ Score x"+m+"! Your prize is paid when the timer ends"); setTimeout(()=>{ if(G && G.claimed) closeGame(); }, 1800); }
   }, {onFail: ()=>{ if(G) G.adBusy = false; const b = $("#boostBtn"); if(b){ b.disabled = false; b.innerHTML = bstBtn("Boost Score"); } const sg = $("#bstSeg"+si); if(sg){ sg.setAttribute("stroke","#3b2e5a"); sg.setAttribute("stroke-width","1.5"); sg.setAttribute("fill",bstSegs()[si].c); } bstRun(); }});
 }
 function rewardFor(rank, sc){   // rank 1..50 -> Winning-Report prize; 0 = outside Top 50
@@ -1832,7 +1832,7 @@ async function tbSettle(){
     }
   }catch(e){}
   tbSt = false;
-  if(tot){ try{ lbpPush(); }catch(e){} const bl = $(".bal"); if(bl) bl.textContent = balText(); try{ gToast("🏆 Tournament khatam! +"+tot+" RP mile"); }catch(e){} }
+  if(tot){ try{ lbpPush(); }catch(e){} const bl = $(".bal"); if(bl) bl.textContent = balText(); try{ gToast("🏆 Tournament over! +"+tot+" RP earned"); }catch(e){} }
 }
 function balText(){ return `🪙 ${S.coins} | 💜 ${S.rp||0} RP`; }
 const LB_TOTAL = 10000000, LB_TOP_N = 100, LB_MAX = 6200, LB_MID = 5500, LB_MIN = 5;
@@ -1922,13 +1922,13 @@ function genLeaderboardTop(count){
 let admCountryQ = "", loginBusy = false;
 function loginMsg(t, ok){ const m = $("#lm"); if(m){ m.className = "msg "+(ok?"ok":"err"); m.textContent = t; } }
 function loginGate(){
-  if(!$("#ltc").checked){ loginMsg("Aage badhne ke liye Terms & Conditions aur Privacy Policy accept karna zaroori hai"); return false; }
-  if(!SHEETS_URL){ loginMsg("Firebase config set nahi hai"); return false; }
+  if(!$("#ltc").checked){ loginMsg("You must accept the Terms & Conditions and Privacy Policy to continue"); return false; }
+  if(!SHEETS_URL){ loginMsg("Firebase config is not set"); return false; }
   return true;
 }
 async function loginDone(g, ref, ip){
   const bd = await sheetsCall({action:"checkBan", mobile:g.uid}).catch(()=>null);
-  if(bd && bd.banned){ await fbSignOutUser(); loginMsg("Ye account banned hai, login nahi ho sakta"); return; }
+  if(bd && bd.banned){ await fbSignOutUser(); loginMsg("This account is banned and can’t log in"); return; }
   const acc = loadAccounts()[g.uid];
   S = {name:g.name || g.email.split("@")[0] || "Player", phone:g.uid, email:g.email, cc:"", countryId:ip||"", coins:(acc?acc.coins||0:100 + (ref?50:0)), code:(acc&&acc.code)||("ESP"+Math.floor(1000+Math.random()*9000)), lastBonus:"", joined:{}, tours:seedT(), rp:0, best:{}, wd:[], streak:0,
     config: defaultConfig(), adConfig:{on:true, id:"", bannerId:"", interstitialId:"", rewardedId:"", network:"mediation",
@@ -1940,18 +1940,18 @@ async function loginDone(g, ref, ip){
 }
 async function loginCountryOk(){
   const ip = await ipCountry(true);
-  if(!ip && geoOn() && cfg().loginRestrictOn !== false && (cfg().blockedLoginCountries||[]).length){ loginMsg("Country detect nahi hui — internet check karke dobara try karo"); return null; }
-  if(ip && loginBlockedCc(ip)){ loginMsg("Access restricted in your region."); blockPopup("Access restricted in your region.", "Aapki country ("+ip+") se is app mein login / signup allowed nahi hai."); return null; }
+  if(!ip && geoOn() && cfg().loginRestrictOn !== false && (cfg().blockedLoginCountries||[]).length){ loginMsg("Couldn’t detect your country — check your internet connection and try again"); return null; }
+  if(ip && loginBlockedCc(ip)){ loginMsg("Access restricted in your region."); blockPopup("Access restricted in your region.", "Login / signup is not allowed from your country ("+ip+")."); return null; }
   return ip||"";
 }
 async function googleLogin(){
   if(loginBusy || !loginGate()) return;
-  const ref = ($("#lr").value||"").trim(); loginBusy = true; loginMsg("Google se connect ho raha hai...", true);
+  const ref = ($("#lr").value||"").trim(); loginBusy = true; loginMsg("Connecting to Google...", true);
   try{
     const ip = await loginCountryOk(); if(ip===null){ loginBusy = false; return; }
     const g = await fbGoogleLogin(await googleIdToken());
     await loginDone(g, ref, ip);
-  }catch(e){ loginMsg("Google login nahi hua: "+String((e&&e.message)||e).slice(0,120)); }
+  }catch(e){ loginMsg("Google login failed: "+String((e&&e.message)||e).slice(0,120)); }
   loginBusy = false;
 }
 // Gmail + password: mode "new" (create account + verification mail) or "login"
@@ -1964,7 +1964,7 @@ async function emailLogin(mode){
     const g = await fbEmailAuth(mode, email, pass);
     if(!g.verified){
       window.__vp = {mode, email, pass, ref, ip};
-      loginMsg("📧 "+g.email+" par verification mail bheji hai. Mail kholkar link dabao, phir yahan 'Maine verify kar liya' dabao. (Spam folder bhi dekho)", true);
+      loginMsg("📧 "+g.email+" — we sent a verification email. Open it and tap the link, then come back here and tap 'I have verified'. (Check your spam folder too.)", true);
       const b = $("#lvb"); if(b) b.style.display = "block";
     } else { const b = $("#lvb"); if(b) b.style.display = "none"; await loginDone(g, ref, ip); }
   }catch(e){ loginMsg(String((e&&e.message)||e).slice(0,160)); }
@@ -1972,16 +1972,16 @@ async function emailLogin(mode){
 }
 async function emailVerified(){
   const v = window.__vp; if(!v) return;
-  if(loginBusy) return; loginBusy = true; loginMsg("Check ho raha hai...", true);
+  if(loginBusy) return; loginBusy = true; loginMsg("Checking...", true);
   try{
     const g = await fbEmailAuth("login", v.email, v.pass);
-    if(!g.verified) loginMsg("Abhi verify nahi hua. Mail ka link dabao (naya mail bhej diya gaya hai), phir dobara dabao.");
+    if(!g.verified) loginMsg("Not verified yet. Tap the link in the email (we sent a new one), then try again.");
     else { window.__vp = null; await loginDone(g, v.ref, v.ip); }
   }catch(e){ loginMsg(String((e&&e.message)||e).slice(0,160)); }
   loginBusy = false;
 }
 async function emailForgot(){
-  try{ await fbResetPassword($("#le").value); loginMsg("Password reset ka mail bhej diya — Gmail check karo", true); }catch(e){ loginMsg(String((e&&e.message)||e)); }
+  try{ await fbResetPassword($("#le").value); loginMsg("Password reset email sent — check your Gmail", true); }catch(e){ loginMsg(String((e&&e.message)||e)); }
 }
 async function fbSignOutUser(){ FBS.user = null; try{ localStorage.removeItem("fb_user"); localStorage.removeItem("fb_profile"); }catch(e){} FBUSER = {email:"",name:""}; }
 function loginAsGuest(){
@@ -1999,7 +1999,7 @@ function render(){
   const r = $("#root");
   if(!S){
     r.innerHTML = `<div class="login"><div class="logo" style="font-size:26px;margin-bottom:6px">GAMENEST<span>REWARDS</span></div>
-    <p class="mut">Games khelo, coins kamao, redeem karo.</p>
+    <p class="mut">Play games, earn coins, redeem rewards.</p>
     <input id="lr" placeholder="Referral code (optional, +3000 RP)">
     <label style="display:flex;align-items:flex-start;gap:8px;margin:4px 0 14px;font-size:12.5px;color:var(--muted);text-align:left;cursor:pointer">
       <input id="ltc" type="checkbox" style="width:auto;margin:2px 0 0;flex:0 0 auto">
@@ -2008,15 +2008,15 @@ function render(){
     <div class="msg err" id="lm" style="margin:-6px 0 10px"></div>
     <input id="le" type="email" placeholder="Gmail address (example@gmail.com)" autocapitalize="off" autocomplete="username">
     <input id="lpw" type="password" placeholder="Password (min 8 characters)" autocomplete="current-password">
-    <div class="row" style="gap:8px"><button class="btn" onclick="emailLogin('login')">Login</button><button class="btn g" onclick="emailLogin('new')">Naya Account</button></div>
-    <div id="lvb" style="display:none;margin-top:8px"><button class="btn s" onclick="emailVerified()">✅ Maine verify kar liya</button></div>
-    <div style="text-align:center;margin:8px 0"><a href="#" onclick="event.preventDefault();emailForgot()" style="color:var(--acc);font-size:13px">Password bhool gaye?</a></div>
+    <div class="row" style="gap:8px"><button class="btn" onclick="emailLogin('login')">Login</button><button class="btn g" onclick="emailLogin('new')">New Account</button></div>
+    <div id="lvb" style="display:none;margin-top:8px"><button class="btn s" onclick="emailVerified()">✅ I’ve verified my email</button></div>
+    <div style="text-align:center;margin:8px 0"><a href="#" onclick="event.preventDefault();emailForgot()" style="color:var(--acc);font-size:13px">Forgot password?</a></div>
     ${(window.AndroidDevice&&window.AndroidDevice.googleSignIn)||(!IN_WEBVIEW&&/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(FB.googleClientId))?`<div class="row" style="align-items:center;gap:10px;margin:6px 0"><div style="flex:1;height:1px;background:var(--in)"></div><span class="mut" style="font-size:12px">YA</span><div style="flex:1;height:1px;background:var(--in)"></div></div>`+`    <div id="gbtn"><button class="btn" onclick="googleLogin()" style="display:flex;align-items:center;justify-content:center;gap:10px"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button></div>
 `:""}
     <div class="row" style="align-items:center;gap:10px;margin:14px 0"><div style="flex:1;height:1px;background:var(--in)"></div><span class="mut" style="font-size:12px">OR</span><div style="flex:1;height:1px;background:var(--in)"></div></div>
     <button class="btn s" onclick="loginAsGuest()">👤 Continue as Guest</button>
-    <div class="mut" style="text-align:center;margin-top:6px;font-size:12px">Guest sirf games khel sakta hai — withdrawal ke liye Google login zaroori hai</div>
-    <p class="mut" style="text-align:center;margin-top:14px">Sirf Gmail se login (mail verify hota hai). Koi OTP ya phone number nahi.</div>`; return; }
+    <div class="mut" style="text-align:center;margin-top:6px;font-size:12px">Guests can only play games — Google login is required to withdraw</div>
+    <p class="mut" style="text-align:center;margin-top:14px">Log in with Gmail only (your email is verified). No OTP or phone number needed.</div>`; return; }
   geoDetect();
   const _eo = earnOk();
   if(tab==="promo" || (!_eo && (tab==="wallet" || tab==="board"))) tab = "play";
@@ -2033,11 +2033,11 @@ function maybeNotifyDaily(){
   const bonusLeft = bonusAvailable();
   if(bonusLeft){
     S.lastNotifyDate = today; save();
-    try{ new Notification("🎁 GameNest Rewards", {body:"Aaj ka Daily Bonus claim karna na bhoolo!"}); }catch(e){}
+    try{ new Notification("🎁 GameNest Rewards", {body:"Don’t forget to claim today’s Daily Bonus!"}); }catch(e){}
   }
 }
 function enableNotifications(){
-  if(!("Notification" in window)) return alert("Yeh browser/device Notifications support nahi karta");
+  if(!("Notification" in window)) return alert("This browser/device doesn’t support notifications");
   notifyPreBox(); // pre-permission disclosure pehle dikhao, uske baad hi real browser prompt
 }
 // Pre-Permission Disclosure modal: real browser permission popup se pehle user ko batao ye kis liye chahiye
@@ -2047,8 +2047,8 @@ function notifyPreBox(){
   o.onclick = e => { if(e.target===o) o.remove(); };
   o.innerHTML = `<div style="background:var(--card);border-radius:16px;padding:20px;max-width:320px;width:100%;text-align:center">
     <div style="font-size:34px;margin-bottom:6px">🔔</div>
-    <h3 style="margin:0 0 10px">Notifications On karein?</h3>
-    <div class="mut" style="margin-bottom:16px;text-align:left;line-height:1.5">Isse aapko milega:<br>• 🎁 Daily Bonus reminder<br>• 💰 Withdrawal status update<br><br>Agar aap "Not Now" choose karte ho, app bilkul normal chalta rahega — kuch block nahi hoga.</div>
+    <h3 style="margin:0 0 10px">Turn on notifications?</h3>
+    <div class="mut" style="margin-bottom:16px;text-align:left;line-height:1.5">You’ll get:<br>• 🎁 Daily Bonus reminders<br>• 💰 Withdrawal status updates<br><br>If you choose "Not Now", the app works exactly the same — nothing is blocked.</div>
     <div class="row" style="gap:8px"><button class="btn s" onclick="document.getElementById('notifypre').remove()">Not Now</button><button class="btn" onclick="notifyPreConfirm()">Allow</button></div></div>`;
   document.body.appendChild(o);
 }
@@ -2056,13 +2056,13 @@ function notifyPreConfirm(){
   const o = $("#notifypre"); if(o) o.remove();
   Notification.requestPermission().then(p=>{
     S.notifyEnabled = p==="granted"; save(); me();
-    if(p==="granted") try{ new Notification("GameNest Rewards", {body:"Notifications ON! Daily bonus reminders milenge."}); }catch(e){}
-    else if(p==="denied") alert("Notifications block ho gaye — browser/app settings se allow karo. App waise hi chalta rahega.");
+    if(p==="granted") try{ new Notification("GameNest Rewards", {body:"Notifications are ON! You’ll get Daily Bonus reminders."}); }catch(e){}
+    else if(p==="denied") alert("Notifications are blocked — allow them in your browser/app settings. The app will keep working as usual.");
   });
 }
 function home(){
   if(!earnOk()){
-    $("#view").innerHTML = `<div class="wh"><div class="hi">👋 Welcome, ${esc(String(S.name||"Player").split(" ")[0])}</div><div class="big" style="font-size:22px">🎮 Mini Games</div><div class="sub"><b>Khelo aur maza lo!</b></div>
+    $("#view").innerHTML = `<div class="wh"><div class="hi">👋 Welcome, ${esc(String(S.name||"Player").split(" ")[0])}</div><div class="big" style="font-size:22px">🎮 Mini Games</div><div class="sub"><b>Play and have fun!</b></div>
       <div class="acts"><button class="a1" onclick="tab='play';render()">🎮 Free Play Now</button></div></div>`+adBox('home')+noticeBanner('home');
     return;
   }
@@ -2071,10 +2071,10 @@ function home(){
   const claimed = intervalDone; // already claimed within the configured interval
   const waitingForWindow = !claimed && c.dailyBonusTimeEnabled && !inWindow;
   const fmtT = t=>{ const [h,m]=(t||"00:00").split(":").map(Number); const hh=h%12===0?12:h%12; return `${hh}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`; };
-  const bonusSub = claimed ? (c.dailyBonusIntervalDays>1 ? `Har ${c.dailyBonusIntervalDays} din mein ek baar free RP` : "Roz free RP claim karo")
-    : waitingForWindow ? `Sirf ${fmtT(c.dailyBonusTimeStart)} - ${fmtT(c.dailyBonusTimeEnd)} ke beech available`
-    : (c.dailyBonusIntervalDays>1 ? `Har ${c.dailyBonusIntervalDays} din mein ek baar free RP` : "Roz free RP claim karo");
-  const extCard = (c.extAppOn===true && (c.extAppPkg||c.extAppUrl)) ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><h3 style="margin:0 0 2px">🎮 ${esc(c.extAppName||"Partner Game")}</h3><div class="mut">Game / app kholo</div></div><button class="btn sm" onclick="openExternalApp(cfg().extAppPkg, cfg().extAppUrl)">Open</button></div>` : "";
+  const bonusSub = claimed ? (c.dailyBonusIntervalDays>1 ? `Free RP once every ${c.dailyBonusIntervalDays} days` : "Claim free RP every day")
+    : waitingForWindow ? `Available only between ${fmtT(c.dailyBonusTimeStart)} - ${fmtT(c.dailyBonusTimeEnd)}`
+    : (c.dailyBonusIntervalDays>1 ? `Free RP once every ${c.dailyBonusIntervalDays} days` : "Claim free RP every day");
+  const extCard = (c.extAppOn===true && (c.extAppPkg||c.extAppUrl)) ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><h3 style="margin:0 0 2px">🎮 ${esc(c.extAppName||"Partner Game")}</h3><div class="mut">Open game / app</div></div><button class="btn sm" onclick="openExternalApp(cfg().extAppPkg, cfg().extAppUrl)">Open</button></div>` : "";
   const _usd = ((S.coins||0)/(c.rate||1500)).toFixed(2), _nm = esc(String(S.name||"Player").split(" ")[0]);
   const walletHero = `<div class="wh"><div class="hi">👋 Welcome, ${_nm}</div><div class="big">🪙 ${S.coins||0}<small>coins ≈ $${_usd}</small></div>
       <div class="sub"><b>💜 ${S.rp||0} RP</b></div>
@@ -2098,7 +2098,7 @@ function refCardHome(){
   return `<h3>Invite &amp; Earn</h3><div class="card" style="margin-top:0;position:relative;overflow:hidden;background:linear-gradient(135deg,#1e1b4b,#7c3aed 60%,#db2777);border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(124,58,237,.35)">
     <div style="position:absolute;right:-18px;top:-18px;font-size:90px;opacity:.12">👥</div>
     <h3 style="color:#fff;margin:0 0 4px">👥 Refer a Friend</h3>
-    <div style="color:#efe6ff;font-size:12px;margin-bottom:10px">Dost ko code do — signup par <b style="color:#ffd54a">3000 RP</b> milenge.</div>
+    <div style="color:#efe6ff;font-size:12px;margin-bottom:10px">Give your friend your code — they get <b style="color:#ffd54a">3000 RP</b> when they sign up.</div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(0,0,0,.28);border:1.5px dashed rgba(255,213,74,.7);border-radius:12px;padding:8px 8px 8px 14px">
       <b style="font-size:20px;letter-spacing:2px;color:#ffd54a">${esc(S.code)}</b>
       <button class="btn sm" style="background:#ffd54a;color:#3a1f00;font-weight:800" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(S.code)}');this.textContent='Copied ✓'">Copy</button>
@@ -2124,8 +2124,8 @@ function streakCard(){
     <div class="card">
       <div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px">${boxes}</div>
       <button class="btn" style="background:linear-gradient(180deg,#ffe488,#f5a300);color:#3a1f00;font-weight:900" ${claimedToday?"disabled":""} onclick="claimStreak()">
-        ${claimedToday?"✅ Aaj Claim ho gaya":`📺 Day ${S.streakDay} Claim Karo (Ad)`}</button>
-      <div class="mut" style="margin-top:6px;text-align:center">Ek din miss kiya to Din 1 se dobara shuru hoga</div>
+        ${claimedToday?"✅ Claimed today":`📺 Claim Day ${S.streakDay} (Ad)`}</button>
+      <div class="mut" style="margin-top:6px;text-align:center">Miss a day and you start over from Day 1</div>
     </div>`;
 }
 function claimStreak(){
@@ -2181,7 +2181,7 @@ function claimBonus(){
   const grant = ()=>{ if(!bonusIntervalOk()) return; S.rp = (S.rp||0) + amt; S.lastBonus = dailyPeriodKey(); S.lastBonusDayNum = dailyPeriodDayNum(); save(); render(); };
   const ac = S.adConfig || {}, adsOn = ac.on!==false && ac.rewardedOn!==false;
   if(cfg().dailyBonusAd===false || !adsOn) return grant();   // admin switched the bonus video (or all ads) off
-  watchAd("Ad khatam hote hi Daily Bonus "+amt+" RP mil jayega", grant);
+  watchAd("After the ad, you get a Daily Bonus of "+amt+" RP", grant);
 }
 
 function left(end){ const s = Math.max(0, Math.floor((end-now())/1000)); return s>=3600 ? Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m" : Math.floor(s/60)+"m "+(s%60)+"s"; }
@@ -2194,7 +2194,7 @@ function earnCc(){ return pvCc() || String(window.wdIpCc||(S&&S.countryId)||"").
 function oneDevOn(){ return cfg().oneDeviceOn !== false; }   // admin switch: one phone = one account
 function geoOn(){ return cfg().geoBlockOn !== false; }   // MASTER switch (admin Geo-Control): OFF = no country/VPN blocking anywhere (Play review mode)
 function earnOk(){ if(!geoOn()) return true; const cc = earnCc(); if(!cc) return false; return !(cfg().earnOffCountries||[]).map(x=>String(x).toUpperCase()).includes(cc); }   // unknown country = no rewards until detected
-function earnBlockMsg(){ floatMsg("Aapke region mein rewards available nahi hain. Game ka maza lo! 🎮"); }
+function earnBlockMsg(){ floatMsg("Rewards aren’t available in your region. Enjoy the games! 🎮"); }
 function themeCur(){ return document.documentElement.getAttribute("data-theme") || (window.matchMedia && matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); }
 function themeToggle(){ const n = themeCur()==="dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", n); try{ localStorage.setItem("esp_theme", n); }catch(e){} render(); }
 try{ const _th = localStorage.getItem("esp_theme"); if(_th) document.documentElement.setAttribute("data-theme", _th); }catch(e){}
@@ -2222,21 +2222,21 @@ function board(chips){
     const cell = (rk,b)=>{ const prize = LB_PRIZE[rk], gold = rk===1;
       return `<div class="lb" style="${b&&b.me?"border:1px solid var(--acc);":""}${gold?"border:1px solid var(--gold);box-shadow:0 0 14px rgba(245,163,0,.35);":""}${b?"":"opacity:.75;"}">
         <b style="${gold?"color:var(--gold);font-size:17px":""}">${medal[rk]||rk}</b>
-        <span class="n" style="${b?"":"color:var(--muted);font-weight:500"}">${b ? esc(b.name)+(b.me?" (You)":"") : "— khali —"}</span>
+        <span class="n" style="${b?"":"color:var(--muted);font-weight:500"}">${b ? esc(b.name)+(b.me?" (You)":"") : "— vacant —"}</span>
         <span class="p" style="min-width:78px;white-space:nowrap;text-align:right">${b ? "💜 "+b.rp : "—"}</span>
         <span style="width:74px;text-align:right;font-weight:900;font-size:14px;color:var(--gold)">${prize ? "🪙 "+prize.toLocaleString() : "—"}</span></div>`; };
     const medal = {1:"👑",2:"🥈",3:"🥉"};
     const head = `<div class="lb" style="background:transparent;border:none;padding:4px 14px;margin-bottom:2px;color:var(--muted);font-size:12px;font-weight:700"><b style="width:26px">#</b><span class="n">Name</span><span style="min-width:78px;text-align:right">RP</span><span style="width:74px;text-align:right">Coin</span></div>`;
     let rowsHtml = ""; for(let i=0;i<nRows;i++) rowsHtml += cell(i+1, top[i]);
-    const rows = bd ? head + rowsHtml : `<div class="card mut" style="text-align:center">${LBP.err ? "Leaderboard load nahi hua, thodi der baad try karo" : "Leaderboard load ho raha hai…"}</div>`;
+    const rows = bd ? head + rowsHtml : `<div class="card mut" style="text-align:center">${LBP.err ? "Couldn’t load the leaderboard — please try again in a little while" : "Loading the leaderboard…"}</div>`;
     const youRow = (bd && !top.some(b=>b&&b.me)) ? `<div class="lb" style="border:1px solid var(--acc);margin-top:6px"><b>${rank>=0?"#"+(rank+1):"—"}</b><span class="n">${esc(lbpName())} (You)</span><span class="p">💜 ${myRP}</span></div>` : "";
-    const loadMore = (bd && bd.more) ? `<button class="btn" style="width:100%;margin:10px 0" onclick="lbMore()">Aur dikhao ▾ (Top ${bd.N.toLocaleString("en-IN")} tak)</button>` : "";
+    const loadMore = (bd && bd.more) ? `<button class="btn" style="width:100%;margin:10px 0" onclick="lbMore()">Show more ▾ (up to Top ${bd.N.toLocaleString("en-US")})</button>` : "";
     const payoutCard = `<div class="card" style="text-align:center">
       <div class="mut" style="margin-bottom:4px">⏰ Next Prize Distribution</div>
       <div id="lbCountdown" style="font-size:24px;font-weight:900;color:var(--gold)">${fmtCountdown(nextLbPayoutTime()-now())}</div>
-      <div class="mut" style="margin-top:4px">${cfg().lbResetMode==="days" ? ((cfg().lbResetDays||[]).map(i=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i]).join(", ")||"Koi din select nahi") : cfg().lbResetMode==="interval" ? `Every ${cfg().lbResetIntervalDays||1} Day(s)` : "Daily"} ${String(cfg().lbResetHour).padStart(2,"0")}:00 • Top rank ka prize account mein add hota hai</div>
+      <div class="mut" style="margin-top:4px">${cfg().lbResetMode==="days" ? ((cfg().lbResetDays||[]).map(i=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i]).join(", ")||"No days selected") : cfg().lbResetMode==="interval" ? `Every ${cfg().lbResetIntervalDays||1} Day(s)` : "Daily"} ${String(cfg().lbResetHour).padStart(2,"0")}:00 • The top rank’s prize is added to the winner’s account</div>
     </div>`;
-    v.innerHTML = adBox('matches') + noticeBanner('matches') + chips + payoutCard + ((g=>g?`<div class="mut" style="font-size:12px;margin:8px 0 0">🔒 ${g.n>1?"Rank 1–"+g.n:"Rank 1"} ke liye kam se kam <b>${g.rp.toLocaleString("en-IN")} RP</b> chahiye — usse kam RP par in ranks ka prize nahi milta.</div>`:"")(lbGate())) + `<div class="mut" style="margin:10px 0 8px">🏆 Top ${bd?bd.N.toLocaleString("en-IN"):"…"} • Prize: Top ${Math.max(0,...Object.keys(LB_PRIZE).map(Number).filter(k=>LB_PRIZE[k]>0))} • ${bd ? (rank>=0 ? `Your Rank: <b>#${rank+1}</b>` : `Top ${bd.N.toLocaleString("en-IN")} mein aane ke liye <b>${bd.need} RP</b> chahiye`) : "…"}</div>` + rows + youRow + loadMore; return; 
+    v.innerHTML = adBox('matches') + noticeBanner('matches') + chips + payoutCard + ((g=>g?`<div class="mut" style="font-size:12px;margin:8px 0 0">🔒 ${g.n>1?"Ranks 1–"+g.n+" require":"Rank 1 requires"} at least <b>${g.rp.toLocaleString("en-US")} RP</b> — players with less RP don’t win prizes in ${g.n>1?"these ranks":"this rank"}.</div>`:"")(lbGate())) + `<div class="mut" style="margin:10px 0 8px">🏆 Top ${bd?bd.N.toLocaleString("en-US"):"…"} • Prize: Top ${Math.max(0,...Object.keys(LB_PRIZE).map(Number).filter(k=>LB_PRIZE[k]>0))} • ${bd ? (rank>=0 ? `Your Rank: <b>#${rank+1}</b>` : `Top ${bd.N.toLocaleString("en-US")} — you need <b>${bd.need} RP</b> to get in`) : "…"}</div>` + rows + youRow + loadMore; return; 
 }
 function play(){
   const v = $("#view");
@@ -2256,10 +2256,10 @@ function play(){
     <div style="padding:12px 14px 0;font-weight:800;color:var(--acc);font-size:18px">${esc(t.name)}</div>
     <div class="tm"><div>Prize Split<b style="text-decoration:underline;cursor:pointer" onclick="showReport(${t.id})">${esc(t.split)}</b></div><div>Tournament Pool<b>💜 ${t.pool} RP</b></div><div>Time Left<b data-end="${t.end}">${left(t.end)}</b></div></div>
     <div style="margin:0 14px 12px;background:var(--in);border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:13px;color:var(--muted)">🎯 Aapka Score</span><span style="font-size:20px;font-weight:800;color:var(--acc)">${S.best[t.id]||0}</span></div>
+      <span style="font-size:13px;color:var(--muted)">🎯 Your Score</span><span style="font-size:20px;font-weight:800;color:var(--acc)">${S.best[t.id]||0}</span></div>
     <button class="btn play" onclick="playT(${t.id})">Free Play Now! ›</button><button class="btn s sm" style="margin:0 14px 14px" onclick="showReport(${t.id})">🏁 Winning Report</button></div>`).join("");
   const glist = `<div class="gl">` + toursSorted.map(t=>`<div class="gr">${t.g==="bubbleshoot"?'<span class="grn">NEW</span>':''}<div class="gri">${gLogo(t.g,68,0)}</div><div class="grt"><b>${esc(t.name)}</b><div class="grs"><i>🎮 Free Play</i></div></div><button class="grb" onclick="playT(${t.id})">▶ Play</button></div>`).join("") + `</div>`;
-  v.innerHTML = adBox('matches') + noticeBanner('matches') + (earnOk() ? chips + tcards : glist) + customLinks + `<div class="mut" style="text-align:center;font-size:11.5px;line-height:1.5;margin:6px 6px 16px">✅ 100% free to play — koi deposit ya entry fee nahi. Rewards promotional hain aur ads se funded hain. Ye gambling ya betting app nahi hai.</div>`;
+  v.innerHTML = adBox('matches') + noticeBanner('matches') + (earnOk() ? chips + tcards : glist) + customLinks + `<div class="mut" style="text-align:center;font-size:11.5px;line-height:1.5;margin:6px 6px 16px">✅ 100% free to play — no deposit or entry fee. Rewards are promotional and funded by ads. This is not a gambling or betting app.</div>`;
 }
 function nextLbPayoutTime(){
   const c = cfg(), d = new Date();
@@ -2330,7 +2330,7 @@ function playT(id){
   try{ tbFetch(t, 180000); }catch(e){}
   openGame(t);   // ads only on the 5000 RP claim
 }
-function showRewardedAd(t){ watchAd("Ad khatam hote hi game apne aap shuru hoga", ()=>openGame(t), {optional:true}); }
+function showRewardedAd(t){ watchAd("The game starts automatically after the ad", ()=>openGame(t), {optional:true}); }
 // Real AdMob rewarded ad (Android app exposes window.AndroidAds); browser/preview falls back to the 5s placeholder.
 // opts.optional: if the ad can't load/show, continue anyway (used for the Play-button ad so gameplay is never blocked).
 // Reward callers (2x, daily bonus, streak) get NO reward unless the ad was actually completed.
@@ -2339,11 +2339,11 @@ window.__adResult = function(id, ok){ const c = adCbs[id]; delete adCbs[id]; if(
 function adFailToast(){
   const d = document.createElement("div");
   d.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:120;background:#2a1560;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;max-width:86vw;text-align:center";
-  d.textContent = "Ad abhi available nahi hai ya poora nahi dekha — thodi der baad dobara try karo";
+  d.textContent = "The ad isn’t available right now, or it wasn’t watched to the end — please try again in a little while";
   document.body.appendChild(d); setTimeout(()=>d.remove(), 3500);
 }
 function noAd(done){ done(); }
-function adOffToast(){ gToast ? gToast('📺 Ads abhi available nahi — thodi der baad try karo') : 0; const b = $('#boostBtn'); if(b){ b.disabled = false; b.innerHTML = bstBtn("Boost Score"); } }
+function adOffToast(){ gToast ? gToast('📺 Ads aren’t available right now — please try again later') : 0; const b = $('#boostBtn'); if(b){ b.disabled = false; b.innerHTML = bstBtn("Boost Score"); } }
 function watchAd(subtext, onDone, opts){
   opts = opts || {};
   if(S && S.adConfig && (S.adConfig.on===false || S.adConfig.rewardedOn===false)){ adOffToast(); if(opts.onFail) opts.onFail(); return; }   // ads switched off by admin: NO reward without a real ad
@@ -2360,8 +2360,8 @@ function watchAd(subtext, onDone, opts){
   if(!window.__DEV_ADS){ adOffToast(); return; }   // no native ad bridge = no reward (the simulated ad is for local testing only)
   const o = document.createElement("div"); o.id = "rad";
   o.style.cssText = "position:fixed;inset:0;z-index:100;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center";
-  o.innerHTML = `<div style="font-size:13px;letter-spacing:1px;color:#aaa">📺 AD CHAL RAHA HAI</div>
-    <div style="width:min(280px,80vw);aspect-ratio:16/9;background:#1a1a1a;border:1px dashed #444;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#777">Ad Video Yahan Chalega</div>
+  o.innerHTML = `<div style="font-size:13px;letter-spacing:1px;color:#aaa">📺 AD PLAYING</div>
+    <div style="width:min(280px,80vw);aspect-ratio:16/9;background:#1a1a1a;border:1px dashed #444;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#777">Ad video plays here</div>
     <div style="width:min(280px,80vw);height:6px;background:#333;border-radius:4px;overflow:hidden"><div id="radBar" style="height:100%;width:0%;background:var(--acc,#6d2fe0);transition:width .2s linear"></div></div>
     <div style="font-size:12px;color:#888">${subtext}</div>`;
   document.body.appendChild(o);
@@ -2411,23 +2411,23 @@ function openGame(t){
   window.__runSecs = runSecs();
   G = mkG(t, c); G.timed = isTimed(t.g);
   $("#gh").textContent = ({
-    hoop:"Ball ko ungli se left-right ghumao, ungli uthate hi ball jayegi • Hoop mein daalo (3 min)",
-    arctic:"Screen par drag karo • Icebergs se bacho!",
-    loop:"Left/Right tap karo • Lane badlo, obstacles se bacho, gems lo!",
-    colorbounce:"Upar wale color se match karta hua side jaldi tap karo!",
-    bubble:"Drag karke meteors se bacho, bubble ko bachao!",
-    drive:"Left/Right tap karo • Traffic se bacho, fuel lo!",
-    shooter:"Drag karke spaceship move karo • Asteroids se bacho, auto-fire se shoot karo!",
-    knife:"Tap karo knife fenkne ke liye • Rotating log mein dusri knife se mat takrao!",
-    blockmatch:"Same color wale 2+ blocks ke group par tap karo • Clear karo, bade group = zyada score (3 min)",
-    dollar:"💲 ko left/right drag karo • 🟢 green pakdo (+1) • 🔴 red se mat takrao, warna game over!",
-    candle:"Left/Right drag karo • Green candle par jump karke upar jao • Red candle par land mat karo, neeche mat girna!",
-    bricksmash:"Drag karke nishana lagao, ungli uthate hi balls niklengi • Bricks tod do, +1 ball lo • Bricks neeche pahunche to game over (3 min)",
-    bubbleshoot:"Drag karke nishana lagao, chhodte hi bubble fire • 3+ same color pop karo • 5 miss par chhat neeche aati hai (3 min)",
-    colortubes:"Tube par tap karke upar ki ball uthao, dusri tube par tap karke rakho • Same color ek tube mein jama karo (3 min)",
-    tilematch:"Tile par tap karo • Tray mein same 3 fruits milao to clear • Tray (7) bhar gayi to game over • Dabe hue tiles pehle upar wale hatao (3 min)",
-    blockfit:"Neeche se block ko drag karke 8×8 board par rakho • Poori row/column bharo to clear • Jagah khatam = game over (3 min)",
-    dollarbox:"Box ko left/right drag karo • 💵 dollar pakdo (+50 har dollar) • 🔴 red ball box mein aayi to game over • 3 dollar miss = game over!"
+    hoop:"Move the ball left and right with your finger, release to shoot • Sink it in the hoop (3 min)",
+    arctic:"Drag on the screen • Dodge the icebergs!",
+    loop:"Tap left/right • Switch lanes, dodge obstacles, collect gems!",
+    colorbounce:"Quickly tap the side that matches the color shown above!",
+    bubble:"Drag to dodge the meteors and protect the bubble!",
+    drive:"Tap left/right • Dodge traffic, collect fuel!",
+    shooter:"Drag to move the spaceship • Dodge asteroids and shoot with auto-fire!",
+    knife:"Tap to throw a knife • Don’t hit another knife in the spinning log!",
+    blockmatch:"Tap a group of 2+ blocks of the same color • Clear them — bigger groups = higher score (3 min)",
+    dollar:"Drag 💲 left/right • Catch 🟢 green (+1) • Don’t touch 🔴 red or it’s game over!",
+    candle:"Drag left/right • Jump up on the green candles • Don’t land on red candles and don’t fall!",
+    bricksmash:"Drag to aim, release to fire the balls • Break the bricks and collect +1 ball • If the bricks reach the bottom, it’s game over (3 min)",
+    bubbleshoot:"Drag to aim, release to fire a bubble • Pop 3+ of the same color • After 5 misses the ceiling drops (3 min)",
+    colortubes:"Tap a tube to pick up its top ball, tap another tube to drop it • Collect each color in one tube (3 min)",
+    tilematch:"Tap a tile • Match 3 of the same fruit in the tray to clear them • If the tray (7) fills up, it’s game over • Remove the tiles on top first (3 min)",
+    blockfit:"Drag a block from the bottom onto the 8×8 board • Fill a full row/column to clear it • No space left = game over (3 min)",
+    dollarbox:"Drag the box left/right • Catch 💵 dollars (+50 each) • If a 🔴 red ball lands in the box, it’s game over • 3 missed dollars = game over!"
   })[t.g].replace(/\s*\(3 min\)/g, "");
   G.hd = HD; G.x.setTransform(HD,0,0,HD,0,0); G.x.imageSmoothingEnabled = true; G.x.imageSmoothingQuality = "low"; G.pf = {n:0, sum:0, lvl:0};
   let rc = c.getBoundingClientRect(); const refreshRc = () => { rc = c.getBoundingClientRect(); };
@@ -2592,7 +2592,7 @@ function fxCountdown(done){
     x.clearRect(0,0,320,480);
     const g = x.createLinearGradient(0,0,0,480); g.addColorStop(0,"#1e1b4b"); g.addColorStop(1,"#4c1d95"); x.fillStyle = g; x.fillRect(0,0,320,480);
     x.textAlign = "center"; x.font = "900 96px sans-serif"; x.lineWidth = 10; x.strokeStyle = "rgba(0,0,0,.4)"; x.strokeText(steps[i],160,270); x.fillStyle = i===3 ? "#34d399" : "#ffd54a"; x.fillText(steps[i],160,270);
-    x.font = "700 16px sans-serif"; x.fillStyle = "#e9d5ff"; x.fillText("Taiyaar ho jao!", 160, 330);
+    x.font = "700 16px sans-serif"; x.fillStyle = "#e9d5ff"; x.fillText("Get ready!", 160, 330);
     fxSound(i===3?"go":"beep");
     i++;
     if(i<steps.length) G.cdT = setTimeout(draw, 600); else G.cdT = setTimeout(()=>{ if(G && !G.over) done(); }, 450);
@@ -2671,7 +2671,7 @@ function colorbounceStep(){
   x.fillStyle = "#1b1240"; x.fillRect(0,0,320,480);
   x.fillStyle = G.leftColor; x.fillRect(0,60,160,420);
   x.fillStyle = G.rightColor; x.fillRect(160,60,160,420);
-  x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "bold 13px sans-serif"; x.fillText("Is color ko tap karo:",160,26);
+  x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "bold 13px sans-serif"; x.fillText("Tap this color:",160,26);
   x.fillStyle = G.target; x.beginPath(); x.arc(160,44,13,0,7); x.fill(); x.strokeStyle = "#fff"; x.lineWidth=2; x.stroke();
   const pct = Math.max(0,1-(elapsed/G.roundDur));
   x.fillStyle = "#ffffff66"; x.fillRect(20,470,280*pct,4);
@@ -2897,7 +2897,7 @@ function dollarStep(){
   D.pops = D.pops.filter(p=>p.t<25);
   x.font = "34px serif"; x.textAlign = "center"; x.fillText("💲", G.sx, py+12);
   if(G.over && G.hit){ x.strokeStyle = "#ff5c5c"; x.lineWidth = 4; x.beginPath(); x.arc(G.sx, py, 26, 0, 7); x.stroke(); x.fillStyle = "#ff5c5c"; x.font = "bold 18px sans-serif"; x.fillText("📉 BEAR MARKET!", 160, 300); }
-  x.fillStyle = "#cfe3ff"; x.font = "bold 12px sans-serif"; x.textAlign = "left"; x.fillText("🟢 pakdo +1   🔴 bacho!", 10, 20);
+  x.fillStyle = "#cfe3ff"; x.font = "bold 12px sans-serif"; x.textAlign = "left"; x.fillText("🟢 Catch +1   🔴 Avoid!", 10, 20);
   if(G.over) goLater(1000);
 }
 function candleStep(){
@@ -2946,10 +2946,10 @@ function candleStep(){
     x.fillStyle = "rgba(255,255,255,.22)"; x.fillRect(p.x-p.w/2, top-grow, p.w, 3);
   });
   x.font = "28px serif"; x.textAlign = "center"; x.fillText("🐂", D.px, D.py+10);
-  x.fillStyle = "#cfe3ff"; x.font = "bold 12px sans-serif"; x.textAlign = "left"; x.fillText("🟩 jump  🟥 mat utro", 10, 20);
+  x.fillStyle = "#cfe3ff"; x.font = "bold 12px sans-serif"; x.textAlign = "left"; x.fillText("🟩 jump  🟥 don’t land", 10, 20);
   if(G.over){
     x.fillStyle = "#ff5c5c"; x.font = "bold 18px sans-serif"; x.textAlign = "center";
-    x.fillText(G.fell ? "📉 Market gir gaya!" : "🐻 BEARISH! Red candle", 160, 240);
+    x.fillText(G.fell ? "📉 The market crashed!" : "🐻 BEARISH! Red candle", 160, 240);
     goLater(1000);
   }
 }
@@ -3024,10 +3024,10 @@ function dollarboxStep(){
   x.strokeStyle = "#fcd34d"; x.lineWidth = 3; x.stroke();
   x.fillStyle = "#fff"; x.font = "bold 20px sans-serif"; x.textAlign = "center"; x.fillText("$1", G.sx, boxTop+26);
   if(D.flash>0){ D.flash--; x.fillStyle = "rgba(255,60,60,"+(D.flash/40)+")"; x.fillRect(0,0,320,480); }
-  x.fillStyle = "#cfe3ff"; x.font = "bold 12px sans-serif"; x.textAlign = "left"; x.fillText("💵 pakdo +50   🔴 mat pakdo!", 10, 20);
+  x.fillStyle = "#cfe3ff"; x.font = "bold 12px sans-serif"; x.textAlign = "left"; x.fillText("💵 catch +50   🔴 don’t catch!", 10, 20);
   x.textAlign = "right"; x.fillText("❤️".repeat(Math.max(0,D.lives)) + "🖤".repeat(3-Math.max(0,D.lives)), 310, 20);
   if(G.over){
-    x.fillStyle = "#ff8a8a"; x.font = "bold 18px sans-serif"; x.textAlign = "center"; x.fillText(G.hitRed ? "🔴 Red ball pakdi — Game Over!" : "💸 Dollars miss ho gaye!", 160, 240);
+    x.fillStyle = "#ff8a8a"; x.font = "bold 18px sans-serif"; x.textAlign = "center"; x.fillText(G.hitRed ? "🔴 You caught the red ball — Game Over!" : "💸 You missed the dollars!", 160, 240);
     goLater(1000);
   }
 }
@@ -3259,7 +3259,7 @@ function bricksmashStep(){
   x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; x.font = "bold 13px sans-serif"; x.textAlign = "left"; x.fillText("Stage "+B.stage, 10, 26);
   x.textAlign = "right"; x.fillText("🧱 "+Math.floor(G.score), 310, 26);
   x.textAlign = "center"; x.fillStyle = "#94a3b8"; x.font = "12px sans-serif"; x.fillText("Balls: "+(B.shooting ? B.total-B.launched : B.next), 160, 440);
-  if(!B.shooting && !B.aiming){ x.fillText("Drag karke aim karo, chhodte hi fire", 160, 462); }
+  if(!B.shooting && !B.aiming){ x.fillText("Drag to aim, release to fire", 160, 462); }
 }
 
 
@@ -3466,7 +3466,7 @@ function gameRestart(o){
   if(!o || G!==o) return;
   bank(); cancelAnimationFrame(o.raf);
   const n = mkG(o.t, o.c); n.x.setTransform(o.hd||1,0,0,o.hd||1,0,0);
-  Object.assign(n, {pf:o.pf, hd:o.hd, frame:o.frame, tl:o.tl, carry:(o.carry||0)+Math.floor(o.score||0), kd:o.kd, ku:o.ku, sawDown:o.sawDown, lastDown:o.lastDown, tx:o.tx, ty:o.ty, startMs:o.startMs, lastTs:null, acc:0, msgT:90, rmsg:"💥 Dobara shuru!", shown:-1});
+  Object.assign(n, {pf:o.pf, hd:o.hd, frame:o.frame, tl:o.tl, carry:(o.carry||0)+Math.floor(o.score||0), kd:o.kd, ku:o.ku, sawDown:o.sawDown, lastDown:o.lastDown, tx:o.tx, ty:o.ty, startMs:o.startMs, lastTs:null, acc:0, msgT:90, rmsg:"💥 Restarting!", shown:-1});
   n.x.imageSmoothingEnabled = true; n.x.imageSmoothingQuality = "high";
   G = n; fxReset(); try{ fxSound("over"); navigator.vibrate && navigator.vibrate(60); }catch(e){}
   const gs = $("#gs"); if(gs) gs.textContent = "Score: "+(n.carry);
@@ -3530,7 +3530,7 @@ function gameOver(){
   const t = G.t, sc = bank(), gh = $("#gh");
   G.runSc = sc; G.eligible = earnOk() && sc>=runMin() && (G.tl===undefined || G.tl<=0.1 || G.exited);   // min score AND the full timer finished
   if(!G.eligible){   // min score not reached (or earning off): no reward, straight back into a fresh game
-    gToast(earnOk() ? "🎯 Score banao — dobara shuru" : "🎮 Dobara shuru");
+    gToast(earnOk() ? "🎯 Score first — then restart" : "🎮 Play again");
     const gg = G; setTimeout(()=>{ if(G && G===gg) playAgain(); }, 700); return;
   }
   bstCss();
@@ -3545,7 +3545,7 @@ function gameOver(){
       <div class="bst-card r"><i>Current rank</i><div><svg width="22" height="22" viewBox="0 0 28 28" fill="none"><path d="M8 5H20V12C20 15.3 17.3 18 14 18C10.7 18 8 15.3 8 12V5Z" fill="#FFB703" stroke="#CC7A00" stroke-width="1.5"/><path d="M8 7H5C4.5 7 4 7.5 4 8V10.5C4 12.2 5.3 13.5 7 13.5H8" stroke="#E08E00" stroke-width="2"/><path d="M20 7H23C23.5 7 24 7.5 24 8V10.5C24 12.2 22.7 13.5 21 13.5H20" stroke="#E08E00" stroke-width="2"/><rect x="12.5" y="18" width="3" height="4" fill="#D97706"/><rect x="9" y="22" width="10" height="3" rx="1" fill="#CC7A00"/></svg><span id="runRp">${rk||"50+"}</span></div></div>
     </div>
     ${boostOk ? `<div style="margin:10px auto 8px;width:100%">${bstGauge()}</div>
-    <button class="bst-boost" id="boostBtn" onclick="claimRun()">${bstBtn("Boost Score")}</button>` : `<div style="margin:14px 6px 12px;color:#fff;font-weight:800;font-size:13px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.5)">⚡ Boost ke liye kam se kam ${bmTxt} khelo — aapka score normal count hoga</div>`}
+    <button class="bst-boost" id="boostBtn" onclick="claimRun()">${bstBtn("Boost Score")}</button>` : `<div style="margin:14px 6px 12px;color:#fff;font-weight:800;font-size:13px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.5)">⚡ Play at least ${bmTxt} to boost — your score still counts normally</div>`}
     <button class="bst-skip" id="skipBtn" onclick="skipRun()">${boostOk?"Skip":"OK"}</button>
   </div>`;
   if(boostOk) bstRun();
@@ -3565,7 +3565,7 @@ function rpAdTick(){
 }
 function claim2x(sc, id){
   if(!earnOk()) return earnBlockMsg();
-  if(sc<=0) return toast("Score 0 hai, double karne ke liye pehle score banao", false);
+  if(sc<=0) return toast("Your score is 0 — score some points first to double it", false);
   if(rpAdLeft()>0) return;
   const mult = 2;
   const el0 = (G && G.elapsedSec) || 0.5;
@@ -3586,7 +3586,7 @@ function closeGame(){
 }
 
 function promo(){
-  $("#view").innerHTML = adBox('promo') + `<div class="card"><h3>🎟️ Promo Code</h3><div class="mut" style="margin-bottom:10px">6-digit code daalo aur RP paao</div>
+  $("#view").innerHTML = adBox('promo') + `<div class="card"><h3>🎟️ Promo Code</h3><div class="mut" style="margin-bottom:10px">Enter a 6-digit code to earn RP</div>
     <input id="pc" placeholder="123456" maxlength="6" inputmode="numeric" style="text-align:center;letter-spacing:4px;font-size:20px;font-weight:700">
     <div class="msg" id="msg"></div><button class="btn g" onclick="redeemPromo()">Redeem</button></div>
     ${supportLinksCard()}
@@ -3595,11 +3595,11 @@ function promo(){
 function redeemPromo(){
   if(!earnOk()) return earnBlockMsg();
   const code = $("#pc").value.trim();
-  if(!/^\d{6}$/.test(code)) return toast("6 digit code daalo", false);
+  if(!/^\d{6}$/.test(code)) return toast("Enter the 6-digit code", false);
   if(!S.usedPromos) S.usedPromos = [];
-  if(S.usedPromos.includes(code)) return toast("Ye code pehle hi use ho chuka hai", false);
+  if(S.usedPromos.includes(code)) return toast("This code has already been used", false);
   const reward = (S.promos||{})[code];
-  if(!reward) return toast("Galat ya expired code", false);
+  if(!reward) return toast("Invalid or expired code", false);
   S.rp = (S.rp||0) + reward; S.usedPromos.push(code); save();
   $(".bal").textContent = balText(); toast(`✅ +${reward} RP mile!`); promo();
 }
@@ -3610,8 +3610,8 @@ function wallet(){
     $("#view").innerHTML = adBox('wallet') + `<div class="card" style="text-align:center">
       <div style="font-size:40px">🔒</div>
       <h3>Guest Account</h3>
-      <div class="mut" style="margin:8px 0 16px">Guest account se withdrawal allowed nahi hai. Apne earned coins withdraw karne ke liye Google (Gmail) se login karo — tumhare abhi tak ke coins is device par safe rahenge jab tak tum login nahi karte.</div>
-      <button class="btn g" onclick="logoutBox()">Google se Login Karo</button>
+      <div class="mut" style="margin:8px 0 16px">Guest accounts can’t withdraw. Log in with Google (Gmail) to withdraw your earned coins — the coins you have now stay safe on this device until you log in.</div>
+      <button class="btn g" onclick="logoutBox()">Log in with Google</button>
     </div>`;
     return;
   }
@@ -3627,16 +3627,16 @@ function wallet(){
     + `<div class="card" style="text-align:center"><div class="mut">Balance</div><div style="font-size:30px;font-weight:800;color:var(--gold)">🪙 ${S.coins}</div><div class="mut">≈ ${curFmt(userCur(), S.coins/c.rate*fxRate(userCur()))}</div><div class="mut">${c.rate.toLocaleString()} coins = ${curFmt(userCur(), fxRate(userCur()))} • Min ${curFmt(userCur(), Math.ceil(minUsd()*fxRate(userCur())))} • Max ${curFmt(userCur(), Math.floor(maxUsd()*fxRate(userCur())))} per withdrawal</div></div>
     <div class="card"><h3>Redeem</h3>
     <div style="margin-bottom:10px">
-      <div class="mut" style="margin-bottom:4px">🌍 Aapki country (IP se automatic — badal nahi sakte)</div>
-      <div id="wcCtry" style="padding:12px;border-radius:10px;background:var(--in);font-weight:700">${selCc?(()=>{const cn=COUNTRIES.find(x=>x.id===selCc);return (cn?cn.flag+" "+cn.name:esc(selCc))+(wdBlockedCc(selCc)?` <span style="color:#ff6b61">• withdrawal is region mein band</span>`:"");})():"📡 Detect ho rahi hai..."}</div>
+      <div class="mut" style="margin-bottom:4px">🌍 Your country (detected automatically from your IP — can’t be changed)</div>
+      <div id="wcCtry" style="padding:12px;border-radius:10px;background:var(--in);font-weight:700">${selCc?(()=>{const cn=COUNTRIES.find(x=>x.id===selCc);return (cn?cn.flag+" "+cn.name:esc(selCc))+(wdBlockedCc(selCc)?` <span style="color:#ff6b61">• withdrawals are closed in this region</span>`:"");})():"📡 Detecting..."}</div>
       <div class="mut" id="wcIp" style="margin-top:4px"></div>
     </div>
 
-    ${!selCc?`<div class="mut" style="margin:6px 0 10px">📡 IP se country detect ho rahi hai — us ke hisaab se payment options dikhenge. <button class="chip" onclick="wdIpHint(true)">🔄 Retry</button></div>`:""}
+    ${!selCc?`<div class="mut" style="margin:6px 0 10px">📡 Detecting your country from your IP — payment options will match it. <button class="chip" onclick="wdIpHint(true)">🔄 Retry</button></div>`:""}
     ${selCc && enabledOpts.length ? wdCards(selCc, enabledOpts) : ""}
-    ${selCc && !enabledOpts.length?`<div class="mut" style="margin:6px 0">Is country ke liye abhi koi payment method ON nahi hai.</div>`:""}
-    ${enabledOpts.length && !giftLocked() ? `<div class="mut" style="margin:2px 0 8px;text-align:center">👆 Card par tap karo — amount choose karke slide karo</div>` : ""}
-    <div class="mut" style="margin-top:6px;text-align:center">Din mein max ${tv("perDay")||1} withdrawal${(tv("perDay")||1)>1?"s":""} allowed hai (${wdCountLeft()} bache hain)${tv("timeOn")?` • Timing: ${wdWindowFmt()}`:""}${tv("daysOn")?` • Din: ${(tv("days")||[]).map(i=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i]).join(", ")||"Koi nahi"}`:""}</div></div>
+    ${selCc && !enabledOpts.length?`<div class="mut" style="margin:6px 0">No payment method is turned on for this country right now.</div>`:""}
+    ${enabledOpts.length && !giftLocked() ? `<div class="mut" style="margin:2px 0 8px;text-align:center">👆 Tap the card — choose an amount, then slide to redeem</div>` : ""}
+    <div class="mut" style="margin-top:6px;text-align:center">Max ${tv("perDay")||1} withdrawal${(tv("perDay")||1)>1?"s":""} per day (${wdCountLeft()} left)${tv("timeOn")?` • Timing: ${wdWindowFmt()}`:""}${tv("daysOn")?` • Days: ${(tv("days")||[]).map(i=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][i]).join(", ")||"None"}`:""}</div></div>
     <h3>History</h3>${wdHistory()}`;
   if(notify){ S.wdNotify = null; save(); }
 }
@@ -3662,8 +3662,8 @@ function wdCards(cc, opts){
     const minTxt = (inr && IN_METHODS.indexOf(m)>=0) ? "Min ₹"+Math.round(mn*usdInr()).toLocaleString("en-IN") : "Min $"+mn;
     return `<button class="rwc ${window.opt==o?"on":""}" id="o${o}" onclick="openRedeem(${o})"><span class="rwlg ${RW_IMG[d.k]?"full":""}"><img src="${RW_IMG[d.k]||"rw/"+d.k+".png"}" alt="${d.n}" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span class="rwt">${d.n}</span></span><span class="rws">${d.sub}</span></button>`;
   }).join("");
-  const lockBox = locked ? `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px" onclick="giftLockMsg()"><div style="font-size:34px;line-height:1">🔒</div><div style="font-weight:900;font-size:15px">${L.toLocaleString("en-IN")} coins hone par unlock hoga</div><div style="width:70%;height:7px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round((S.coins||0)/L*100))}%;background:linear-gradient(90deg,#8b4dff,#f5a300)"></div></div><div class="mut" style="font-size:12px">${(S.coins||0).toLocaleString("en-IN")} / ${L.toLocaleString("en-IN")} coins</div></div>` : "";
-  return `<div class="mut" style="margin-bottom:8px;font-weight:800">${head}</div><div style="position:relative"><div class="rwg" style="${locked?"filter:blur(7px);pointer-events:none;opacity:.75;user-select:none":""}">${cards}</div>${lockBox}</div><div class="mut" style="font-size:11px;margin:-4px 0 10px">Amazon is a trademark of Amazon.com, Inc. This app is not affiliated with, sponsored or endorsed by Amazon.</div>${inr?`<div class="mut" style="margin:-4px 0 10px">Code aapke email par bheja jayega.</div>`:""}`;
+  const lockBox = locked ? `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px" onclick="giftLockMsg()"><div style="font-size:34px;line-height:1">🔒</div><div style="font-weight:900;font-size:15px">Unlocks at ${L.toLocaleString("en-US")} coins</div><div style="width:70%;height:7px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round((S.coins||0)/L*100))}%;background:linear-gradient(90deg,#8b4dff,#f5a300)"></div></div><div class="mut" style="font-size:12px">${(S.coins||0).toLocaleString("en-US")} / ${L.toLocaleString("en-US")} coins</div></div>` : "";
+  return `<div class="mut" style="margin-bottom:8px;font-weight:800">${head}</div><div style="position:relative"><div class="rwg" style="${locked?"filter:blur(7px);pointer-events:none;opacity:.75;user-select:none":""}">${cards}</div>${lockBox}</div><div class="mut" style="font-size:11px;margin:-4px 0 10px">Amazon is a trademark of Amazon.com, Inc. This app is not affiliated with, sponsored or endorsed by Amazon.</div>${inr?`<div class="mut" style="margin:-4px 0 10px">The code will be sent to your email.</div>`:""}`;
 }
 function gcCopy(c, b){ b = b || (event && event.target); const done = ok=>{ if(b){ const o = b.textContent; b.textContent = ok?"Copied ✓":"Hold & copy"; setTimeout(()=>{ b.textContent = o; }, 1600); } };
   try{ navigator.clipboard.writeText(c).then(()=>done(true), ()=>done(false)); }catch(e){ done(false); } }
@@ -3673,13 +3673,13 @@ function wdHistory(){
       const hc = w.cur || (isFeeMethod(w.method, w.country) ? (isUsdtMethod(w.method) ? "USDT" : "USD") : "INR");
       const hm = w.cur ? (w.fx || fxRate(hc)) : (hc==="INR" ? (w.inrRate || usdInr()) : 1), L = v => curFmt(hc, parseFloat(v)*hm);
       const mainLine = `${esc(w.method)} • ${L(w.net)} net <span class="mut">(req ${L(w.requested)}${(parseFloat(w.requested)-parseFloat(w.net))>0.004?`, Fee ${w.pct!=null?w.pct:tdsPctForMethod(w.method)}%: -${L(parseFloat(w.requested)-parseFloat(w.net))}`:""})</span>`;
-      return `<div class="lb" style="flex-wrap:wrap"><span class="n">${mainLine}${w.country?`<br><span class="mut">🌍 ${esc(w.country)}${w.autoReject?" • "+esc(w.autoReject):""}</span>`:""}${w.status==="REJECTED"&&w.sheetError?`<br><span class="mut">⚠️ ${esc(String(w.sheetError).slice(0,90))}</span>`:""}${!w.giftCode&&w.utr?`<br><span class="mut">UTR: ${esc(w.utr)}</span>`:""}<br><span class="mut">📅 ${esc(new Date(w.created||Date.now()).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}))} • ${w.status==="REJECTED"?"Coins wapas mil gaye":"🪙 "+esc(w.coins)+" coins"}</span></span><span style="color:${badge[1]};font-weight:700;font-size:12px">${badge[0]}</span>${w.giftCode?`<div class="gcbox"><div class="gch">🎁 Your Amazon Gift Card code${w.giftCode.indexOf("\n")>=0?"s":""}</div>${w.giftCode.split("\n").map(c=>`<div class="gcr"><b>${esc(c)}</b><button class="btn sm" onclick="gcCopy('${esc(c)}',this)">Copy</button></div>`).join("")}</div>`:""}</div>`;
-    }).join(""):`<div class="mut">Abhi koi request nahi.</div>`;
+      return `<div class="lb" style="flex-wrap:wrap"><span class="n">${mainLine}${w.country?`<br><span class="mut">🌍 ${esc(w.country)}${w.autoReject?" • "+esc(w.autoReject):""}</span>`:""}${w.status==="REJECTED"&&w.sheetError?`<br><span class="mut">⚠️ ${esc(String(w.sheetError).slice(0,90))}</span>`:""}${!w.giftCode&&w.utr?`<br><span class="mut">UTR: ${esc(w.utr)}</span>`:""}<br><span class="mut">📅 ${esc(new Date(w.created||Date.now()).toLocaleString("en-US",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}))} • ${w.status==="REJECTED"?"Coins refunded":"🪙 "+esc(w.coins)+" coins"}</span></span><span style="color:${badge[1]};font-weight:700;font-size:12px">${badge[0]}</span>${w.giftCode?`<div class="gcbox"><div class="gch">🎁 Your Amazon Gift Card code${w.giftCode.indexOf("\n")>=0?"s":""}</div>${w.giftCode.split("\n").map(c=>`<div class="gcr"><b>${esc(c)}</b><button class="btn sm" onclick="gcCopy('${esc(c)}',this)">Copy</button></div>`).join("")}</div>`:""}</div>`;
+    }).join(""):`<div class="mut">No requests yet.</div>`;
 }
 function wdIpHint(force){
   ipCountry(force===true).then(cc=>{
     const el = document.getElementById("wcIp"); if(!el) return;
-    if(!cc){ el.style.color = "#ff5c5c"; el.textContent = "IP country detect nahi hui — internet check karke Retry dabao"; return; }
+    if(!cc){ el.style.color = "#ff5c5c"; el.textContent = "Couldn’t detect your country from your IP — check your internet connection and tap Retry"; return; }
     el.textContent = "";
     if(window.wdIpCc !== cc){ window.wdIpCc = cc; wallet(); }
   });
@@ -3697,7 +3697,7 @@ function wdBreakup(coins, opt){
 let RD = null;
 const RD_BRAND = {
   8:{n:"Amazon", k:"amazon", card:"linear-gradient(135deg,#131b26 0%,#1b2736 62%,#26303f 100%)", wm:"rgba(255,153,0,.9)", mark:"a",
-     how:["Gift card code aapke email par 24-48 ghante mein bheja jayega.","Amazon app/website kholo → Account → Gift Cards → Redeem a Gift Card.","Code daalo — balance aapki country ke Amazon store mein add ho jayega."]}
+     how:["Your gift card code will be emailed to you within 24–48 hours.","Open the Amazon app or website → Account → Gift Cards → Redeem a Gift Card.","Enter the code — the balance is added to your Amazon account in your country’s store."]}
 };
 function rdCoins(local){ return Math.round(local/fxRate(userCur())*cfg().rate); }
 function rdList(){
@@ -3717,12 +3717,12 @@ function rdList(){
   if(out.length>9) out = Array.from(new Set(Array.from({length:9},(_,i)=>out[Math.round(i*(out.length-1)/8)])));
   return out;
 }
-function giftLockMsg(){ floatMsg("🔒 Gift Card "+giftLock().toLocaleString("en-IN")+" coins hone par unlock hoga"); }
+function giftLockMsg(){ floatMsg("🔒 Gift Card unlocks at "+giftLock().toLocaleString("en-US")+" coins"); }
 function openRedeem(o){
   if(S.isGuest) return;
   if(giftLocked()) return giftLockMsg();
   if(!window.wdIpCc) return wdIpHint(true);
-  if(wdBlockedCc(window.wdIpCc)) return blockPopup("Access restricted in your region.", "Aapki country se withdrawal allowed nahi hai.");
+  if(wdBlockedCc(window.wdIpCc)) return blockPopup("Access restricted in your region.", "Withdrawals aren’t allowed from your country.");
   window.opt = o; RD = {o, amt:0, qty:1, email:(typeof FBUSER!=="undefined" && FBUSER && FBUSER.email) || ""};
   let el = $("#rdm"); if(el) el.remove();
   el = document.createElement("div"); el.id = "rdm"; document.body.appendChild(el); rdDraw();
@@ -3742,14 +3742,14 @@ function rdDraw(){
     <div class="rdcard" style="background:${B.card}"><div class="rdcw">Card Worth</div><div class="rdamt">${RD.amt?curFmt(cur,tot):"—"}</div>
       <div class="rdfoot">${RD.o===8&&RW_IMG.amazonLogo?`<img class="rdamzlg" src="${RW_IMG.amazonLogo}" alt="Amazon">`:`<span class="rdwordmark">${B.n}${RD.o===8?" Gift Card":""}</span>`}<span class="rdwm" style="color:${B.wm}">GAMENEST ⚡ REWARDS</span></div></div>
     <div class="rdh">Select amount</div>
-    <div class="rdchips">${list.map(v=>`<button class="rdchip ${RD.amt===v?"on":""}" ${rdCoins(v)>S.coins?"data-low=1":""} onclick="rdPick(${v})">${curFmt(cur,v).replace(/\s+/g,"")}</button>`).join("") || `<div class="mut">Abhi koi amount available nahi.</div>`}</div>
+    <div class="rdchips">${list.map(v=>`<button class="rdchip ${RD.amt===v?"on":""}" ${rdCoins(v)>S.coins?"data-low=1":""} onclick="rdPick(${v})">${curFmt(cur,v).replace(/\s+/g,"")}</button>`).join("") || `<div class="mut">No amounts available right now.</div>`}</div>
     <div class="rdrow"><div class="rdh" style="margin:0">Add Quantity</div><div class="rdqty"><button onclick="rdQty(-1)" ${RD.qty<=1?"disabled":""}>−</button><b>${RD.qty}</b><button onclick="rdQty(1)" ${RD.qty>=maxQ?"disabled":""}>+</button></div></div>
     <div class="rdrow"><div><div class="rdh" style="margin:0">Use Rewards</div><div class="rdbal">Available Balance ${curFmt(cur, avail)} <span class="rdcoin">🪙</span></div></div><span class="rdtog"><i></i></span></div>
-    <input id="wa" type="email" inputmode="email" autocomplete="email" placeholder="Email (code yahan milega)" value="${esc(RD.email)}" oninput="RD.email=this.value" class="rdin">
+    <input id="wa" type="email" inputmode="email" autocomplete="email" placeholder="Email (your code is sent here)" value="${esc(RD.email)}" oninput="RD.email=this.value" class="rdin">
     <input type="hidden" id="wcCoins" value="${ready?coins:0}">
     ${RD.amt?`<div class="rdsum">${wdBreakup(coins, RD.o).html}<div style="text-align:right;opacity:.7;font-size:11px;margin-top:3px">🪙 ${coins} coins</div></div>`:""}
     <div class="msg" id="msg"></div>
-    <div class="rdsl ${ready?"":"off"}" id="rdTr"><span class="rdknob" id="rdKn">➜</span><span class="rdsltxt">${ready?"Slide to redeem card":(can?"Amount choose karo":(wdCountLeft()<=0?"✅ Aaj ki limit khatam":"⏰ Abhi Band"))}</span></div>
+    <div class="rdsl ${ready?"":"off"}" id="rdTr"><span class="rdknob" id="rdKn">➜</span><span class="rdsltxt">${ready?"Slide to redeem card":(can?"Choose an amount":(wdCountLeft()<=0?"✅ Daily limit reached":"⏰ Closed right now"))}</span></div>
     <div class="rdhow"><h3>How to use this card?</h3>${B.how.map((t,i)=>`<div class="rdstep"><b>${i+1}</b><span>${t}</span></div>`).join("")}</div>
     <div class="rdfine">${B.n} is a trademark of its owner. This app is not affiliated with, sponsored or endorsed by ${B.n}.</div>
   </div>`;
@@ -3771,7 +3771,7 @@ async function rdGo(){
   const reset = ()=>{ const kn = $("#rdKn"); if(kn){ kn.style.transition = "transform .25s"; kn.style.transform = "translateX(0)"; } };
   if(!RD || !RD.amt) return reset();
   const mail = String(RD.email||"").trim();
-  if(!/^[^\s@]{1,64}@[^\s@]{1,128}\.[A-Za-z]{2,}$/.test(mail)){ toast("Sahi email daalo (code wahin aayega)", false); return reset(); }
+  if(!/^[^\s@]{1,64}@[^\s@]{1,128}\.[A-Za-z]{2,}$/.test(mail)){ toast("Enter a valid email (your code will be sent there)", false); return reset(); }
   const n0 = (S.wd||[]).length;
   try{ await withdraw(); }catch(e){}
   if((S.wd||[]).length > n0){ closeRedeem(); } else reset();
@@ -3779,7 +3779,7 @@ async function rdGo(){
 function wdConfirmBox(html){
   return new Promise(res=>{
     const o = document.createElement("div"); o.style.cssText = "position:fixed;inset:0;z-index:99;background:#000000b0;display:flex;align-items:center;justify-content:center;padding:20px";
-    o.innerHTML = `<div style="background:var(--card);border-radius:16px;padding:20px;max-width:330px;width:100%"><h3 style="margin:0 0 10px;text-align:center">Withdrawal confirm karo</h3><div style="font-size:14px;line-height:1.9">${html}</div>
+    o.innerHTML = `<div style="background:var(--card);border-radius:16px;padding:20px;max-width:330px;width:100%"><h3 style="margin:0 0 10px;text-align:center">Confirm withdrawal</h3><div style="font-size:14px;line-height:1.9">${html}</div>
       <div class="row" style="gap:8px;margin-top:14px"><button class="btn s" id="wcN">Cancel</button><button class="btn" id="wcY">Confirm</button></div></div>`;
     document.body.appendChild(o);
     o.querySelector("#wcN").onclick = ()=>{ o.remove(); res(false); }; o.querySelector("#wcY").onclick = ()=>{ o.remove(); res(true); };
@@ -3823,27 +3823,27 @@ async function wdFailed(w, err){
   save(); render();
   let why = String(err||"");
   if(/server ne request reject/.test(why)){ try{ why = await wdDiag(w) || why; }catch(e){} }
-  blockPopup("Request submit nahi hui", why+" — coins aapke account mein hi hain, dobara try kar sakte ho.");
+  blockPopup("Request not submitted", why+" — your coins are still in your account, so you can try again.");
 }
 async function wdDiag(w){   // which Firestore rule refused it (same checks as firestore.rules)
   const g = k=>getDoc("user","config",k).catch(()=>null), [lm,fe,bl,fl] = await Promise.all([g("wdlimits"),g("fees"),g("blocked"),g("flags")]), o = [];
   const cur = w.cur||"INR", mult = w.cur ? (w.fx||fxRate(cur)) : (w.inrRate||usdInr()), gross = parseFloat(w.requested||w.net)*mult;
-  if(!lm) o.push("Firebase limits padh nahi payi — naye Firestore rules publish karo");
+  if(!lm) o.push("Couldn’t read the Firebase limits — publish the new Firestore rules");
   else{
     const cap = (w.coins/(Number(lm.rate)||1500)) * (cur==="INR" ? Number(lm.usdToInr)||94 : ({BRL:9,MYR:7,AED:6,SAR:6,QAR:6,CAD:2.5,AUD:2.5,SGD:2.5,NZD:2.5})[cur]||1.6) * 1.03 + 1;
-    if(w.coins < Number(lm.minCoins)) o.push("coins "+w.coins+" server minimum "+lm.minCoins+" se kam hain");
-    if(w.coins > Number(lm.maxCoins)) o.push("coins "+w.coins+" server maximum "+lm.maxCoins+" se zyada hain");
-    if(gross > cap + 0.01) o.push("dollar rate Firebase mein purana hai (server ₹"+lm.usdToInr+", app ₹"+Math.round(mult*100)/100+") — Admin → Save dabao");
+    if(w.coins < Number(lm.minCoins)) o.push("coins "+w.coins+" is below the server minimum of "+lm.minCoins);
+    if(w.coins > Number(lm.maxCoins)) o.push("coins "+w.coins+" is above the server maximum of "+lm.maxCoins);
+    if(gross > cap + 0.01) o.push("the dollar rate in Firebase is outdated (server ₹"+lm.usdToInr+", app ₹"+Math.round(mult*100)/100+") — tap Admin → Save");
   }
-  if(fe && fe.pct && Number(fe.pct.Amazon||0) !== Number(w.pct||0)) o.push("fee mismatch (server "+(fe.pct.Amazon||0)+"%, app "+(w.pct||0)+"%) — Admin → Save dabao");
-  if(bl && (bl.list||[]).indexOf(w.country)>=0) o.push("country "+w.country+" server par blocked hai");
-  if(fl){ if(fl.maintenance===true) o.push("maintenance ON hai"); if(Number(fl.minVer)>APP_VER) o.push("app update zaroori hai"); if(fl.vpnBlock===true && /VPN|PROXY|TOR|DATACENTER/.test(String(w.risk||""))) o.push("VPN/Proxy detect hua"); }
+  if(fe && fe.pct && Number(fe.pct.Amazon||0) !== Number(w.pct||0)) o.push("fee mismatch (server "+(fe.pct.Amazon||0)+"%, app "+(w.pct||0)+"%) — tap Admin → Save");
+  if(bl && (bl.list||[]).indexOf(w.country)>=0) o.push("country "+w.country+" is blocked on the server");
+  if(fl){ if(fl.maintenance===true) o.push("maintenance mode is ON"); if(Number(fl.minVer)>APP_VER) o.push("an app update is required"); if(fl.vpnBlock===true && /VPN|PROXY|TOR|DATACENTER/.test(String(w.risk||""))) o.push("VPN/Proxy detected"); }
   if(o.length) return o.join(" • ");
   // nothing obvious: show the server-side state the rules look at, so the exact failing clause can be found
   const ds = deviceId(), [u,dv,wc] = await Promise.all([getDoc("user","users",S.phone).catch(()=>null), getDoc("user","devices",ds).catch(()=>null), getDoc("user","wdc",S.phone).catch(()=>null)]);
   const j = a=>a.map(v=>v===undefined||v===null?"-":v).join("/");
   const pr = "";
-  return "server ne rok diya"+pr+" • debug: lim "+(lm?j([lm.rate,lm.minCoins,lm.maxCoins,lm.usdToInr]):"-")+" | fee "+(fe&&fe.pct?fe.pct.Amazon:"-")+" | flags "+(fl?j([fl.maintenance,fl.minVer,fl.vpnBlock,fl.oneDevice]):"-")+" | blk "+(bl?(bl.list||[]).length:"-")
+  return "the server refused the request"+pr+" • debug: lim "+(lm?j([lm.rate,lm.minCoins,lm.maxCoins,lm.usdToInr]):"-")+" | fee "+(fe&&fe.pct?fe.pct.Amazon:"-")+" | flags "+(fl?j([fl.maintenance,fl.minVer,fl.vpnBlock,fl.oneDevice]):"-")+" | blk "+(bl?(bl.list||[]).length:"-")
     +" | user "+(u?j([u.coins,u.device===ds?"devOK":"devBAD",FBS.user&&u.ownerUid===FBS.user.uid?"ownOK":"ownBAD",u.banned]):"-")+" | devdoc "+(dv?(dv.mobile===S.phone?"OK":"BAD"):"-")+" | wdc "+(wc?j([wc.year,wc.month,wc.day,wc.count,wc.lastId]):"-")+" | v"+APP_VER+" | "+w.coins+"c "+Math.round(gross)+" "+cur+" pct"+w.pct;
 }
 const SHEET_STATUS = {Pending:"PENDING", Paid:"SUCCESS", Rejected:"REJECTED"};
@@ -3896,20 +3896,20 @@ function getGps(){
       {enableHighAccuracy:true, timeout:10000, maximumAge:60000}); }catch(e){ fin({ok:false, why:"nosupport"}); }
   });
 }
-const GPS_MSG = {denied:"❌ GPS / Location permission band hai. Phone Settings → App → Location → Allow karo, phir withdrawal karo.", off:"❌ Phone ka GPS (Location) OFF hai. Location ON karke dobara try karo.", timeout:"❌ GPS location nahi mil payi. Khule aasman mein location ON karke dobara try karo.", nosupport:"❌ Is app mein location access available nahi hai."};
+const GPS_MSG = {denied:"❌ Location permission is turned off. Go to Phone Settings → Apps → Location → Allow, then try the withdrawal again.", off:"❌ Your phone’s location (GPS) is OFF. Turn Location ON and try again.", timeout:"❌ Couldn’t get your GPS location. Turn Location ON, move somewhere with a clear sky view, and try again.", nosupport:"❌ Location access isn’t available in this app."};
 // Location popup: user taps "Allow" -> Android permission dialog (or Location settings if GPS is OFF), then withdrawal continues by itself
 function gpsAsk(why){
   const dv = window.AndroidDevice, old = document.getElementById("gpsPop"); if(old) old.remove();
   const o = document.createElement("div"); o.id = "gpsPop";
   o.style.cssText = "position:fixed;inset:0;z-index:2147482600;background:#000000c0;display:flex;align-items:center;justify-content:center;padding:20px";
   const off = why==="off";
-  o.innerHTML = `<div style="background:var(--card);border:1px solid var(--acc);border-radius:16px;padding:22px;max-width:330px;width:100%;text-align:center"><div style="font-size:40px">📍</div><h3 style="margin:6px 0">${off?"Location ON karo":"Location Allow karo"}</h3><div id="gpsTx" style="font-size:14px;line-height:1.5;margin-bottom:16px">${off?"Withdrawal ke liye phone ki Location (GPS) ON honi chahiye. Neeche button dabao, Location ON karke wapas aao.":"Withdrawal safe rakhne ke liye aapki location verify hoti hai. Neeche <b>Allow</b> dabao aur permission mein <b>Allow</b> chuno."}</div><button class="btn" id="gpsGo">${off?"📍 Location ON karo":"✅ Allow"}</button><button class="btn s" id="gpsNo" style="margin-top:8px">Baad mein</button></div>`;
+  o.innerHTML = `<div style="background:var(--card);border:1px solid var(--acc);border-radius:16px;padding:22px;max-width:330px;width:100%;text-align:center"><div style="font-size:40px">📍</div><h3 style="margin:6px 0">${off?"Turn on Location":"Allow Location"}</h3><div id="gpsTx" style="font-size:14px;line-height:1.5;margin-bottom:16px">${off?"Location (GPS) must be turned on for withdrawals. Tap the button below, turn Location on, then come back.":"To keep withdrawals safe, we verify your location. Tap <b>Allow</b> below and choose <b>Allow</b> in the permission prompt."}</div><button class="btn" id="gpsGo">${off?"📍 Turn on Location":"✅ Allow"}</button><button class="btn s" id="gpsNo" style="margin-top:8px">Not now</button></div>`;
   document.body.appendChild(o);
   const close = ()=>{ o.remove(); window.__locResult = null; document.removeEventListener("visibilitychange", back); };
   const retry = ()=>{ close(); withdraw(); };
   const back = ()=>{ if(!document.hidden && document.getElementById("gpsPop")) retry(); };
   let blocked = off;
-  window.__locResult = (ok, bl)=>{ if(ok) return retry(); blocked = !!bl; const g = o.querySelector("#gpsGo"); if(bl){ o.querySelector("#gpsTx").textContent = "Permission band ho gayi hai. Settings kholo → Permissions → Location → Allow, phir wapas aao."; g.textContent = "⚙️ Settings kholo"; } };
+  window.__locResult = (ok, bl)=>{ if(ok) return retry(); blocked = !!bl; const g = o.querySelector("#gpsGo"); if(bl){ o.querySelector("#gpsTx").textContent = "Permission is blocked. Open Settings → Permissions → Location → Allow, then come back."; g.textContent = "⚙️ Open Settings"; } };
   o.querySelector("#gpsNo").onclick = close;
   o.querySelector("#gpsGo").onclick = ()=>{
     try{
@@ -3923,17 +3923,17 @@ function gpsAsk(why){
 function openExternalApp(pkg, fallback){
   pkg = String(pkg||"").trim(); fallback = String(fallback||"").trim();
   const store = /^https:\/\//i.test(fallback) ? fallback : (/^[a-zA-Z][\w.]{2,}$/.test(pkg) ? "https://play.google.com/store/apps/details?id="+pkg : "");
-  if(!/^[a-zA-Z][\w.]{2,}$/.test(pkg)){ if(store) window.open(store, "_blank"); else toast("App link set nahi hai", false); return; }
+  if(!/^[a-zA-Z][\w.]{2,}$/.test(pkg)){ if(store) window.open(store, "_blank"); else toast("App link is not set", false); return; }
   let left = false; const onHide = ()=>{ if(document.hidden) left = true; };
   document.addEventListener("visibilitychange", onHide);
   try{ location.href = "intent://#Intent;package="+pkg+";action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end"; }catch(e){}
-  setTimeout(()=>{ document.removeEventListener("visibilitychange", onHide); if(!left && store){ toast("App installed nahi mila — Play Store khol rahe hain"); window.open(store, "_blank"); } }, 1800);
+  setTimeout(()=>{ document.removeEventListener("visibilitychange", onHide); if(!left && store){ toast("App isn’t installed — opening the Play Store"); window.open(store, "_blank"); } }, 1800);
 }
 function wdMsgPopup(msg, onOk){
   const old = document.getElementById("wdMsgPop"); if(old) old.remove();
   const o = document.createElement("div"); o.id = "wdMsgPop";
   o.style.cssText = "position:fixed;inset:0;z-index:2147482400;background:#000000c0;display:flex;align-items:center;justify-content:center;padding:20px";
-  o.innerHTML = `<div style="background:var(--card);border:2px solid #22c55e;border-radius:16px;padding:22px;max-width:330px;width:100%;text-align:center"><div style="font-size:40px">✅</div><div style="font-size:15px;line-height:1.55;margin:10px 0 16px;color:#86efac;font-weight:700">${esc(msg)}</div><button class="btn" id="wdMsgOk" style="background:linear-gradient(135deg,#16a34a,#14532d)">Samajh gaya</button><div id="wdMsgNo" style="margin-top:12px;font-size:13px;opacity:.7;cursor:pointer">Cancel</div></div>`;
+  o.innerHTML = `<div style="background:var(--card);border:2px solid #22c55e;border-radius:16px;padding:22px;max-width:330px;width:100%;text-align:center"><div style="font-size:40px">✅</div><div style="font-size:15px;line-height:1.55;margin:10px 0 16px;color:#86efac;font-weight:700">${esc(msg)}</div><button class="btn" id="wdMsgOk" style="background:linear-gradient(135deg,#16a34a,#14532d)">Got it</button><div id="wdMsgNo" style="margin-top:12px;font-size:13px;opacity:.7;cursor:pointer">Cancel</div></div>`;
   document.body.appendChild(o);
   o.querySelector("#wdMsgOk").onclick = ()=>{ o.remove(); onOk(); };
   o.querySelector("#wdMsgNo").onclick = ()=>o.remove();
@@ -3942,39 +3942,39 @@ async function withdraw(){
   if(cfg().wdMsgOn===true && String(cfg().wdMsgText||"").trim() && !window.wdMsgAck){
     return wdMsgPopup(String(cfg().wdMsgText).trim(), ()=>{ window.wdMsgAck = true; Promise.resolve(withdraw()).finally(()=>{ window.wdMsgAck = false; }); });
   }
-  if(cfg().maintenanceOn===true) return toast("App maintenance par hai — baad mein try karo", false);
-  if(S.isGuest) return toast("Guest account withdrawal nahi kar sakta — Google se login karo", false);
+  if(cfg().maintenanceOn===true) return toast("The app is under maintenance — please try again later", false);
+  if(S.isGuest) return toast("Guest accounts can’t withdraw — log in with Google", false);
   if(window.wdBusy) return;
   const a = $("#wa").value.trim(), c = parseInt($("#wcCoins").value,10), todayStr = new Date().toDateString();
-  if(!a) return toast("Details daalo", false);
-  if(!c) return toast("Upar se ek amount choose karo", false);
+  if(!a) return toast("Enter your details", false);
+  if(!c) return toast("Choose an amount above", false);
   if(S.wdCountDate !== todayStr){ S.wdCountDate = todayStr; S.wdCountToday = 0; }
   const maxPerDay = tv("perDay") || 1;
-  if((S.wdCountToday||0) >= maxPerDay) return toast(`Din mein sirf ${maxPerDay} withdrawal${maxPerDay>1?"s":""} allowed hai${maxPerDay>1?"n":""}`, false);
-  if(!wdDayOk()) return toast("Aaj ke din withdrawal allowed nahi hai", false);
-  if(!wdInTimeWindow()) return toast(`Withdrawal sirf ${wdWindowFmt()} ke beech allowed hai`, false);
-  if(pvCc()) return toast("🧪 Preview mode: withdraw sirf dikhane ke liye hai, real request nahi jayegi", false);
-  if(!c || c < minCoins()) return toast(`Minimum $${minUsd()} (${minCoins()} coins) chahiye`, false);
-  if(c > maxCoins()) return toast(`Maximum $${maxUsd()} (${maxCoins()} coins) ek baar mein`, false);
-  if(c > S.coins) return toast("Itne coins nahi hain", false);
+  if((S.wdCountToday||0) >= maxPerDay) return toast(`Only ${maxPerDay} withdrawal${maxPerDay>1?"s":""} allowed per day`, false);
+  if(!wdDayOk()) return toast("Withdrawals aren’t allowed today", false);
+  if(!wdInTimeWindow()) return toast(`Withdrawals are only allowed between ${wdWindowFmt()}`, false);
+  if(pvCc()) return toast("🧪 Preview mode: withdrawals are for display only — no real request will be sent", false);
+  if(!c || c < minCoins()) return toast(`Minimum is $${minUsd()} (${minCoins()} coins)`, false);
+  if(c > maxCoins()) return toast(`Maximum is $${maxUsd()} (${maxCoins()} coins) per withdrawal`, false);
+  if(c > S.coins) return toast("You don’t have enough coins", false);
   // ---- 1) country is taken from the IP automatically (no manual selection) ----
-  window.wdBusy = true; toast("Country (IP se) verify ho rahi hai...");
+  window.wdBusy = true; toast("Verifying your country (from your IP)...");
   let ipc = "", risk = "";
   try{ const inf = await ipInfo(true); ipc = inf.cc; risk = inf.risk; }finally{ window.wdBusy = false; }
-  if(!ipc) return toast("IP se country detect nahi ho payi — internet check karke dobara try karo", false);
+  if(!ipc) return toast("Couldn’t detect your country from your IP — check your internet connection and try again", false);
   const country = ipc; window.wdIpCc = ipc;
   const autoRej = (why, popupTitle, popupMsg)=>{
     const rec = {id:"WD"+((S.wdSeq=(S.wdSeq||1000)+1)), user_id:S.phone, method:WD_METHOD[window.opt]||"UPI", to:a, mobile:S.phone, country, ipCountry:ipc, risk, coins:c, requested:(c/cfg().rate).toFixed(2), tds:"0.00", net:"0.00", status:"REJECTED", utr:"", created:now(), refunded:true, autoReject:why};
     S.wd.push(rec); save(); render(); blockPopup(popupTitle, popupMsg);   // coins were never deducted = fully refunded
   };
-  if(wdBlockedCc(ipc)) return autoRej("Blocked region ("+ipc+")", "Access restricted in your region.", "Aapki country ("+ipc+") se withdrawal allowed nahi hai. Request reject ho gayi, coins aapke account mein hi hain.");
+  if(wdBlockedCc(ipc)) return autoRej("Blocked region ("+ipc+")", "Access restricted in your region.", "Withdrawals aren’t allowed from your country ("+ipc+"). The request was rejected and your coins are still in your account.");
   if(geoOn() && cfg().vpnBlock !== false && cfg().wdRestrictOn !== false && /VPN|PROXY|TOR|DATACENTER/.test(String(risk)))
-    return autoRej("VPN/Proxy detected ("+risk+")", "VPN / Proxy detect hua", "VPN ya Proxy ke saath withdrawal allowed nahi hai. VPN band karke dobara try karo. Coins wapas aapke account mein hain.");
-  if(!wdOptsFor(country).includes(window.opt)){ wallet(); return toast("Aapki country ke hisaab se payment method update hua — dobara choose karo", false); }
+    return autoRej("VPN/Proxy detected ("+risk+")", "VPN / Proxy detected", "Withdrawals aren’t allowed with a VPN or proxy. Turn off the VPN and try again. Your coins are back in your account.");
+  if(!wdOptsFor(country).includes(window.opt)){ wallet(); return toast("The payment method was updated for your country — please choose again", false); }
   // ---- 2) GPS ----
   let gpsOk = null;
   if(cfg().gpsRequired !== false){
-    window.wdBusy = true; toast("GPS location check ho rahi hai...");
+    window.wdBusy = true; toast("Checking your GPS location...");
     try{ gpsOk = await getGps(); }finally{ window.wdBusy = false; }
     if(!gpsOk.ok){ if(gpsOk.why==="denied" || gpsOk.why==="off") return gpsAsk(gpsOk.why); return toast(GPS_MSG[gpsOk.why]||GPS_MSG.off, false); }
   }
@@ -3995,49 +3995,49 @@ async function withdraw(){
 }
 async function tkSubmit(){
   const sub = ($("#tkS")||{}).value||"", msg = ($("#tkM")||{}).value||"", m = $("#tkMsg");
-  if(m){ m.className = "msg"; m.textContent = "Bhej rahe hain..."; }
+  if(m){ m.className = "msg"; m.textContent = "Sending..."; }
   const d = await sheetsCall({action:"ticketSubmit", subject:sub, message:msg, name:S.name||""});
-  if(m){ m.className = "msg "+(d.ok?"ok":"err"); m.textContent = d.ok ? "✅ Ticket bhej diya gaya (ID "+d.id+")" : (d.error||"Nahi gaya"); }
+  if(m){ m.className = "msg "+(d.ok?"ok":"err"); m.textContent = d.ok ? "✅ Ticket sent (ID "+d.id+")" : (d.error||"Couldn’t send"); }
   if(d.ok){ $("#tkS").value = ""; $("#tkM").value = ""; tkLoad(); }
 }
 async function tkLoad(){
   const el = $("#tkList"); if(!el || !SHEETS_URL) return;
   const d = await sheetsCall({action:"ticketList"}).catch(()=>null); if(!d || !d.ok){ return; }
   const l = $("#tkList"); if(!l) return;
-  l.innerHTML = d.items.length ? "<div class=\"mut\" style=\"margin-bottom:4px\">Aapke tickets</div>"+d.items.map(t=>`<div class="lb" style="flex-wrap:wrap"><span class="n"><b>${esc(t.subject)}</b><br><span class="mut">${esc(t.time)}</span>${t.reply?`<br><span style="color:var(--ok)">💬 Support: ${esc(t.reply)}</span>`:""}</span><span style="font-weight:700;font-size:12px;color:${t.status==="Resolved"?"#1fa971":"#ffb020"}">${t.status==="Resolved"?"✅ Resolved":"⏳ Open"}</span></div>`).join("") : "";
+  l.innerHTML = d.items.length ? "<div class=\"mut\" style=\"margin-bottom:4px\">Your tickets</div>"+d.items.map(t=>`<div class="lb" style="flex-wrap:wrap"><span class="n"><b>${esc(t.subject)}</b><br><span class="mut">${esc(t.time)}</span>${t.reply?`<br><span style="color:var(--ok)">💬 Support: ${esc(t.reply)}</span>`:""}</span><span style="font-weight:700;font-size:12px;color:${t.status==="Resolved"?"#1fa971":"#ffb020"}">${t.status==="Resolved"?"✅ Resolved":"⏳ Open"}</span></div>`).join("") : "";
 }
 function nameEdit(){
   const b = $("#nmBox"); if(!b) return;
-  b.innerHTML = `<input id="nmIn" maxlength="25" placeholder="Naya naam (3-25 akshar)" value="${esc(S.name||"")}" style="text-align:center"><div class="msg" id="nmMsg"></div><div style="display:flex;gap:8px"><button class="btn sm" style="flex:1" onclick="nameSave()">Save</button><button class="btn s sm" style="flex:1" onclick="me()">Cancel</button></div><div class="mut" style="margin-top:6px">Sahi, asli naam rakho. Gaali, link, email ya number wale naam allowed nahi. Naam 24 ghante mein 1 baar badal sakte ho.</div>`;
+  b.innerHTML = `<input id="nmIn" maxlength="25" placeholder="New name (3–25 characters)" value="${esc(S.name||"")}" style="text-align:center"><div class="msg" id="nmMsg"></div><div style="display:flex;gap:8px"><button class="btn sm" style="flex:1" onclick="nameSave()">Save</button><button class="btn s sm" style="flex:1" onclick="me()">Cancel</button></div><div class="mut" style="margin-top:6px">Use your real name. Names with offensive words, links, emails or numbers aren’t allowed. You can change your name once every 24 hours.</div>`;
   const i = $("#nmIn"); if(i) i.focus();
 }
 function nameSave(){
   const m = $("#nmMsg"), say = (t)=>{ if(m){ m.className = "msg err"; m.textContent = t; } };
   let v = String(($("#nmIn")||{}).value||"").replace(/\s+/g," ").trim();
   if(v === S.name) return me();
-  if(v.length < 3 || v.length > 25) return say("Naam 3 se 25 akshar ka hona chahiye");
-  if(!/^[\p{L}\p{N} ._-]+$/u.test(v)) return say("Naam mein sirf akshar, number, space, . _ - allowed hain");
-  if(/^[\d\s._-]+$/.test(v)) return say("Naam mein akshar bhi hone chahiye (sirf number nahi)");
-  if(/@|https?|www\.|\.(com|in|net|org|me|xyz)\b|t\.me|whatsapp|telegram/i.test(v)) return say("Naam mein link, email ya contact nahi likh sakte");
+  if(v.length < 3 || v.length > 25) return say("Name must be 3 to 25 characters");
+  if(!/^[\p{L}\p{N} ._-]+$/u.test(v)) return say("Names can only contain letters, numbers, spaces, . _ -");
+  if(/^[\d\s._-]+$/.test(v)) return say("Names must include letters (not just numbers)");
+  if(/@|https?|www\.|\.(com|in|net|org|me|xyz)\b|t\.me|whatsapp|telegram/i.test(v)) return say("Names can’t contain links, emails or contact details");
   const bad = /(fuck|shit|bitch|asshole|bastard|slut|dick|porn|sex|madarch|behench|bhosd|chutiy|gaand|lund|randi|harami|mc\b|bc\b)/i;
-  if(bad.test(v.replace(/[\s._-]/g,""))) return say("Ye naam allowed nahi hai — koi achha naam rakho");
+  if(bad.test(v.replace(/[\s._-]/g,""))) return say("This name isn’t allowed — please choose another one");
   const last = S.nameChangedAt || 0;
-  if(Date.now() - last < 86400000) return say("Naam 24 ghante mein sirf 1 baar badal sakte ho — baad mein try karo");
+  if(Date.now() - last < 86400000) return say("You can change your name only once every 24 hours — please try again later");
   S.name = v; S.nameChangedAt = Date.now(); save(); userSyncNow();
-  toast("✅ Naam badal gaya: "+v); render();
+  toast("✅ Name changed: "+v); render();
 }
 function me(){
   setTimeout(tkLoad, 0);
-  $("#view").innerHTML = adBox('profile') + noticeBanner('profile') + `<div class="card" style="text-align:center"><div style="font-size:40px">🎯</div><h3>${esc(S.name)}${S.isGuest?' <span style="font-size:11px;background:var(--in);color:var(--muted);padding:2px 8px;border-radius:20px;vertical-align:middle">GUEST</span>':''}</h3><div class="mut">${S.isGuest?'Withdrawal ke liye Google se login karo':'✉️ '+esc(S.email||"")}</div>
-    ${S.isGuest?'':`<div id="nmBox" style="margin-top:10px"><button class="btn s sm" onclick="nameEdit()">✏️ Naam badlo</button></div>`}</div>
+  $("#view").innerHTML = adBox('profile') + noticeBanner('profile') + `<div class="card" style="text-align:center"><div style="font-size:40px">🎯</div><h3>${esc(S.name)}${S.isGuest?' <span style="font-size:11px;background:var(--in);color:var(--muted);padding:2px 8px;border-radius:20px;vertical-align:middle">GUEST</span>':''}</h3><div class="mut">${S.isGuest?'Log in with Google to withdraw':'✉️ '+esc(S.email||"")}</div>
+    ${S.isGuest?'':`<div id="nmBox" style="margin-top:10px"><button class="btn s sm" onclick="nameEdit()">✏️ Change name</button></div>`}</div>
     ${(S.isGuest||!earnOk())?'':`<div class="card"><h3>👥 Referral Code</h3><div class="row"><b style="font-size:20px;color:var(--gold)">${S.code}</b><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${S.code}');this.textContent='Copied'">Copy</button></div>
-    <div class="mut" style="margin-top:6px">Dost ko code do — signup par 3000 RP.</div></div>`}
-    ${(S.isGuest||cfg().supportTicketOn===false)?'':`<div class="card"><h3>🆘 Support / Report</h3><input id="tkS" placeholder="${earnOk()?"Subject (jaise: Withdrawal nahi mila)":"Subject (jaise: Game problem)"}" maxlength="80"><textarea id="tkM" placeholder="Apni problem detail mein likho..." maxlength="1000" style="width:100%;min-height:70px;margin-bottom:8px"></textarea><div class="msg" id="tkMsg"></div><button class="btn" onclick="tkSubmit()">Submit Ticket</button><div id="tkList" style="margin-top:10px"></div></div>`}
+    <div class="mut" style="margin-top:6px">Share your code with a friend — they get 3000 RP when they sign up.</div></div>`}
+    ${(S.isGuest||cfg().supportTicketOn===false)?'':`<div class="card"><h3>🆘 Support / Report</h3><input id="tkS" placeholder="${earnOk()?"Subject (e.g., Withdrawal not received)":"Subject (e.g., Game problem)"}" maxlength="80"><textarea id="tkM" placeholder="Describe your problem in detail..." maxlength="1000" style="width:100%;min-height:70px;margin-bottom:8px"></textarea><div class="msg" id="tkMsg"></div><button class="btn" onclick="tkSubmit()">Submit Ticket</button><div id="tkList" style="margin-top:10px"></div></div>`}
     ${(S.isGuest||!earnOk())?'':`<div class="card"><h3>🧾 Withdrawal History</h3>${wdHistory()}</div>`}
     <div class="card"><h3>☁️ Cloud Sync</h3><div class="mut" id="cloudStat">${cloudStatText()}</div></div>
     ${supportLinksCard()}
     <button class="btn s" onclick="logoutBox()">Logout</button>
-    ${S.isGuest?'':`<div style="text-align:center;margin:14px 0 6px"><a href="#" onclick="event.preventDefault();delAccBox()" style="color:#ff6b61;font-size:13px;text-decoration:underline">🗑️ Account delete karo</a></div>`}`;
+    ${S.isGuest?'':`<div style="text-align:center;margin:14px 0 6px"><a href="#" onclick="event.preventDefault();delAccBox()" style="color:#ff6b61;font-size:13px;text-decoration:underline">🗑️ Delete account</a></div>`}`;
 }
 function delAccBox(){
   const o = document.createElement("div"); o.id = "delbox";
@@ -4045,8 +4045,8 @@ function delAccBox(){
   o.onclick = e => { if(e.target===o) o.remove(); };
   o.innerHTML = `<div style="background:var(--card);border:1px solid #ff3b30;border-radius:16px;padding:20px;max-width:330px;width:100%">
     <h3 style="margin:0 0 8px;color:#ff6b61">🗑️ Account delete</h3>
-    <div style="font-size:13px;line-height:1.55;margin-bottom:10px">Aapka account, coins, RP, naam, email aur game progress <b>hamesha ke liye delete</b> ho jayega. Wapas nahi aayega.<br>Withdrawal/payment ke purane records tax aur fraud-check ke liye kuch samay tak rakhe jaate hain.</div>
-    <div class="mut" style="margin-bottom:4px">Confirm karne ke liye <b>DELETE</b> likho:</div>
+    <div style="font-size:13px;line-height:1.55;margin-bottom:10px">Your account, coins, RP, name, email and game progress will be <b>permanently deleted</b>. This can’t be undone.<br>Past withdrawal/payment records are kept for a while for tax and fraud-check purposes.</div>
+    <div class="mut" style="margin-bottom:4px">To confirm, type <b>DELETE</b>:</div>
     <input id="delIn" placeholder="DELETE" autocapitalize="characters" style="margin-bottom:8px">
     <div id="delMsg" class="mut" style="color:#ff6b61;min-height:16px;margin-bottom:8px"></div>
     <div class="row" style="gap:8px"><button class="btn s" onclick="document.getElementById('delbox').remove()">Cancel</button><button class="btn" id="delGo" style="background:#c0281d" onclick="doDeleteAccount()">Delete</button></div></div>`;
@@ -4055,16 +4055,16 @@ function delAccBox(){
 async function doDeleteAccount(){
   const msg = m => { const e = $("#delMsg"); if(e) e.textContent = m; };
   if(!S || S.isGuest) return;
-  if(($("#delIn").value||"").trim().toUpperCase() !== "DELETE") return msg("DELETE likhna zaroori hai");
-  if((S.wd||[]).some(w=>w && w.status==="Pending")) return msg("Pehle pending withdrawal poora hone do, phir delete karo");
-  const btn = $("#delGo"); if(btn) btn.disabled = true; msg("Delete ho raha hai...");
+  if(($("#delIn").value||"").trim().toUpperCase() !== "DELETE") return msg("You must type DELETE");
+  if((S.wd||[]).some(w=>w && w.status==="Pending")) return msg("Wait for your pending withdrawal to finish, then delete your account");
+  const btn = $("#delGo"); if(btn) btn.disabled = true; msg("Deleting...");
   try{
     const tok = await fbToken("user"), uid = S.phone;
     const r = await fbJson(AUTH_URL("accounts:delete"), {idToken:tok});
     if(!r.ok){
       const code = (r.d && r.d.error && r.d.error.message) || "";
       if(btn) btn.disabled = false;
-      return msg(/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(code) ? "Security ke liye: Logout karo, dobara login karo aur turant delete karo" : "Delete nahi hua ("+(code||"network")+") — baad mein try karo");
+      return msg(/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(code) ? "For security: log out, log back in, and delete your account right away" : "Couldn’t delete ("+(code||"network")+") — please try again later");
     }
     // account is gone on the auth side; the ID token stays valid for a while, so remove the profile document with it
     try{ await fetch(FS_ROOT()+docPath("users",uid), {method:"DELETE", headers:{Authorization:"Bearer "+tok}}); }catch(e){}
@@ -4072,8 +4072,8 @@ async function doDeleteAccount(){
     await fbSignOutUser();
     const bx = $("#delbox"); if(bx) bx.remove();
     S = null; tab = "home"; sub = "matches"; render();
-    alert("Aapka account delete ho gaya.");
-  }catch(e){ if(btn) btn.disabled = false; msg("Delete nahi hua — internet check karo"); }
+    alert("Your account has been deleted.");
+  }catch(e){ if(btn) btn.disabled = false; msg("Couldn’t delete — check your internet connection"); }
 }
 function logoutBox(){
   const o = document.createElement("div"); o.id = "lgbox";
@@ -4081,7 +4081,7 @@ function logoutBox(){
   o.onclick = e => { if(e.target===o) o.remove(); };
   o.innerHTML = `<div style="background:var(--card);border-radius:16px;padding:20px;max-width:300px;width:100%;text-align:center">
     <h3 style="margin:0 0 10px">🚪 Logout</h3>
-    <div class="mut" style="margin-bottom:16px">Logout aur data reset karna hai?</div>
+    <div class="mut" style="margin-bottom:16px">Log out and reset your data?</div>
     <div class="row" style="gap:8px"><button class="btn s" onclick="document.getElementById('lgbox').remove()">Cancel</button><button class="btn" onclick="doLogout()">Logout</button></div></div>`;
   document.body.appendChild(o);
 }
@@ -4118,7 +4118,7 @@ syncWdStatuses();
 (function(){
   const o = document.createElement("div"); o.id = "netGate";
   o.style.cssText = "display:none;position:fixed;inset:0;z-index:2147483000;background:#160c2e;color:#f3ecff;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;font-family:'Segoe UI',Roboto,Arial,sans-serif";
-  o.innerHTML = '<div style="font-size:54px">📡</div><div style="font-size:18px;font-weight:800">Internet nahi hai</div><div style="font-size:13px;opacity:.75">Ye app chalane ke liye internet chahiye. Wi-Fi ya mobile data on karo.</div><button id="netBtn" style="border:0;border-radius:10px;padding:12px 26px;font-weight:700;font-size:15px;background:#6d2fe0;color:#fff;cursor:pointer">Retry</button>';
+  o.innerHTML = '<div style="font-size:54px">📡</div><div style="font-size:18px;font-weight:800">No internet connection</div><div style="font-size:13px;opacity:.75">This app needs an internet connection. Turn on Wi-Fi or mobile data.</div><button id="netBtn" style="border:0;border-radius:10px;padding:12px 26px;font-weight:700;font-size:15px;background:#6d2fe0;color:#fff;cursor:pointer">Retry</button>';
   document.body.appendChild(o);
   let wasOff = false;
   function update(){

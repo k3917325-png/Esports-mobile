@@ -68,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
         if (looksRooted()) {
             new AlertDialog.Builder(this)
                     .setTitle("Security")
-                    .setMessage("Yeh app rooted / modified phone par nahi chalta.")
+                    .setMessage("This app can’t run on a rooted or modified device.")
                     .setCancelable(false)
                     .setPositiveButton(android.R.string.ok, (d, w) -> finishAndRemoveTask())
                     .show();
@@ -232,7 +232,7 @@ public class MainActivity extends AppCompatActivity {
                             .requestIdToken(webClientId).requestEmail().build();
                     com.google.android.gms.auth.api.signin.GoogleSignInClient c = GoogleSignIn.getClient(MainActivity.this, gso);
                     c.signOut().addOnCompleteListener(t -> startActivityForResult(c.getSignInIntent(), RC_GOOGLE)); // signOut first = account chooser every time
-                } catch (Exception e) { googleDone(null, "Google sign-in start nahi hua"); }
+                } catch (Exception e) { googleDone(null, "Couldn’t start Google sign-in"); }
             });
         }
 
@@ -268,12 +268,12 @@ public class MainActivity extends AppCompatActivity {
             Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
             GoogleSignInAccount acc = task.getResult(ApiException.class);
             String tok = acc.getIdToken();
-            if (tok == null) googleDone(null, "Google ne token nahi diya (Web Client ID / SHA-1 check karo)");
+            if (tok == null) googleDone(null, "Google did not return a token (check the Web Client ID and SHA-1)");
             else googleDone(tok, null);
         } catch (ApiException ex) {
-            googleDone(null, "Google sign-in fail (code " + ex.getStatusCode() + ") - SHA-1 Firebase mein add hai?");
+            googleDone(null, "Google sign-in failed (code " + ex.getStatusCode() + ") - is the SHA-1 added in Firebase?");
         } catch (Exception ex) {
-            googleDone(null, "Google sign-in cancel");
+            googleDone(null, "Google sign-in canceled");
         }
     }
 
@@ -304,9 +304,9 @@ public class MainActivity extends AppCompatActivity {
         int can = BiometricManager.from(this).canAuthenticate(authenticators);
         if (can != BiometricManager.BIOMETRIC_SUCCESS) {
             String msg;
-            if (can == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED) msg = "Is phone mein fingerprint set nahi hai (Settings mein add karo)";
-            else if (can == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE) msg = "Is phone mein fingerprint sensor nahi hai";
-            else msg = "Fingerprint abhi available nahi hai";
+            if (can == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED) msg = "No fingerprint is set up on this phone (add one in Settings)";
+            else if (can == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE) msg = "This phone has no fingerprint sensor";
+            else msg = "Fingerprint is not available right now";
             jsAdminResult(false, msg);
             return;
         }
@@ -320,13 +320,13 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onAuthenticationError(int errorCode, CharSequence errString) {
                 // cancelled, locked out, or no match after retries -> abort the login
-                jsAdminResult(false, "Fingerprint verify nahi hua — admin band");
+                jsAdminResult(false, "Fingerprint not verified — admin locked");
             }
             // onAuthenticationFailed(): a single wrong finger; the system prompt stays open for another try.
         });
         BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
                 .setTitle("Admin unlock")
-                .setSubtitle("Apni fingerprint verify karo")
+                .setSubtitle("Verify your fingerprint")
                 .setNegativeButtonText("Cancel")
                 .setAllowedAuthenticators(authenticators)
                 .build();
