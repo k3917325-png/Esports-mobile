@@ -612,7 +612,7 @@ function defaultConfig(){ return {
     const t = {}; p.forEach((v,i)=>t[i+1]=v); return t; })(),
   runMins: 2,
   giftLockCoins: 1500,   // gift cards stay blurred + locked until the user has this many coins (0 = never locked)
-  dailyBonusRp: 500, dailyBonusAd: true,   // dailyBonusAd: Claim needs a rewarded video (admin can switch it off)
+  dailyBonusRp: 500, dailyBonusAd: true,   // the Daily Bonus claim always needs a rewarded video (this flag is no longer switchable)
   dailyBonusIntervalDays: 1, // 1=roz, 2=har 2 din mein ek baar, 3=har 3 din mein ek baar, etc.
   dailyBonusTimeEnabled: false, dailyBonusTimeStart: "18:00", dailyBonusTimeEnd: "22:00", // sirf is window mein claim available
   streakRewards: [2000,4000,4500,5000,6000,7500,8500,9000,10000,20000,50000,"$0.10"],
@@ -903,16 +903,18 @@ const FBA = {
     const coins = Math.max(0, Math.min(1e9, Math.floor(Number(b.coins)||0))), rp = Math.max(0, Math.min(1e12, Math.floor(Number(b.rp)||0)));
     const prof = {name:cleanTxt(b.name,40), email:String(FBUSER.email||"").slice(0,100), code:cleanTxt(b.code,12), country:cleanTxt(b.country,4), coins, rp, device:dev, ownerUid:uid};
     let cur; try{ cur = await getDoc("user","users",m); }catch(e){ if(!e.auth) throw e; cur = "DENIED"; }   // doc owned by an older install of this device
+    const vpnFlag = /VPN|PROXY|TOR|DATACENTER/.test(String(b.risk||"")) ? cleanTxt("VPN/PROXY ("+String(b.risk).slice(0,30)+") @"+istTime(Date.now()),80) : "";
     const writes = [];
     if(!dv) writes.push(wUpdate("devices", dev, {mobile:m, ownerUid:uid}, {exists:false}));
     if(cur==="DENIED"){
       writes.push(wUpdate("users", m, prof, {exists:true, mask:Object.keys(prof), now:["seen"]}));
     } else if(!cur){
-      writes.push(wUpdate("users", m, Object.assign({mobile:m, banned:false, flag:""}, prof), {exists:false, now:["first","seen"]}));
+      writes.push(wUpdate("users", m, Object.assign({mobile:m, banned:false, flag:vpnFlag}, prof), {exists:false, now:["first","seen"]}));
     } else {
       const gain = coins - (cur.coins||0);
-      const flag = gain > MAX_COIN_JUMP ? ("COIN JUMP +"+gain+" @"+istTime(Date.now())) : (cur.flag||"");
-      prof.flag = flag;
+      const keep = /^VPN/.test(cur.flag||"") ? "" : (cur.flag||"");          // an old VPN note is replaced by the current check
+      const flag = gain > MAX_COIN_JUMP ? ("COIN JUMP +"+gain+" @"+istTime(Date.now())) : keep;
+      prof.flag = flag || vpnFlag;
       writes.push(wUpdate("users", m, prof, {exists:true, mask:Object.keys(prof), now:["seen"]}));
     }
     try{ await commit("user", writes); }
@@ -1143,6 +1145,14 @@ const FBA = {
     const tk = await countQuery("admin",{from:[{collectionId:"tickets"}], where:fEq("status","Open")});
     return {ok:true, pendCount:pend.length, amt, total, active, openTickets:tk};
   },
+  async adminPulse(){
+    const pend = await countQuery("admin",{from:[{collectionId:"withdrawals"}], where:fEq("status","Pending")});
+    const total = await countQuery("admin",{from:[{collectionId:"users"}]});
+    const since = new Date(Date.now()-86400000).toISOString();
+    const active = await countQuery("admin",{from:[{collectionId:"users"}], where:{fieldFilter:{field:{fieldPath:"seen"}, op:"GREATER_THAN_OR_EQUAL", value:{timestampValue:since}}}});
+    const tk = await countQuery("admin",{from:[{collectionId:"tickets"}], where:fEq("status","Open")});
+    return {ok:true, sig:[pend,total,active,tk].join("|")};
+  },
   async adminAudit(){
     const rows = await runQuery("admin",{from:[{collectionId:"audit"}], orderBy:[{field:{fieldPath:"at"}, direction:"DESCENDING"}], limit:200});
     return {ok:true, items:rows.map(r=>({time:istTime(r.at), admin:r.admin||"", action:r.action||"", target:r.target||"", detail:r.detail||""}))};
@@ -1195,14 +1205,17 @@ const FBA = {
   },
   async adminUsers(b){
     const q = String(b.q||"").replace(/[^\w+ @.\-]/g,"").toLowerCase().trim();
-    const rows = await runQuery("admin",{from:[{collectionId:"users"}], limit:500});
-    const total = await countQuery("admin",{from:[{collectionId:"users"}]});
+    const days = Math.max(0, Math.min(3650, parseInt(b.days,10)||0));
+    const w = days ? {fieldFilter:{field:{fieldPath:"seen"}, op:"GREATER_THAN_OR_EQUAL", value:{timestampValue:new Date(Date.now()-days*86400000).toISOString()}}} : null;
+    const rows = await runQuery("admin",Object.assign({from:[{collectionId:"users"}], limit:500}, w ? {where:w, orderBy:[{field:{fieldPath:"seen"}, direction:"DESCENDING"}]} : {}));
+    const total = w ? await countQuery("admin",{from:[{collectionId:"users"}], where:w}) : await countQuery("admin",{from:[{collectionId:"users"}]});
+    const all = w ? await countQuery("admin",{from:[{collectionId:"users"}]}) : total;
     const bans = new Set((await runQuery("admin",{from:[{collectionId:"bans"}], limit:1000}).catch(()=>[])).map(x=>String(x.mobile||"")));
     const items = rows.filter(u=>!q || String(u.mobile).toLowerCase().indexOf(q)>=0 || String(u.email||"").toLowerCase().indexOf(q)>=0 || String(u.name||"").toLowerCase().indexOf(q)>=0)
       .sort((a,b)=>String(b.seen).localeCompare(String(a.seen)))
       .map(u=>({mobile:u.mobile, email:u.email||"", name:u.name||"", coins:String(u.coins||0), rp:String(u.rp||0), code:u.code||"", country:u.country||"", banned:bans.has(u.mobile)||u.banned===true,
         first:istTime(u.first), seen:istTime(u.seen), device:String(u.device||"").substring(0,8), flag:u.flag||""}));
-    return {ok:true, items, total, bans:Array.from(bans)};
+    return {ok:true, items, total, all, bans:Array.from(bans)};
   },
   /* ---------- Gift card stock (admin only; codes never reach normal users) ---------- */
   async adminGcList(){
@@ -1266,7 +1279,7 @@ const FBA = {
     return {ok:true};
   }
 };
-const FB_ADMIN = new Set(["adminSummary","adminAudit","adminAdjust","adminBroadcast","adminTickets","adminTicketReply","adminReport","adminLogin","adminConfigGet","adminConfigSet","adminUnitySet","adminPayoutSet","adminList","adminSet","adminUsers","adminBan","adminGcList","adminGcAdd","adminGcDel","adminGcAssign"]);
+const FB_ADMIN = new Set(["adminSummary","adminPulse","adminAudit","adminAdjust","adminBroadcast","adminTickets","adminTicketReply","adminReport","adminLogin","adminConfigGet","adminConfigSet","adminUnitySet","adminPayoutSet","adminList","adminSet","adminUsers","adminBan","adminGcList","adminGcAdd","adminGcDel","adminGcAssign"]);
 async function sheetsCall(body){   // legacy name kept: now talks to Firestore
   const f = FBA[body && body.action];
   if(!FB_READY) return {ok:false, error:"Firebase config is not set"};
@@ -1384,7 +1397,8 @@ setInterval(remotePull, 900000);   // 15 min (keeps Firestore reads inside the f
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) remotePull(); });
 // ===== Users tab sync (display-only profile; never used to pay anyone) + ban enforcement =====
 var usT = null, usLast = 0, usSig = "";
-function userSyncQueue(){ if(!SHEETS_URL || !S || S.isGuest || !S.phone || usT) return; usT = setTimeout(()=>{ usT = null; const sg = (S.coins||0)+"|"+(S.rp||0)+"|"+(S.name||""); if(sg===usSig) return; userSyncNow(); }, 180000); }   // debounced 3 min + skipped when nothing changed (Firestore free-quota friendly)
+function userSyncQueue(){ if(!SHEETS_URL || !S || S.isGuest || !S.phone || usT) return; usT = setTimeout(()=>{ usT = null; if(usSigNow()===usSig) return; userSyncNow(); }, 180000); }
+function usSigNow(){ return (S.coins||0)+"|"+(S.rp||0)+"|"+(S.name||"")+"|"+(IPC.cc||"")+"|"+Math.floor(Date.now()/3600000); }   // country change or a new hour (keeps "last seen" fresh) also triggers a sync   // debounced 3 min + skipped when nothing changed (Firestore free-quota friendly)
 let lbEpochBusy = false;
 async function lbEpochSync(){
   // Server pays the leaderboard (Cloud Function, 9:00 AM IST). It already added the prize to the server copy and zeroed the server RP;
@@ -1418,9 +1432,10 @@ async function userSyncNow(){
   await lbEpochSync();
   usLast = Date.now();
   try{
-    const d = await sheetsCall({action:"userSync", mobile:S.phone, name:S.name||"", coins:S.coins||0, rp:S.rp||0, code:S.code||"", country:S.countryId||"", device:deviceId()});
+    if(!IPC.cc){ try{ await Promise.race([ipInfo(false), new Promise(r=>setTimeout(r,4500))]); }catch(e){} }   // wait briefly so the country below is the one from TODAY's connection
+    const d = await sheetsCall({action:"userSync", mobile:S.phone, name:S.name||"", coins:S.coins||0, rp:S.rp||0, code:S.code||"", country:(IPC.cc||window.wdIpCc||S.countryId||""), risk:IPC.risk||"", device:deviceId()});
     if(d && d.ok){
-      if(!d.throttled) usSig = (S.coins||0)+"|"+(S.rp||0)+"|"+(S.name||"");
+      if(!d.throttled) usSig = usSigNow();
       if(d.deviceLimit){ if(!S.banned || !S.devBlocked){ S.banned = true; S.devBlocked = true; saveLocal(); } showBan(); }
       else if(d.banned && !S.banned){ S.banned = true; S.devBlocked = false; saveLocal(); showBan(); }
       else if(!d.banned && S.banned){ S.banned = false; S.devBlocked = false; saveLocal(); hideBan(); }
@@ -2239,9 +2254,7 @@ function claimBonus(){
   if(!bonusIntervalOk() || !bonusInTimeWindow()) return;
   const amt = cfg().dailyBonusRp;
   const grant = ()=>{ if(!bonusIntervalOk()) return; S.rp = (S.rp||0) + amt; S.lastBonus = dailyPeriodKey(); S.lastBonusDayNum = dailyPeriodDayNum(); save(); render(); };
-  const ac = S.adConfig || {}, adsOn = ac.on!==false && ac.rewardedOn!==false;
-  if(cfg().dailyBonusAd===false || !adsOn) return grant();   // admin switched the bonus video (or all ads) off
-  watchAd("After the ad, you get a Daily Bonus of "+amt+" RP", grant);
+  watchAd("After the ad, you get a Daily Bonus of "+amt+" RP", grant);   // a rewarded video is ALWAYS required: no ad (ads off / not loaded) = no bonus
 }
 
 function left(end){ const s = Math.max(0, Math.floor((end-now())/1000)); return s>=3600 ? Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m" : Math.floor(s/60)+"m "+(s%60)+"s"; }
@@ -2336,7 +2349,7 @@ setInterval(()=>{
   if(lbc.lbOn!==false && !lbc.lbServerPayout && !LBP.payBusy && Date.now()>LBP.payAt){
     const sc = lbSched();
     if(S.lbPer===undefined){ S.lbPer = sc.P; ch = true; }          // first run of this version: the RP you have belongs to the running cycle
-    else if(S.lbPer!==sc.P){
+    else if(S.lbPer!==sc.P && !((S.settle||[]).some(o=>o.end<sc.start) && now()-sc.start<600000)){   // tournaments that ended BEFORE the reset pay out into the old cycle first
       if(S.isGuest || !acctOf(S.phone)){ S.rp = 0; S.lbPer = sc.P; S.lbPk = 0; ch = true; }
       else lbRollover(sc);
     }
