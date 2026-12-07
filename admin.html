@@ -635,7 +635,7 @@ function defaultConfig(){ return {
     const t = {}; p.forEach((v,i)=>t[i+1]=v); return t; })(),
   runMins: 2,
   giftLockCoins: 1500,   // gift cards stay blurred + locked until the user has this many coins (0 = never locked)
-  dailyBonusRp: 500, dailyBonusAd: true,   // dailyBonusAd: Claim needs a rewarded video (admin can switch it off)
+  dailyBonusRp: 500, dailyBonusAd: true,   // the Daily Bonus claim always needs a rewarded video (this flag is no longer switchable)
   dailyBonusIntervalDays: 1, // 1=roz, 2=har 2 din mein ek baar, 3=har 3 din mein ek baar, etc.
   dailyBonusTimeEnabled: false, dailyBonusTimeStart: "18:00", dailyBonusTimeEnd: "22:00", // sirf is window mein claim available
   streakRewards: [2000,4000,4500,5000,6000,7500,8500,9000,10000,20000,50000,"$0.10"],
@@ -926,16 +926,18 @@ const FBA = {
     const coins = Math.max(0, Math.min(1e9, Math.floor(Number(b.coins)||0))), rp = Math.max(0, Math.min(1e12, Math.floor(Number(b.rp)||0)));
     const prof = {name:cleanTxt(b.name,40), email:String(FBUSER.email||"").slice(0,100), code:cleanTxt(b.code,12), country:cleanTxt(b.country,4), coins, rp, device:dev, ownerUid:uid};
     let cur; try{ cur = await getDoc("user","users",m); }catch(e){ if(!e.auth) throw e; cur = "DENIED"; }   // doc owned by an older install of this device
+    const vpnFlag = /VPN|PROXY|TOR|DATACENTER/.test(String(b.risk||"")) ? cleanTxt("VPN/PROXY ("+String(b.risk).slice(0,30)+") @"+istTime(Date.now()),80) : "";
     const writes = [];
     if(!dv) writes.push(wUpdate("devices", dev, {mobile:m, ownerUid:uid}, {exists:false}));
     if(cur==="DENIED"){
       writes.push(wUpdate("users", m, prof, {exists:true, mask:Object.keys(prof), now:["seen"]}));
     } else if(!cur){
-      writes.push(wUpdate("users", m, Object.assign({mobile:m, banned:false, flag:""}, prof), {exists:false, now:["first","seen"]}));
+      writes.push(wUpdate("users", m, Object.assign({mobile:m, banned:false, flag:vpnFlag}, prof), {exists:false, now:["first","seen"]}));
     } else {
       const gain = coins - (cur.coins||0);
-      const flag = gain > MAX_COIN_JUMP ? ("COIN JUMP +"+gain+" @"+istTime(Date.now())) : (cur.flag||"");
-      prof.flag = flag;
+      const keep = /^VPN/.test(cur.flag||"") ? "" : (cur.flag||"");          // an old VPN note is replaced by the current check
+      const flag = gain > MAX_COIN_JUMP ? ("COIN JUMP +"+gain+" @"+istTime(Date.now())) : keep;
+      prof.flag = flag || vpnFlag;
       writes.push(wUpdate("users", m, prof, {exists:true, mask:Object.keys(prof), now:["seen"]}));
     }
     try{ await commit("user", writes); }
@@ -1167,6 +1169,14 @@ const FBA = {
     const tk = await countQuery("admin",{from:[{collectionId:"tickets"}], where:fEq("status","Open")});
     return {ok:true, pendCount:pend.length, amt, total, active, openTickets:tk};
   },
+  async adminPulse(){
+    const pend = await countQuery("admin",{from:[{collectionId:"withdrawals"}], where:fEq("status","Pending")});
+    const total = await countQuery("admin",{from:[{collectionId:"users"}]});
+    const since = new Date(Date.now()-86400000).toISOString();
+    const active = await countQuery("admin",{from:[{collectionId:"users"}], where:{fieldFilter:{field:{fieldPath:"seen"}, op:"GREATER_THAN_OR_EQUAL", value:{timestampValue:since}}}});
+    const tk = await countQuery("admin",{from:[{collectionId:"tickets"}], where:fEq("status","Open")});
+    return {ok:true, sig:[pend,total,active,tk].join("|")};
+  },
   async adminAudit(){
     const rows = await runQuery("admin",{from:[{collectionId:"audit"}], orderBy:[{field:{fieldPath:"at"}, direction:"DESCENDING"}], limit:200});
     return {ok:true, items:rows.map(r=>({time:istTime(r.at), admin:r.admin||"", action:r.action||"", target:r.target||"", detail:r.detail||""}))};
@@ -1232,14 +1242,17 @@ const FBA = {
   },
   async adminUsers(b){
     const q = String(b.q||"").replace(/[^\w+ @.\-]/g,"").toLowerCase().trim();
-    const rows = await runQuery("admin",{from:[{collectionId:"users"}], limit:500});
-    const total = await countQuery("admin",{from:[{collectionId:"users"}]});
+    const days = Math.max(0, Math.min(3650, parseInt(b.days,10)||0));
+    const w = days ? {fieldFilter:{field:{fieldPath:"seen"}, op:"GREATER_THAN_OR_EQUAL", value:{timestampValue:new Date(Date.now()-days*86400000).toISOString()}}} : null;
+    const rows = await runQuery("admin",Object.assign({from:[{collectionId:"users"}], limit:500}, w ? {where:w, orderBy:[{field:{fieldPath:"seen"}, direction:"DESCENDING"}]} : {}));
+    const total = w ? await countQuery("admin",{from:[{collectionId:"users"}], where:w}) : await countQuery("admin",{from:[{collectionId:"users"}]});
+    const all = w ? await countQuery("admin",{from:[{collectionId:"users"}]}) : total;
     const bans = new Set((await runQuery("admin",{from:[{collectionId:"bans"}], limit:1000}).catch(()=>[])).map(x=>String(x.mobile||"")));
     const items = rows.filter(u=>!q || String(u.mobile).toLowerCase().indexOf(q)>=0 || String(u.email||"").toLowerCase().indexOf(q)>=0 || String(u.name||"").toLowerCase().indexOf(q)>=0)
       .sort((a,b)=>String(b.seen).localeCompare(String(a.seen)))
       .map(u=>({mobile:u.mobile, email:u.email||"", name:u.name||"", coins:String(u.coins||0), rp:String(u.rp||0), code:u.code||"", country:u.country||"", banned:bans.has(u.mobile)||u.banned===true,
         first:istTime(u.first), seen:istTime(u.seen), device:String(u.device||"").substring(0,8), flag:u.flag||""}));
-    return {ok:true, items, total, bans:Array.from(bans)};
+    return {ok:true, items, total, all, bans:Array.from(bans)};
   },
   /* ---------- Gift card stock (admin only; codes never reach normal users) ---------- */
   async adminGcList(){
@@ -1303,7 +1316,7 @@ const FBA = {
     return {ok:true};
   }
 };
-const FB_ADMIN = new Set(["adminSummary","adminAudit","adminAdjust","adminBroadcast","adminTickets","adminTicketReply","adminReport","adminLogin","adminConfigGet","adminConfigSet","adminUnitySet","adminPayoutSet","adminList","adminSet","adminHide","adminUsers","adminBan","adminGcList","adminGcAdd","adminGcDel","adminGcAssign"]);
+const FB_ADMIN = new Set(["adminSummary","adminPulse","adminAudit","adminAdjust","adminBroadcast","adminTickets","adminTicketReply","adminReport","adminLogin","adminConfigGet","adminConfigSet","adminUnitySet","adminPayoutSet","adminList","adminSet","adminHide","adminUsers","adminBan","adminGcList","adminGcAdd","adminGcDel","adminGcAssign"]);
 async function sheetsCall(body){   // legacy name kept: now talks to Firestore
   const f = FBA[body && body.action];
   if(!FB_READY) return {ok:false, error:"Firebase config set nahi hai"};
@@ -2204,8 +2217,7 @@ function claimBonus(){
   if(!bonusIntervalOk() || !bonusInTimeWindow()) return;
   const amt = cfg().dailyBonusRp;
   const grant = ()=>{ if(!bonusIntervalOk()) return; S.rp = (S.rp||0) + amt; S.lastBonus = dailyPeriodKey(); S.lastBonusDayNum = dailyPeriodDayNum(); save(); render(); };
-  const ac = S.adConfig || {}, adsOn = ac.on!==false && ac.rewardedOn!==false;
-  if(cfg().dailyBonusAd===false || !adsOn) return grant();   // admin switched the bonus video (or all ads) off
+  // a rewarded video is ALWAYS required: no ad (ads off / not loaded) = no bonus
   watchAd("Ad khatam hote hi Daily Bonus "+amt+" RP mil jayega", grant);
 }
 
@@ -4100,7 +4112,7 @@ function sp(o,p,v){
 }
 const A = {sum:null, tk:{filter:"Open", items:[], loaded:false}, au:{items:[], loaded:false}, open:false, tok:"", doc:null, dirty:false, tab:"wd", saving:false, loading:false,
   wd:{filter:"Pending", method:"all", items:[], counts:{}, loaded:false},
-  us:{q:"", items:[], total:0, loaded:false}, cq:"", hiddenAt:0, msg:"",
+  us:{q:"", items:[], total:0, all:0, days:7, loaded:false}, cq:"", hiddenAt:0, msg:"",
   payout:{auto:false, providers:[], merchantId:"", webhookUrl:""}, sent:{}};
 const PAYOUT_LIST = [["custom","Custom backend (gift card API / webhook)"]];
 try{ A.sent = JSON.parse(localStorage.getItem("adm_sent")||"{}") || {}; }catch(e){ A.sent = {}; }
@@ -4277,8 +4289,8 @@ async function loadTk(){ try{ const d = await call("adminTickets",{filter:A.tk.f
 async function loadAud(){ try{ const d = await call("adminAudit",{}); if(d.ok){ A.au.items = d.items; A.au.loaded = true; draw(); } }catch(e){} }
 async function loadUsers(){
   try{
-    const d = await call("adminUsers", {q:A.us.q});
-    if(d.ok){ A.us.items = d.items || []; A.us.total = d.total || 0; A.us.loaded = true; }
+    const d = await call("adminUsers", {q:A.us.q, days:A.us.days});
+    if(d.ok){ A.us.items = d.items || []; A.us.total = d.total || 0; A.us.all = d.all || 0; A.us.loaded = true; }
     else flash(d.error || "Load error");
   }catch(e){ if(e.message !== "auth") flash("Network error"); }
   draw();
@@ -4457,7 +4469,7 @@ function tBonus(){
   const c = A.doc.config;
   return `<h3>4️⃣ Daily Bonus</h3>
   ${inp("Daily Bonus (RP)","config.dailyBonusRp","n",{w:100})}
-  ${tg("📺 Claim par Rewarded Video (OFF = bina ad ke bonus)","config.dailyBonusAd","1")}
+  <div class="mut" style="margin:6px 0">📺 Daily Bonus claim par rewarded video <b>hamesha zaroori</b> hai (ad na chale to bonus nahi milta).</div>
   ${sel("Bonus Video Frequency","config.dailyBonusIntervalDays",[1,2,3,4,5,6,7].map(n=>[n,n===1?"Har Din":`Har ${n} din`]),"i")}
   ${tg("Timing Window (sirf is time par video)","config.dailyBonusTimeEnabled","0")}
   ${c.dailyBonusTimeEnabled?`${inp("Start","config.dailyBonusTimeStart","t",{type:"time"})}${inp("End","config.dailyBonusTimeEnd","t",{type:"time"})}`:""}
@@ -4615,8 +4627,29 @@ function sumCards(){
   const x = A.sum, c = (t,v,col) => `<div style="flex:1 1 46%;background:var(--card);border-radius:12px;padding:8px 10px;min-width:120px"><div class="k" style="font-size:11px">${t}</div><div style="font-size:17px;font-weight:800;${col?`color:${col}`:""}">${v}</div></div>`;
   if(!x) return `<div class="mut" style="padding:4px 2px">Summary load ho rahi hai...</div>`;
   const amt = Object.keys(x.amt).length ? Object.keys(x.amt).map(k=>`${sym(k)}${Number(x.amt[k]).toLocaleString("en-IN",{maximumFractionDigits:2})}`).join(" + ") : "0";
-  return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${c("⏳ Pending Withdrawals",x.pendCount,x.pendCount?"#ffb020":"")}${c("💰 Pending Amount",amt,"#ffb020")}${c("🟢 Active Users (24h)",x.active)}${c("👥 Total Users",x.total)}${x.openTickets?c("🆘 Open Tickets",x.openTickets,"#ff6b61"):""}<button class="b s sm" data-a="sumload" style="flex:0 0 auto">↻</button></div>`;
+  return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${c("⏳ Pending Withdrawals",x.pendCount,x.pendCount?"#ffb020":"")}${c("💰 Pending Amount",amt,"#ffb020")}${c("🟢 Active Users (24h)",x.active)}${c("👥 Total Users",x.total)}${x.openTickets?c("🆘 Open Tickets",x.openTickets,"#ff6b61"):""}<button class="b s sm" data-a="sumload" style="flex:0 0 auto">↻</button><select data-a2="arf" style="flex:0 0 auto;width:auto;margin:0" title="Auto refresh">${[[0,"Auto: OFF"],[5,"🔴 Live 5s"],[10,"🔴 Live 10s"],[30,"🔴 Live 30s"],[60,"🔴 Live 60s"]].map(([v,l])=>`<option value="${v}" ${ARF.iv===v?"selected":""}>${l}</option>`).join("")}</select></div>`;
 }
+let ARF = {iv:10, sig:"", at:0, last:0, busy:false};
+try{ const v = localStorage.getItem("adm_arf"); if(v!==null) ARF.iv = Math.max(0, parseInt(v,10)||0); }catch(e){}
+async function arfTick(){
+  if(ARF.iv<=0 || ARF.busy || !A.open || !A.tok || document.hidden || A.loading || A.saving) return;
+  const ae = document.activeElement; if(ae && $adm.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;   // never redraw while you are typing
+  ARF.busy = true;
+  try{
+    const p = await sheetsCall({action:"adminPulse", token:A.tok});
+    if(p && p.ok){
+      const changed = p.sig !== ARF.sig, stale = Date.now()-ARF.at > 60000;
+      ARF.sig = p.sig;
+      if(changed || stale){
+        ARF.at = Date.now();
+        try{ const s = await sheetsCall({action:"adminSummary", token:A.tok}); if(s && s.ok) A.sum = s; }catch(e){}
+        if(A.tab==="wd") await loadWd(true); else if(A.tab==="users"){ await loadUsers(); return; } else if(A.tab==="sup"){ await loadTk(); return; }
+        const a2 = document.activeElement; if(!(a2 && $adm.contains(a2) && /^(INPUT|TEXTAREA|SELECT)$/.test(a2.tagName))) draw();
+      }
+    }
+  }catch(e){} finally { ARF.busy = false; }
+}
+setInterval(()=>{ if(Date.now()-ARF.last >= Math.max(3,ARF.iv)*1000){ ARF.last = Date.now(); arfTick(); } }, 1000);
 async function loadSummary(){
   try{ const d = await call("adminSummary", {}); if(d.ok){ A.sum = d; draw(); } }catch(e){}
 }
@@ -4697,7 +4730,7 @@ function userCard(x){
   return `<div class="card2"><div class="ar"><b>${E(x.name||"-")}</b><span style="font-weight:700;text-align:right">${ctryTag(x.country)}</span></div>
     <div class="g2"><div><div class="k">Gmail</div><div class="v">${E(x.email||"-")}</div></div><div><div class="k">Referral</div><div class="v">${E(x.code)}</div></div>
     <div><div class="k">Coins</div><div class="v">${E(x.coins)}</div></div><div><div class="k">RP</div><div class="v">${E(x.rp)}</div></div>
-    <div><div class="k">Device</div><div class="v" style="font-size:12px">${E(x.device||"-")}</div></div>${x.flag?`<div style="grid-column:1/-1;color:#ffb020;font-size:12px">🚩 ${E(x.flag)}</div>`:""}<div><div class="k">First seen</div><div class="v" style="font-size:12px">${E(x.first)}</div></div><div><div class="k">Last seen</div><div class="v" style="font-size:12px">${E(x.last||"-")}</div></div></div>
+    <div><div class="k">Device</div><div class="v" style="font-size:12px">${E(x.device||"-")}</div></div>${x.flag?`<div style="grid-column:1/-1;color:#ffb020;font-size:12px">🚩 ${E(x.flag)}</div>`:""}<div><div class="k">First seen</div><div class="v" style="font-size:12px">${E(x.first)}</div></div><div><div class="k">Last seen</div><div class="v" style="font-size:12px">${E(x.seen||"-")}</div></div></div>
     <div class="ar" style="gap:4px;margin-top:6px"><input class="adjA" placeholder="coins" inputmode="numeric" style="margin:0;width:80px"><input class="adjR" placeholder="Reason (zaroori)" style="margin:0;flex:1"></div>
     <div class="ar" style="justify-content:flex-start;gap:6px"><button class="b g sm" data-a="adj" data-m="${E(x.mobile)}" data-s="1">＋ Credit</button><button class="b s sm" data-a="adj" data-m="${E(x.mobile)}" data-s="-1">－ Debit</button>
     <button class="b ${x.banned?"g":"bad"} sm" data-a="ban" data-m="${E(x.mobile)}" data-b="${x.banned?0:1}">${x.banned?"Unban karo":"🚫 Ban karo"}</button></div></div>`;
@@ -4707,7 +4740,8 @@ function tUsers(){
   const list = !u.loaded ? `<div class="mut">Loading...</div>` : (u.items.length ? u.items.map(userCard).join("") : `<div class="mut">Koi user nahi.</div>`);
   return `<h3>👥 Users (Database)</h3>
   <div class="ar"><input id="uq" data-a2="uq" placeholder="Naam ya number search" value="${E(u.q)}" style="margin:0"><button class="b sm" data-a="usearch">Search</button></div>
-  <div class="mut" style="margin:6px 0">Total synced users: ${u.total}. Coins/RP user ke app se aaye hain (sirf dekhne ke liye — payout hamesha withdrawal request se hota hai).</div>
+  <div class="ar"><span class="mut">Sirf active users dikhao</span><select data-a2="udays">${[[1,"Last 24 ghante"],[3,"Last 3 din"],[7,"Last 7 din"],[14,"Last 14 din"],[30,"Last 30 din"],[0,"Sab (purane bhi)"]].map(([v,l])=>`<option value="${v}" ${u.days===v?"selected":""}>${l}</option>`).join("")}</select></div>
+  <div class="mut" style="margin:6px 0">Dikh rahe: <b>${u.total}</b> active users${u.days?` (last ${u.days} din mein app khola)`:""} • Total synced: ${u.all||u.total}. Uninstall seedha pata nahi chalta — jo user ne itne din app nahi khola use hide kiya gaya hai. Coins/RP user ke app se aaye hain (sirf dekhne ke liye — payout hamesha withdrawal request se hota hai).</div>
   ${list}
   <div class="mut" style="margin:14px 0 4px">Number se seedha ban:</div>
   <div class="ar"><input id="banNum" placeholder="Gmail ya user ID" style="margin:0"><button class="b bad sm" data-a="banNum">Ban</button></div>`;
@@ -4780,6 +4814,8 @@ $adm.addEventListener("change", e=>{
   const d = e.target.dataset || {};
   if(d.a2 === "pos"){ const o = A.doc.config.gamesOrder2, g = d.g, i = o.indexOf(g); o.splice(i,1); o.splice(parseInt(e.target.value,10),0,g); markDirty(); draw(); return; }
   if(d.a2 === "repMonth"){ A.repMonth = e.target.value; return; }
+  if(d.a2 === "udays"){ A.us.days = parseInt(e.target.value,10) || 0; loadUsers(); return; }
+  if(d.a2 === "arf"){ ARF.iv = parseInt(e.target.value,10) || 0; try{ localStorage.setItem("adm_arf", String(ARF.iv)); }catch(x){} draw(); return; }
   if(d.a2 === "rp"){ A.rp[d.k] = e.target.value; return; }
   onField(e, true);
 });
