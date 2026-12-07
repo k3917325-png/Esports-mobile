@@ -612,6 +612,7 @@ function defaultConfig(){ return {
   lbResetHour: 5,
   lbResetMode: "daily", lbResetDays: [0,1,2,3,4,5,6], lbResetIntervalDays: 1, // mode: "daily" (har din), "days" (sirf selected weekdays par; 0=Sun...6=Sat), ya "interval" (har N din mein ek baar)
   lbTopN: 100000,
+  lbResetAnchor: "2026-12-01",   // first day (IST) of the repeating cycle for "every N days" mode - the same for every player
   lbGateOn: true, lbGateRP: 1000000, lbGateRanks: 3,   // top ranks 1..lbGateRanks are only given to players with at least lbGateRP RP (admin can turn it off / change it)
   lbPrizeRanges: [{f:1,t:1,c:13500},{f:2,t:2,c:6750},{f:3,t:3,c:4500},{f:4,t:5,c:2625},{f:6,t:10,c:1800},{f:11,t:20,c:1125},{f:21,t:35,c:900},{f:36,t:50,c:750}],
   tourPrizeRanges: [{f:1,t:1,c:3000},{f:2,t:2,c:2500},{f:3,t:3,c:2000},{f:4,t:4,c:1000},{f:5,t:5,c:950},{f:6,t:6,c:800},{f:7,t:7,c:750},{f:8,t:8,c:700},{f:9,t:9,c:650},{f:10,t:10,c:500},{f:11,t:20,c:350},{f:21,t:30,c:200},{f:31,t:40,c:100},{f:41,t:50,c:65}],   // Winning Report RP prize per rank (admin editable)
@@ -4400,7 +4401,7 @@ function tLb(){
   <div class="ar"><span class="mut">Reset Frequency</span><select data-p="config.lbResetMode" data-t="t" data-rr="1">
     <option value="daily" ${mode==="daily"?"selected":""}>Daily (har din)</option><option value="days" ${mode==="days"?"selected":""}>Specific Days</option><option value="interval" ${mode==="interval"?"selected":""}>Har N din baad (1 / 2 / 5 din...)</option></select></div>
   ${mode==="days"?days("Reset in din par hoga","config.lbResetDays"):""}
-  ${mode==="interval"?sel("Reset har kitne din baad","config.lbResetIntervalDays",ivOpts,"i"):""}
+  ${mode==="interval"?sel("Reset har kitne din baad","config.lbResetIntervalDays",ivOpts,"i")+inp("Cycle shuru hone ki date (IST, YYYY-MM-DD)","config.lbResetAnchor","t",{w:140}):""}
   ${inp("🏆 Leaderboard list size (Top N players dikhenge)","config.lbTopN","i",{w:110})}
   <div class="mut" style="margin:4px 0 8px">Abhi: user ko <b>Top ${(parseInt(c.lbTopN,10)||100000).toLocaleString("en-IN")}</b> list dikhegi (100-100 karke "Aur dikhao"). Prize sirf neeche di gayi ranks ko milta hai.</div>
   <div class="card2" style="margin:10px 0"><b>🔒 Top Ranks RP Gate</b>
