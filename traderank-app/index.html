@@ -502,6 +502,7 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
     <input id="gPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
     <div id="gErr" class="ferr"></div>
     <div class="arow"><button class="abtn pr" onclick="authGo('login','g')">Login</button><button class="abtn" onclick="authGo('signup','g')">Sign up</button></div>
+    <button class="alink" onclick="forgotPw('g')">Forgot password?</button>
     <span class="gsub" id="gNote"></span>
   </div>
 </div>
@@ -531,6 +532,7 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
     <input id="aPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
     <div id="authErr"></div>
     <div class="arow"><button class="abtn pr" onclick="authGo('login')">Login</button><button class="abtn" onclick="authGo('signup')">Sign up</button></div>
+    <button class="alink" onclick="forgotPw('a')">Forgot password?</button>
     <button class="alink" onclick="closeAuth()">Cancel</button>
   </div>
 </div>
@@ -1609,10 +1611,18 @@ function authMsg(e,mode){
     'missing-password':'Please enter your password.','missing-email':'Please enter your email.'};
   return M[c]||(c||(e&&e.message)||'Something went wrong. Please try again.');
 }
+async function forgotPw(p){
+  const email=$(p+'Email').value.trim(),err=p==='a'?$('authErr'):$(p+'Err');
+  err.style.color='';err.textContent='';
+  if(!email){err.textContent='Enter your email above first, then tap Forgot password.';return}
+  if(!fbOn()||!fbReady()){err.textContent='Still connecting. Please try again in a moment.';return}
+  try{await FB.reset(email);err.style.color='#4ade80';err.textContent='Password reset email sent. Check your inbox (and Spam), then log in with the new password.'}
+  catch(e){const c=((e&&e.code)||'').replace('auth/','');err.textContent=c==='invalid-email'?'Please enter a valid email address.':c==='too-many-requests'?'Too many attempts. Please wait a few minutes.':c==='network-request-failed'?'Network problem. Check your internet and try again.':'Could not send the reset email. Please try again.'}
+}
 async function authGo(mode,p){
   p=p||'a';
   const name=$(p+'Name').value.trim(),email=$(p+'Email').value.trim(),pw=$(p+'Pw').value,err=p==='a'?$('authErr'):$(p+'Err');
-  err.textContent='';
+  err.style.color='';err.textContent='';
   if(!fbOn()){err.textContent='Firebase config is not set (see FIREBASE_CONFIG at the top of the file).';return}
   if(!fbReady()){err.textContent='Still connecting, or the internet/Firebase is blocked. Please try again in a moment.';return}
   try{
@@ -2235,6 +2245,7 @@ async function initFB(){
         await Fs.setDoc(Fs.doc(db,'players',c.user.uid),{name,pnl:0,trades:0,wins:0,t:Fs.serverTimestamp(),joined:Fs.serverTimestamp()});
       },
       async login(email,pw){await Au.signInWithEmailAndPassword(auth,email,pw)},
+      async reset(email){await Au.sendPasswordResetEmail(auth,email)},
       async logout(){await Au.signOut(auth)},
       async load(){const u=auth.currentUser;if(!u)return null;const s=await T(Fs.getDoc(Fs.doc(db,'players',u.uid)));
         if(s.exists()&&u.displayName){try{const k=this.nameKey(u.displayName);if(k.length>=3){const r=Fs.doc(db,'usernames',k),x=await T(Fs.getDoc(r));if(!x.exists())await Fs.setDoc(r,{uid:u.uid,name:u.displayName})}}catch(_){}}   // purane users ka naam bhi reserve
