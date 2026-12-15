@@ -465,11 +465,11 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
     </div>
 
     <div id="sheet">
-      <div class="sh"><b>Positions</b><button class="ghost" id="closeAll">Close all trade</button><button class="ghost" id="sheetClose">✕</button></div>
+      <div class="sh"><b>Positions</b><button class="ghost" id="closeAll">Close all trades</button><button class="ghost" id="sheetClose">✕</button></div>
       <div id="posList"></div>
       <h3>HISTORY</h3>
       <div id="hist"></div>
-      <div class="note">Sirf practice simulator: price random-walk se bana hai, real market data nahi hai.</div>
+      <div class="note">Practice simulator only: prices are randomly generated, not real market data.</div>
     </div>
   </div>
 
@@ -482,13 +482,13 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
   <div id="toolHint"></div>
 
   <div id="wl">
-    <div class="wh"><b style="font-size:16px">Watchlist</b><button class="ghost" id="wlClose">✕ Band</button></div>
+    <div class="wh"><b style="font-size:16px">Watchlist</b><button class="ghost" id="wlClose">✕ Close</button></div>
     <div class="wt" id="wlTabs">
       <button class="ghost on" data-g="crypto">Crypto</button>
       <button class="ghost" data-g="fx">Forex &amp; Gold</button>
     </div>
     <div id="wlList"></div>
-    <div class="note">Demo prices (simulated). Kisi symbol par tap karo, uska chart khul jayega.</div>
+    <div class="note">Demo prices (simulated). Tap a symbol to open its chart.</div>
   </div>
 </div>
 
@@ -496,10 +496,10 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
   <div class="gbox">
     <div style="font-size:44px">📈</div>
     <b style="font-size:26px;letter-spacing:.5px">TradeRank</b>
-    <span class="gsub">Aage badhne ke liye login ya sign up karo</span>
-    <input id="gName" placeholder="Username (sirf Sign up ke liye)" maxlength="20" autocomplete="username">
+    <span class="gsub">Log in or sign up to continue</span>
+    <input id="gName" placeholder="Username (sign up only)" maxlength="20" autocomplete="username">
     <input id="gEmail" type="email" placeholder="Email" autocomplete="email">
-    <input id="gPw" type="password" placeholder="Password (6+ akshar)" autocomplete="current-password">
+    <input id="gPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
     <div id="gErr" class="ferr"></div>
     <div class="arow"><button class="abtn pr" onclick="authGo('login','g')">Login</button><button class="abtn" onclick="authGo('signup','g')">Sign up</button></div>
     <span class="gsub" id="gNote"></span>
@@ -509,26 +509,26 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
 <div id="off">
   <div class="offbox">
     <div style="font-size:56px">📡</div>
-    <b style="font-size:22px">Internet nahi hai</b>
-    <span class="gsub">TradeRank chalane ke liye internet zaroori hai. WiFi ya mobile data on karke dobara try karo.</span>
-    <button class="abtn pr" id="offRetry" style="width:100%;margin-top:6px">🔄 Dobara try karo</button>
+    <b style="font-size:22px">No internet connection</b>
+    <span class="gsub">TradeRank needs an internet connection. Turn on Wi-Fi or mobile data and try again.</span>
+    <button class="abtn pr" id="offRetry" style="width:100%;margin-top:6px">🔄 Try again</button>
   </div>
 </div>
 <div id="adSim">
   <div class="abox">
-    <b>🎬 Test Ad (nakli)</b>
-    <span class="gsub">Asli ad ki jagah simulation chal raha hai</span>
+    <b>🎬 Test Ad (fake)</b>
+    <span class="gsub">A simulated ad is playing instead of a real one</span>
     <div id="adCnt" style="font-size:44px;font-weight:700;text-align:center">5</div>
-    <button class="abtn" id="adClose">✕ Band karo</button>
+    <button class="abtn" id="adClose">✕ Close</button>
   </div>
 </div>
 
 <div id="auth">
   <div class="abox">
     <b style="font-size:18px">👤 Login / Sign up</b>
-    <input id="aName" placeholder="Username (sirf Sign up ke liye)" maxlength="20" autocomplete="username">
+    <input id="aName" placeholder="Username (sign up only)" maxlength="20" autocomplete="username">
     <input id="aEmail" type="email" placeholder="Email" autocomplete="email">
-    <input id="aPw" type="password" placeholder="Password (6+ akshar)" autocomplete="current-password">
+    <input id="aPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
     <div id="authErr"></div>
     <div class="arow"><button class="abtn pr" onclick="authGo('login')">Login</button><button class="abtn" onclick="authGo('signup')">Sign up</button></div>
     <button class="alink" onclick="closeAuth()">Cancel</button>
@@ -607,7 +607,7 @@ $('lots').addEventListener('input',render);
 
 /* ---- symbol ---- */
 function setSym(s){
-  if(pos.length){alert('Pehle open positions band karo, phir symbol badlo.');return}
+  if(pos.length){alert('Close your open positions first, then switch symbols.');return}
   sym=s;S=CFG[s];mid=S.p;$('lots').value=S.lots.toFixed(2);
   $('symBtn').textContent=S.code;
   seedCandles();
@@ -626,7 +626,7 @@ function renderWL(){
 }
 window.pickSym=k=>{
   if(k!==sym){
-    if(pos.length){alert('Pehle open positions band karo, phir symbol badlo.');return}
+    if(pos.length){alert('Close your open positions first, then switch symbols.');return}
     setSym(k);
   }
   goChart();
@@ -650,10 +650,10 @@ const tradeLimit=()=>Math.max(1,Math.round(+appCfg.dailyTradeLimit||100));
 const maxOpen=()=>Math.max(1,Math.round(+appCfg.maxOpenPos||3));
 function openPos(side,price){
   const l=lots(),need=needMargin(l);
-  if(pos.length>=maxOpen()){toast('Ek saath sirf '+maxOpen()+' trade open ho sakte hain. Pehle koi trade band karo.');return false}
-  if(tradesToday()>=tradeLimit()){toast('Aaj ki limit poori: din mein sirf '+tradeLimit()+' trade. Kal dobara aao.');return false}
-  if(bal<=0.5&&!pos.length){toast('Balance $0 hai. Portfolio mein ad dekho aur $'+Math.max(1,+appCfg.rewardAmount||1000)+' pao.');goHome('port');return false}
-  if(need>freeMargin()){const m=maxLots();toast(m>=0.01?'Margin kam hai. Is balance par max '+m.toFixed(2)+' lot.':'Free margin nahi bachi. Positions band karo ya ad dekho.');return false}
+  if(pos.length>=maxOpen()){toast('You can only have '+maxOpen()+' open trades at once. Close one first.');return false}
+  if(tradesToday()>=tradeLimit()){toast('Daily limit reached: '+tradeLimit()+' trades per day. Come back tomorrow.');return false}
+  if(bal<=0.5&&!pos.length){toast('Balance is $0. Watch an ad in Portfolio to earn $'+Math.max(1,+appCfg.rewardAmount||1000)+'.');goHome('port');return false}
+  if(need>freeMargin()){const m=maxLots();toast(m>=0.01?'Not enough margin. Max at this balance: '+m.toFixed(2)+' lot.':'No free margin left. Close positions or watch an ad.');return false}
   const t=todayStr();if(acct.tDay!==t){acct.tDay=t;acct.tCnt=0}acct.tCnt++;lsSave();
   pos.push({id:idn++,side,lots:l,entry:price,mg:need,sl:null,tp:null,sym,t0:Date.now()});posSig='';return true
 }
@@ -687,10 +687,10 @@ window.dThm=t=>{DISP.blk=t==='blk';DISP.wht=t==='wht';dispApply();dispDraw()};
 function dispDraw(){
   const m=$('dispm');if(!m)return;
   m.innerHTML=`<div class="pecard"><div class="peh"><b>🎨 Display</b><button class="pex" onclick="dClose()">✕</button></div>
-  <div class="dsec"><div class="dlab"><span>☀️ Brightness</span><b id="dbv">${DISP.b}%</b></div><input id="dbr" type="range" min="30" max="100" step="1" value="${DISP.b}" oninput="dBri(this.value)"><div class="dhint">App ki roshni kam karo (phone ki brightness alag se bhi badal sakte ho).</div></div>
+  <div class="dsec"><div class="dlab"><span>☀️ Brightness</span><b id="dbv">${DISP.b}%</b></div><input id="dbr" type="range" min="30" max="100" step="1" value="${DISP.b}" oninput="dBri(this.value)"><div class="dhint">Dim the app (you can also adjust your phone's brightness separately).</div></div>
   <div class="dsec"><div class="dlab"><span>🌑 Theme</span></div>
     <div class="dthm"><button class="${!DISP.blk&&!DISP.wht?'on':''}" onclick="dThm('def')"><i style="background:linear-gradient(135deg,#2a0f78,#07051a)"></i>Purple</button><button class="${DISP.blk&&!DISP.wht?'on':''}" onclick="dThm('blk')"><i style="background:#000;border:1px solid #444"></i>Black</button><button class="${DISP.wht?'on':''}" onclick="dThm('wht')"><i style="background:#fff;border:1px solid #cfd3e6"></i>White</button></div>
-    <div class="dhint">Black: poora kala (AMOLED), battery bachata hai. White: din ki roshni mein saaf dikhta hai (chart bhi safed).</div></div>
+    <div class="dhint">Black: pure black (AMOLED), saves battery. White: easier to read in daylight (chart turns white too).</div></div>
   <button class="pbtn" style="margin-top:6px" onclick="DISP={b:100,blk:false,wht:false};dispApply();dispDraw()">↺ Reset</button></div>`;
 }
 let hFilt='all';
@@ -703,9 +703,9 @@ function histDraw(){
   const L=all.filter(x=>hFilt==='all'||(hFilt==='win'?x.pl>0:x.pl<=0));
   m.innerHTML=`<div class="pecard"><div class="peh"><b>📜 Trade History</b><button class="pex" onclick="hClose()">✕</button></div>
   <div class="hsum"><div><span>Trades</span><b>${all.length}</b></div><div><span>Win rate</span><b>${all.length?Math.round(w/all.length*100):0}%</b></div><div><span>Net P&amp;L</span><b class="${tot>=0?'pos':'neg'}">${sgn(Math.round(tot*100)/100)}</b></div></div>
-  <div class="hfl"><button class="${hFilt==='all'?'on':''}" onclick="hSet('all')">Sab</button><button class="${hFilt==='win'?'on':''}" onclick="hSet('win')">Profit</button><button class="${hFilt==='loss'?'on':''}" onclick="hSet('loss')">Loss</button></div>
-  <div class="thl">${L.length?L.map(x=>`<div class="thr"><div class="thh"><b class="${x.side==='B'?'pos':'neg'}">${x.side==='B'?'BUY':'SELL'} ${esc(x.sym||'')} <small>${(+x.lots).toFixed(2)} lot</small></b><b class="${x.pl>=0?'pos':'neg'}">${x.pl>=0?'+':'-'}${money(Math.abs(x.pl))}</b></div><div class="thd">${px(x.entry)} → ${px(x.exit)} • ${esc(x.why||'')}</div><div class="thd">${x.t0?hfmt(x.t0)+' → ':''}${hfmt(x.t)}</div></div>`).join(''):'<div class="hemp">Abhi koi trade nahi.</div>'}</div>
-  <div class="hnote">⏳ History ${histDays()} din (${Math.round(histDays()/30*10)/10} mahine) tak rehti hai, uske baad purani trades apne aap hat jaati hain.</div></div>`;
+  <div class="hfl"><button class="${hFilt==='all'?'on':''}" onclick="hSet('all')">All</button><button class="${hFilt==='win'?'on':''}" onclick="hSet('win')">Profit</button><button class="${hFilt==='loss'?'on':''}" onclick="hSet('loss')">Loss</button></div>
+  <div class="thl">${L.length?L.map(x=>`<div class="thr"><div class="thh"><b class="${x.side==='B'?'pos':'neg'}">${x.side==='B'?'BUY':'SELL'} ${esc(x.sym||'')} <small>${(+x.lots).toFixed(2)} lot</small></b><b class="${x.pl>=0?'pos':'neg'}">${x.pl>=0?'+':'-'}${money(Math.abs(x.pl))}</b></div><div class="thd">${px(x.entry)} → ${px(x.exit)} • ${esc(x.why||'')}</div><div class="thd">${x.t0?hfmt(x.t0)+' → ':''}${hfmt(x.t)}</div></div>`).join(''):'<div class="hemp">No trades yet.</div>'}</div>
+  <div class="hnote">⏳ History is kept for ${histDays()} days (${Math.round(histDays()/30*10)/10} months), then older trades are removed automatically.</div></div>`;
 }
 function closePos(p,price,why){
   const pl=(p.side==='B'?price-p.entry:p.entry-price)*p.lots*S.cs;
@@ -734,7 +734,7 @@ window.setLvl=(id,k,v)=>{
   const b=p.side==='B',ref=b?bid():ask();
   const bad=b?(k==='sl'?n>=ref:n<=ref):(k==='sl'?n<=ref:n>=ref);
   if(bad){
-    alert((b?'BUY':'SELL')+' ka '+k.toUpperCase()+' current price ('+px(ref)+') se '+((b?k==='sl':k==='tp')?'neeche':'upar')+' hona chahiye.');
+    alert((b?'BUY':'SELL')+' '+k.toUpperCase()+' must be '+((b?k==='sl':k==='tp')?'below':'above')+' the current price ('+px(ref)+').');
     posSig='';renderPos();return;
   }
   p[k]=n;drawChart();
@@ -945,7 +945,7 @@ function setFields(d){
 window.openSet=()=>{
   if(!sel)return;const d=sel,pos=d.type==='long'||d.type==='short',el=$('dset');
   const f=setFields(d);
-  el.innerHTML=`<h4>${TNAME[d.type]||''} settings <button onclick="closeSet()">Done</button></h4><div class="gr">`+f.map(([k,n,v])=>k==='lw'?`<label>${n}<select oninput="setVal('lw',this.value)">${[1,1.6,2.5,3.5,5].map(x=>`<option value="${x}" ${x===(d.lw||1.6)?'selected':''}>${x}</option>`).join('')}</select></label>`:`<label>${n}<input id="sf_${k}" type="number" step="any" inputmode="decimal" value="${v}" oninput="setVal('${k}',this.value)"></label>`).join('')+`</div>`+(pos?`<div class="note">Entry badalne par TP/SL saath hi khisakte hain. R/R likhne par TP apne aap set hota hai. Amount = lots × price farak.</div>`:'');
+  el.innerHTML=`<h4>${TNAME[d.type]||''} settings <button onclick="closeSet()">Done</button></h4><div class="gr">`+f.map(([k,n,v])=>k==='lw'?`<label>${n}<select oninput="setVal('lw',this.value)">${[1,1.6,2.5,3.5,5].map(x=>`<option value="${x}" ${x===(d.lw||1.6)?'selected':''}>${x}</option>`).join('')}</select></label>`:`<label>${n}<input id="sf_${k}" type="number" step="any" inputmode="decimal" value="${v}" oninput="setVal('${k}',this.value)"></label>`).join('')+`</div>`+(pos?`<div class="note">Changing Entry moves TP/SL with it. Typing an R/R sets TP automatically. Amount = lots × price difference.</div>`:'');
   el.classList.add('on');
 };
 window.closeSet=()=>{$('dset').classList.remove('on')};
@@ -1037,14 +1037,14 @@ function drawShape(g,d,w){
 }
 function showHint(k){
   const h=$('toolHint');if(!k){h.style.display='none';return}
-  h.textContent=TNAME[k]+(k==='elliott'?': 6 point (0-5) ek ek karke tap karo'+(multi?' ('+multi.pts.length+'/6)':''):(k==='long'||k==='short')?': chart par ek tap karo (ya kheencho)':': ungli kheencho')+'   ✕ '+(k==='elliott'?'done/cancel':'cancel');h.style.display='block';
+  h.textContent=TNAME[k]+(k==='elliott'?': tap 6 points (0-5), one by one'+(multi?' ('+multi.pts.length+'/6)':''):(k==='long'||k==='short')?': tap the chart (or drag)':': drag your finger')+'   ✕ '+(k==='elliott'?'done/cancel':'cancel');h.style.display='block';
 }
 function endTool(){tool=null;drawing=null;multi=null;showHint(null);try{renderTools()}catch(_){}}
 function renderTools(){
   $('toolGrid').innerHTML=TOOLS.map(([k,ic,n])=>`<button class="ib1 ${tool===k?'act':''}" title="${n}" onclick="pickTool('${k}')">${ic}</button>`).join('');
 }
 window.setDcol=(c,keep)=>{dcol=c;try{localStorage.setItem('ts_dcol',c)}catch(_){}if(!keep)renderTools()};
-window.recolorLast=()=>{const a=DR[dkey()];if(a&&a.length){a[a.length-1].col=dcol;drawChart()}else toast('Is chart par abhi koi drawing nahi hai')};
+window.recolorLast=()=>{const a=DR[dkey()];if(a&&a.length){a[a.length-1].col=dcol;drawChart()}else toast('No drawings on this chart yet')};
 window.recolorAll=()=>{(DR[dkey()]||[]).forEach(d=>d.col=dcol);drawChart()};
 window.togInd=k=>{ind[k]=!ind[k];renderTools();drawChart()};
 window.pickTool=k=>{tool=k;sel=null;updDtb();$('tabs').classList.remove('open');renderTools();showHint(k);drawChart()};
@@ -1241,9 +1241,9 @@ function renderPos(){
     $('posList').innerHTML=pos.length?pos.map(p=>`<div class="pc">
       <div class="ph"><b class="${p.side==='B'?'pos':'neg'}">${p.side==='B'?'BUY':'SELL'} ${p.lots.toFixed(2)}</b><span>@ ${px(p.entry)}</span><b id="pl${p.id}"></b><button class="x" onclick="cp(${p.id})">✕</button></div>
       <div class="ps">
-        <div><label class="l">Stop Loss (price)</label><input class="f" type="number" inputmode="decimal" step="any" placeholder="SL daalo" value="${p.sl!=null?px(p.sl):''}" onchange="setLvl(${p.id},'sl',this.value)"></div>
-        <div><label class="l">Take Profit (price)</label><input class="f" type="number" inputmode="decimal" step="any" placeholder="TP daalo" value="${p.tp!=null?px(p.tp):''}" onchange="setLvl(${p.id},'tp',this.value)"></div>
-      </div></div>`).join(''):'<div class="empty">Koi open position nahi</div>';
+        <div><label class="l">Stop Loss (price)</label><input class="f" type="number" inputmode="decimal" step="any" placeholder="Enter SL" value="${p.sl!=null?px(p.sl):''}" onchange="setLvl(${p.id},'sl',this.value)"></div>
+        <div><label class="l">Take Profit (price)</label><input class="f" type="number" inputmode="decimal" step="any" placeholder="Enter TP" value="${p.tp!=null?px(p.tp):''}" onchange="setLvl(${p.id},'tp',this.value)"></div>
+      </div></div>`).join(''):'<div class="empty">No open positions</div>';
   }
   pos.forEach(p=>{
     const el=$('pl'+p.id);if(!el)return;
@@ -1256,12 +1256,12 @@ function render(){
   const fl=float();
   $('bal').textContent=money(bal);$('eq').textContent=money(bal+fl);
   $('fl').textContent=money(fl);$('fl').className=cls(fl);
-  if(pos.length&&bal+fl<=0){[...pos].forEach(p=>closePos(p,p.side==='B'?bid():ask(),'Stop-out'));bal=0;acct.dirty=true;lsSave();toast('Stop-out: balance $0. Ad dekhkar $'+Math.max(1,+appCfg.rewardAmount||1000)+' pao.')}
+  if(pos.length&&bal+fl<=0){[...pos].forEach(p=>closePos(p,p.side==='B'?bid():ask(),'Stop-out'));bal=0;acct.dirty=true;lsSave();toast('Stop-out: balance is $0. Watch an ad to earn $'+Math.max(1,+appCfg.rewardAmount||1000)+'.')}
   {const need=needMargin(lots()),ok=need<=freeMargin();$('risk').textContent='Margin '+money(need)+' • Free '+money(Math.max(0,freeMargin()));$('risk').style.color=ok?'':'#f23645'}
   $('posBtn').textContent='📋 Positions ('+pos.length+')';
   renderPos();
   $('hist').innerHTML=closed.length?`<table class="l"><tr><th>Side</th><th>Lots</th><th>Entry→Exit</th><th>P&amp;L</th></tr>`+
-    closed.map(c=>`<tr><td class="${c.side==='B'?'pos':'neg'}">${c.side==='B'?'BUY':'SELL'} <small style="color:var(--mut)">${c.why}</small></td><td>${c.lots.toFixed(2)}</td><td>${px(c.entry)}→${px(c.exit)}</td><td class="${cls(c.pl)}">${money(c.pl)}</td></tr>`).join('')+'</table>':'<div class="empty">Abhi koi closed trade nahi</div>';
+    closed.map(c=>`<tr><td class="${c.side==='B'?'pos':'neg'}">${c.side==='B'?'BUY':'SELL'} <small style="color:var(--mut)">${c.why}</small></td><td>${c.lots.toFixed(2)}</td><td>${px(c.entry)}→${px(c.exit)}</td><td class="${cls(c.pl)}">${money(c.pl)}</td></tr>`).join('')+'</table>':'<div class="empty">No closed trades yet</div>';
   drawChart();
 }
 
@@ -1277,7 +1277,9 @@ function fmtPrice(c,p){
 }
 function hpHTML(k){
   const c=CFG[k],p=k===sym?mid:c.p,ch=p-c.open,pc=ch/c.open*100,col=ch>=0?'pos':'neg',sg=ch>=0?'+':'';
-  return `<b>${fmtPrice(c,p)}</b><span class="${col}">${sg}${ch.toFixed(ldpOf(c))} &nbsp;${sg}${pc.toFixed(2)}%</span>`;
+  if(typeof FS!=='undefined'&&!window.FEED_SIM&&FS[k]&&!(FS[k].px>0)&&!(k===sym&&FS[k].state==='live'))return `<b>—</b><span style="color:var(--mut);font-size:12px">${FS[k].state==='down'?'Unavailable':'Connecting…'}</span>`;
+  const stale=typeof FS!=='undefined'&&FS[k]&&FS[k].ts&&Date.now()-FS[k].ts>45000&&!window.FEED_SIM;
+  return `<b${stale?' style="opacity:.55"':''}>${fmtPrice(c,p)}</b><span class="${col}">${sg}${ch.toFixed(ldpOf(c))} &nbsp;${sg}${pc.toFixed(2)}%</span>`;
 }
 /* ---- Logos (SVG) ---- */
 const BARS=col=>`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="${col}"/><g fill="#fff"><polygon points="17,14 27,14 30,21 14,21"/><polygon points="9,23 21,23 24,31 6,31"/><polygon points="23,23 35,23 38,31 20,31"/></g></svg>`;
@@ -1302,30 +1304,30 @@ function rowHTML(k){
   return `<div class="hr" data-k="${k}" onclick="pickSym('${k}')">${logo(k)}<div class="hn"><b>${c.code}</b><span>${c.name}</span></div><div class="hp">${hpHTML(k)}</div></div>`;
 }
 window.togSec=n=>{closedSec[n]=!closedSec[n];renderHome()};
-window.addSymHint=()=>alert('Demo app mein saare symbols pehle se list mein hain. Section ke naam par tap karke list chhoti/badi kar sakte ho.');
+window.addSymHint=()=>alert('All symbols are already listed in this demo app. Tap a section name to expand or collapse its list.');
 function portHTML(){
   const fl=float();
   const posH=pos.length?pos.map(p=>{
     const pl=(p.side==='B'?bid()-p.entry:p.entry-ask())*p.lots*S.cs;
     return `<div class="pr"><div><b class="${p.side==='B'?'pos':'neg'}">${p.side==='B'?'BUY':'SELL'} ${p.lots.toFixed(2)} ${S.code}</b><span>@ ${px(p.entry)}${p.sl!=null?' • SL '+px(p.sl):''}${p.tp!=null?' • TP '+px(p.tp):''}</span></div><div style="text-align:right;display:flex;gap:8px;align-items:center"><b id="pp${p.id}" class="${cls(pl)}">${money(pl)}</b><button class="x" onclick="cp(${p.id});renderHome()">✕</button></div></div>`;
-  }).join(''):'<div class="empty">Koi open position nahi</div>';
-  const hisH=closed.length?closed.map(c=>`<div class="pr"><div><b class="${c.side==='B'?'pos':'neg'}">${c.side==='B'?'BUY':'SELL'} ${c.lots.toFixed(2)}</b><span>${c.entry} → ${c.exit} • ${c.why}</span></div><b class="${cls(c.pl)}">${money(c.pl)}</b></div>`).join(''):'<div class="empty">Abhi koi closed trade nahi</div>';
+  }).join(''):'<div class="empty">No open positions</div>';
+  const hisH=closed.length?closed.map(c=>`<div class="pr"><div><b class="${c.side==='B'?'pos':'neg'}">${c.side==='B'?'BUY':'SELL'} ${c.lots.toFixed(2)}</b><span>${c.entry} → ${c.exit} • ${c.why}</span></div><b class="${cls(c.pl)}">${money(c.pl)}</b></div>`).join(''):'<div class="empty">No closed trades yet</div>';
   return `${portTopHTML(fl)}<h4>Open positions</h4>${posH}<h4>History</h4>${hisH}`;
 }
 window.resetAcct=()=>{
-  if(!confirm('Account reset karna hai? Balance $10,000 ho jayega aur positions/history hat jayegi.'))return;
+  if(!confirm('Reset your account? Your balance will go back to $10,000 and positions/history will be cleared.'))return;
   bal=10000;pos=[];closed=[];acct.trades=0;acct.wins=0;acct.bonus=0;acct.pending=1;acct.dirty=true;lsSave();
   posSig='';portSig='';renderHome();render();syncNow();
 };
-window.clearDraw=()=>{Object.keys(DR).forEach(k=>delete DR[k]);alert('Saari drawings hat gayi.')};
+window.clearDraw=()=>{Object.keys(DR).forEach(k=>delete DR[k]);alert('All drawings cleared.')};
 window.fsToggle=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}};
 function menuHTML(){
   return `<h4>Menu</h4>${acctHTML()}
   <button class="mi" onclick="openDisp()">🎨 Display: Brightness &amp; Black<span class="ch">›</span></button>
   <button class="mi" onclick="openHist()">📜 Trade History<span class="ch">›</span></button>
-  <button class="mi" onclick="clearDraw()">🧹 Saari drawings hatao</button>
+  <button class="mi" onclick="clearDraw()">🧹 Clear all drawings</button>
   <button class="mi" onclick="fsToggle()">⛶ Fullscreen on/off</button>
-  <div class="note" style="padding:18px 16px">TradeRank (demo): saare prices simulated hain, real market data nahi hai. Real paisa involve nahi hai.</div>`;
+  <div class="note" style="padding:18px 16px">TradeRank (demo): all prices are simulated, not real market data. No real money is involved.</div>`;
 }
 function renderHome(){
   const b=$('hBody');
@@ -1375,8 +1377,8 @@ function lbRowHTML(u,i){
 }
 function lbHTML(){
   return `<div class="lbh"><b style="font-size:20px">🏆 Leaderboard</b><span>${LB_N.toLocaleString('en-US')} traders (demo, simulated)</span></div>
-  <div class="lbc" id="lbChips">${[['today','Aaj'],['week','Hafta'],['all','All-time']].map(([k,n])=>`<button class="${lbRange===k?'on':''}" data-r="${k}">${n}</button>`).join('')}</div>
-  <div class="lbs"><input id="lbSearch" placeholder="🔍 Username dhoondo" value="${lbQ}"></div>
+  <div class="lbc" id="lbChips">${[['today','Today'],['week','Week'],['all','All-time']].map(([k,n])=>`<button class="${lbRange===k?'on':''}" data-r="${k}">${n}</button>`).join('')}</div>
+  <div class="lbs"><input id="lbSearch" placeholder="🔍 Search username" value="${lbQ}"></div>
   <div id="lbList"></div><div id="lbMore" class="note"></div>
   <div class="lbme" id="lbMe"></div>`;
 }
@@ -1392,17 +1394,17 @@ function lbReset(){
 }
 function moreLB(){
   const lb=lbGet(),total=lbIdx?lbIdx.length:lb.length;
-  if(lbShown>=total){$('lbMore').textContent=total?'— List khatam —':'Koi user nahi mila';return}
+  if(lbShown>=total){$('lbMore').textContent=total?'— End of list —':'No users found';return}
   let html='';const end=Math.min(total,lbShown+50);
   for(let j=lbShown;j<end;j++){const i=lbIdx?lbIdx[j]:j;html+=lbRowHTML(lb[i],i)}
   $('lbList').insertAdjacentHTML('beforeend',html);lbShown=end;
-  $('lbMore').textContent=lbShown<total?'Aur dekhne ke liye neeche scroll karo…':'— List khatam —';
+  $('lbMore').textContent=lbShown<total?'Scroll down to see more…':'— End of list —';
 }
 function myRank(lb,pnl){let lo=0,hi=lb.length;while(lo<hi){const m=(lo+hi)>>1;if(lb[m].pnl>pnl)lo=m+1;else hi=m}return lo+1}
 function updLB(){
   const el=$('lbMe');if(!el)return;
   const lb=lbGet(),eq=bal+float(),pnl=Math.round(eq-10000),rk=myRank(lb,pnl),col=pnl>=0?'pos':'neg';
-  el.innerHTML=`<div class="lrk">#${rk}</div><div class="lav" style="background:#2962ff">Y</div><div class="ln"><b>You</b><span>${LB_N.toLocaleString('en-US')} mein se • Equity ${money(eq)}</span></div><div class="lp"><b class="${col}">${sgn(pnl)}</b><span class="${col}">${pnl>=0?'+':''}${(pnl/100).toFixed(1)}%</span></div>`;
+  el.innerHTML=`<div class="lrk">#${rk}</div><div class="lav" style="background:#2962ff">Y</div><div class="ln"><b>You</b><span>Out of ${LB_N.toLocaleString('en-US')} • Equity ${money(eq)}</span></div><div class="lp"><b class="${col}">${sgn(pnl)}</b><span class="${col}">${pnl>=0?'+':''}${(pnl/100).toFixed(1)}%</span></div>`;
 }
 $('hBody').addEventListener('scroll',()=>{
   if(homeTab!=='lb')return;
@@ -1429,7 +1431,7 @@ function lsApply(s){
   if(s.v!==2){s={v:2,bal:10000,trades:0,wins:0,closed:[],pending:1,dirty:true,bonus:0,adsDay:s.adsDay||'',adsCount:s.adsCount||0}}/* purane bug wale nakli balance ek baar reset */bal=Number.isFinite(+s.bal)&&s.bal!=null?Math.max(0,+s.bal):10000;acct.trades=s.trades||0;acct.wins=s.wins||0;closed=s.closed||[];acct.pending=s.pending||0;acct.dirty=!!s.dirty;acct.bonus=s.bonus||0;acct.adsDay=s.adsDay||'';acct.adsCount=s.adsCount||0;acct.tDay=s.tDay||'';acct.tCnt=s.tCnt||0}
 function syncText(){
   if(!isIn())return '';
-  return !acct.dirty?'☁️ Sab synced':'⏳ '+(acct.pending||0)+' trade sync baaki'+(navigator.onLine?'':' (offline)');
+  return !acct.dirty?'☁️ All synced':'⏳ '+(acct.pending||0)+' trades waiting to sync'+(navigator.onLine?'':' (offline)');
 }
 function updSyncStatus(){const el=$('syncSt');if(el)el.textContent=syncText()}
 let syncBusy=false;
@@ -1463,8 +1465,8 @@ function lbRowHTML(u,i){
 }
 function lbHTML(){
   let top='';
-  if(!fbOn())top=`<div class="lbcard"><b>⚙️ Setup baaki hai</b><p>Real traders ka leaderboard aur login ke liye Firebase chahiye. File ke bilkul upar <code>FIREBASE_CONFIG</code> mein apna Firebase config paste karo. Tab tak yahan koi user nahi dikhega.</p></div>`;
-  else if(!(window.FB&&FB.user))top=`<div class="lbcard"><b>Login karo</b><p>Leaderboard mein apna naam dikhane ke liye login ya sign up karo.</p><button class="addb" onclick="openAuth()">👤 Login / Sign up</button></div>`;
+  if(!fbOn())top=`<div class="lbcard"><b>⚙️ Setup needed</b><p>The real-trader leaderboard and login require Firebase. Paste your Firebase config into <code>FIREBASE_CONFIG</code> at the very top of the file. Until then, no users will show up here.</p></div>`;
+  else if(!(window.FB&&FB.user))top=`<div class="lbcard"><b>Log in</b><p>Log in or sign up to show your name on the leaderboard.</p><button class="addb" onclick="openAuth()">👤 Login / Sign up</button></div>`;
   return `<div class="lbh"><b style="font-size:20px">🏆 Leaderboard</b><span>All-time • real traders</span></div>${top}<div id="lbList"></div><div id="lbMore" class="note"></div><div class="lbme" id="lbMe" style="display:none"></div>`;
 }
 function lbBind(){loadLB()}
@@ -1474,22 +1476,22 @@ function lbShow(rows,total){
   if(homeTab!=='lb'||!$('lbList'))return;
   lbTotal=total||rows.length;
   $('lbList').innerHTML=rows.map((u,i)=>lbRowHTML(u,i)).join('');
-  $('lbMore').textContent=rows.length?`Top ${rows.length} • kul ${lbTotal.toLocaleString('en-US')} traders`:'Abhi koi trader nahi. Pehle aap bano! 🚀';
+  $('lbMore').textContent=rows.length?`Top ${rows.length} • ${lbTotal.toLocaleString('en-US')} traders total`:'No traders yet. Be the first! 🚀';
 }
 let lbTry=0;
 async function loadLB(){
   if(!$('lbList'))return;
   const M=$('lbMore'),c=lbCacheGet();
-  if(!fbOn()){M.textContent='Koi real user nahi (Firebase setup chahiye)';return}
+  if(!fbOn()){M.textContent='No real users yet (Firebase setup required)';return}
   if(c&&c.rows)lbShow(c.rows,c.total);                    // pehle saved list turant dikhao
   if(c&&Date.now()-c.t<300000)return;                      // 5 minute tak naya database read nahi (kharcha bachao)
-  if(!navigator.onLine){M.textContent=c?'Offline: purani list dikh rahi hai':'Offline hai, leaderboard abhi nahi khul sakta';return}
+  if(!navigator.onLine){M.textContent=c?'Offline: showing saved list':'Offline: leaderboard unavailable right now';return}
   if(!fbReady()){
-    if(!c)M.textContent='Connect ho raha hai…';
+    if(!c)M.textContent='Connecting…';
     if(++lbTry<6)setTimeout(()=>{if(homeTab==='lb')loadLB()},2000);
     return;
   }
-  if(!c)M.textContent='Load ho raha hai…';
+  if(!c)M.textContent='Loading…';
   try{
     const rows=(await FB.top(100)).filter(u=>!u.banned&&(appCfg.lbProfitOnly===false||u.pnl>0)).map(u=>({id:u.id,name:u.name,pnl:u.pnl,trades:u.trades,wins:u.wins}));
     let total=(c&&c.total)||rows.length;
@@ -1497,7 +1499,7 @@ async function loadLB(){
     try{localStorage.setItem(LBC,JSON.stringify({t:Date.now(),rows,total,tt:tt||0}))}catch(_){}
     lbTry=0;lbShow(rows,total);updLB();
   }catch(e){
-    if($('lbMore'))$('lbMore').textContent=c?'Network problem: purani list dikh rahi hai':'Network problem, thodi der baad try karo';
+    if($('lbMore'))$('lbMore').textContent=c?'Network problem: showing saved list':'Network problem, please try again later';
   }
 }
 function moreLB(){}
@@ -1507,27 +1509,27 @@ function updLB(){
   el.style.display='flex';
   const pnl=tradePnl(),col=pnl>=0?'pos':'neg',name=FB.user.displayName||'You';
   if(Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(pnl).then(r=>{myRk=r}).catch(()=>{})}
-  el.innerHTML=`<div class="lrk">#${myRk||'–'}</div><div class="lav" style="background:#2962ff">${esc(name[0]||'Y')}</div><div class="ln"><b>${esc(name)} (You)</b><span>${lbTotal?lbTotal.toLocaleString('en-US')+' mein se • ':''}${acct.trades} trades</span></div><div class="lp"><b class="${col}">${sgn(Math.round(pnl))}</b><span class="${col}">${pnl>=0?'+':''}${(pnl/100).toFixed(1)}%</span></div>`;
+  el.innerHTML=`<div class="lrk">#${myRk||'–'}</div><div class="lav" style="background:#2962ff">${esc(name[0]||'Y')}</div><div class="ln"><b>${esc(name)} (You)</b><span>${lbTotal?'Out of '+lbTotal.toLocaleString('en-US')+' • ':''}${acct.trades} trades</span></div><div class="lp"><b class="${col}">${sgn(Math.round(pnl))}</b><span class="${col}">${pnl>=0?'+':''}${(pnl/100).toFixed(1)}%</span></div>`;
 }
 const isIn=()=>!!(window.FB&&FB.user);
 function loginForm(){
-  return `<div class="lform"><input id="hName" placeholder="Username (sirf Sign up ke liye)" maxlength="20" autocomplete="username"><input id="hEmail" type="email" placeholder="Email" autocomplete="email"><input id="hPw" type="password" placeholder="Password (6+ akshar)" autocomplete="current-password"><div id="hErr" class="ferr"></div><div class="arow"><button class="abtn pr" onclick="authGo('login','h')">Login</button><button class="abtn" onclick="authGo('signup','h')">Sign up</button></div></div>`;
+  return `<div class="lform"><input id="hName" placeholder="Username (for sign up only)" maxlength="20" autocomplete="username"><input id="hEmail" type="email" placeholder="Email" autocomplete="email"><input id="hPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password"><div id="hErr" class="ferr"></div><div class="arow"><button class="abtn pr" onclick="authGo('login','h')">Login</button><button class="abtn" onclick="authGo('signup','h')">Sign up</button></div></div>`;
 }
 function homeLoginHTML(){
   if(isIn()){
     const nm=FB.user.displayName||'Trader';
-    return `<div class="hgreet" onclick="homeTab='menu';renderHome()"><div class="lav" style="background:#2962ff">${esc(nm[0]||'T')}</div><div style="flex:1"><b>Namaste, ${esc(nm)} 👋</b><span>Profile dekhne ke liye tap karo</span></div><span class="chev">›</span></div>`;
+    return `<div class="hgreet" onclick="homeTab='menu';renderHome()"><div class="lav" style="background:#2962ff">${esc(nm[0]||'T')}</div><div style="flex:1"><b>Hi, ${esc(nm)} 👋</b><span>Tap to view your profile</span></div><span class="chev">›</span></div>`;
   }
-  return `<div class="lbcard"><b>👤 Login / Sign up</b><p>Login karke apna profile banao aur leaderboard mein aao.</p>${loginForm()}</div>`;
+  return `<div class="lbcard"><b>👤 Login / Sign up</b><p>Log in to create your profile and join the leaderboard.</p>${loginForm()}</div>`;
 }
 function profileHTML(){
-  if(!isIn())return `<div class="lbcard"><b>👤 Profile</b><p>Profile dekhne ke liye pehle login karo.</p>${loginForm()}</div>`;
+  if(!isIn())return `<div class="lbcard"><b>👤 Profile</b><p>Log in to view your profile.</p>${loginForm()}</div>`;
   const u=FB.user,nm=u.displayName||'Trader',pnl=tradePnl(),col=pnl>=0?'pos':'neg',w=acct.trades?Math.round(acct.wins/acct.trades*100):0;
-  const since=acct.joined?acct.joined.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'-';
+  const since=acct.joined?acct.joined.toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'}):'-';
   if(Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(pnl).then(r=>{myRk=r;if(homeTab==='menu')renderHome()}).catch(()=>{})}
   return `<div class="prof"><div class="pav" onclick="editName()">${avIn(ownAv(),nm)}</div><b class="pnm">${esc(nm)}</b><span class="pem">${esc(u.email||'')}</span><span class="pem">Member since ${since}</span><span class="pem" id="syncSt">${syncText()}</span></div>
   <div class="pst"><div><span>Balance</span><b>${money(bal)}</b></div><div><span>Realized P&amp;L</span><b class="${col}">${sgn(Math.round(pnl))}</b></div><div><span>Rank</span><b>${myRk?'#'+myRk:'–'}</b></div><div><span>Trades</span><b>${acct.trades}</b></div><div><span>Win rate</span><b>${w}%</b></div><div><span>Wins</span><b>${acct.wins}</b></div></div>
-  <button class="mi" onclick="editName()">✏️ Edit Profile</button><button class="mi" onclick="doLogout()">🚪 Logout</button><button class="mi" style="color:#ff8a9a" onclick="delAcct()">🗑 Account delete karo</button>`;
+  <button class="mi" onclick="editName()">✏️ Edit Profile</button><button class="mi" onclick="doLogout()">🚪 Logout</button><button class="mi" style="color:#ff8a9a" onclick="delAcct()">🗑 Delete account</button>`;
 }
 function acctHTML(){return profileHTML()}
 /* ===== profile: photo + username + age ===== */
@@ -1549,16 +1551,16 @@ function peDraw(){
   const m=$('pedit');if(!m)return;
   m.innerHTML=`<div class="pecard"><div class="peh"><b>Edit Profile</b><button class="pex" onclick="peClose()">✕</button></div>
   <div class="peav"><div class="av big">${avIn(pe.av,pe.name||'T')}</div></div>
-  ${pe.av&&pe.av===PROF.avPend?'<div class="penote">⏳ Photo review mein hai. Admin approve karega to sabko dikhegi (tab tak sirf aapko).</div>':(PROF.avSt==='rejected'&&!pe.av.startsWith('data:')?'<div class="penote bad">❌ Aapki pichhli photo reject ho gayi. Sahi photo daalo ya avatar chuno.</div>':'')}
-  <div class="pelb">Photo chuno</div>
+  ${pe.av&&pe.av===PROF.avPend?'<div class="penote">⏳ Photo is under review. Once an admin approves it, everyone will see it (until then, only you).</div>':(PROF.avSt==='rejected'&&!pe.av.startsWith('data:')?'<div class="penote bad">❌ Your last photo was rejected. Upload an appropriate photo or pick an avatar.</div>':'')}
+  <div class="pelb">Choose a photo</div>
   <div class="pegrid">${AVS.map((x,k)=>`<button class="peo${pe.av==='p'+k?' on':''}" onclick="peAv('p${k}')"><img src="${x}" alt=""></button>`).join('')}</div>
-  <div class="peact">${appCfg.photoUpload===false?'':`<button class="pbtn" onclick="$('peFile').click()">📷 Apni photo upload</button>`}${pe.av?'<button class="pbtn gh" onclick="peAv(\'\')">Photo hatao</button>':''}</div>
+  <div class="peact">${appCfg.photoUpload===false?'':`<button class="pbtn" onclick="$('peFile').click()">📷 Upload your photo</button>`}${pe.av?'<button class="pbtn gh" onclick="peAv(\'\')">Remove photo</button>':''}</div>
   <input type="file" id="peFile" accept="image/*" style="display:none" onchange="peUp(this)">
-  ${appCfg.photoUpload===false?'':'<div class="pehint">Sirf sahi/saaf photo daalo. Gandi, nange ya galat photo par photo hata di jayegi aur account block ho sakta hai.</div>'}
-  <div class="pelb">Username (3-20 akshar, sabka alag)</div><input id="peName" class="pei" maxlength="20" value="${esc(pe.name)}" oninput="pe.name=this.value" placeholder="Apna naam">
-  <div class="pelb">Age (saal)</div><input id="peAge" class="pei" type="number" inputmode="numeric" min="10" max="99" value="${esc(pe.age)}" oninput="pe.age=this.value" placeholder="Jaise 22">
+  ${appCfg.photoUpload===false?'':'<div class="pehint">Only upload appropriate, clear photos. Inappropriate or explicit photos will be removed and your account may be blocked.</div>'}
+  <div class="pelb">Username (3-20 characters, must be unique)</div><input id="peName" class="pei" maxlength="20" value="${esc(pe.name)}" oninput="pe.name=this.value" placeholder="Your name">
+  <div class="pelb">Age (years)</div><input id="peAge" class="pei" type="number" inputmode="numeric" min="10" max="99" value="${esc(pe.age)}" oninput="pe.age=this.value" placeholder="e.g. 22">
   <div class="peerr" id="peErr"></div>
-  <button class="addb" id="peSave" onclick="peSave()">💾 Save karo</button></div>`;
+  <button class="addb" id="peSave" onclick="peSave()">💾 Save</button></div>`;
 }
 window.peClose=()=>{const m=$('pedit');if(m)m.className=''};
 window.peAv=a=>{pe.av=a;peDraw()};
@@ -1573,14 +1575,14 @@ window.peUp=inp=>{
     let q=.9,d=c.toDataURL('image/jpeg',q);
     while(d.length>90000&&q>.4){q-=.08;d=c.toDataURL('image/jpeg',q)}
     pe.av=d;peDraw();
-  };im.onerror=()=>{$('peErr').textContent='Ye photo khul nahi payi, dusri chuno.'};im.src=r.result};
+  };im.onerror=()=>{$('peErr').textContent='This photo could not be opened. Please choose another.'};im.src=r.result};
   r.readAsDataURL(f);
 };
 window.peSave=async()=>{
   const err=$('peErr'),n=(pe.name||'').trim(),ageS=String(pe.age||'').trim(),age=ageS?parseInt(ageS,10):0;
-  if(n.length<3||n.length>20){err.textContent='Username 3 se 20 akshar ka hona chahiye.';return}
-  if(ageS&&(!(age>=10&&age<=99))){err.textContent='Age 10 se 99 ke beech likho.';return}
-  const b=$('peSave');b.disabled=true;b.textContent='Save ho raha hai…';
+  if(n.length<3||n.length>20){err.textContent='Username must be 3 to 20 characters.';return}
+  if(ageS&&(!(age>=10&&age<=99))){err.textContent='Enter an age between 10 and 99.';return}
+  const b=$('peSave');b.disabled=true;b.textContent='Saving…';
   try{
     if(n!==(FB.user.displayName||''))await FB.rename(n);
     let av=PROF.av,avPend=PROF.avPend||'',avSt=PROF.avSt||'',queued=false;
@@ -1592,8 +1594,8 @@ window.peSave=async()=>{
     }else{av=pe.av;avPend='';avSt=''}
     PROF.av=av;PROF.avPend=avPend;PROF.avSt=avSt;PROF.age=age;saveProfLocal();
     try{await FB.saveProf({av,age,avPend,avSt})}catch(_){}
-    peClose();renderHome();toast(queued?'Save ho gaya ✅ Photo admin review ke baad sabko dikhegi':'Profile save ho gaya ✅');
-  }catch(e){err.textContent=e.message||String(e);b.disabled=false;b.textContent='💾 Save karo'}
+    peClose();renderHome();toast(queued?'Saved ✅ Your photo will be visible to everyone after admin review':'Profile saved ✅');
+  }catch(e){err.textContent=e.message||String(e);b.disabled=false;b.textContent='💾 Save'}
 };
 function openAuth(){$('auth').classList.add('open');$('authErr').textContent=''}
 function closeAuth(){$('auth').classList.remove('open')}
@@ -1601,11 +1603,11 @@ async function authGo(mode,p){
   p=p||'a';
   const name=$(p+'Name').value.trim(),email=$(p+'Email').value.trim(),pw=$(p+'Pw').value,err=p==='a'?$('authErr'):$(p+'Err');
   err.textContent='';
-  if(!fbOn()){err.textContent='Firebase config set nahi hai (file ke upar FIREBASE_CONFIG).';return}
-  if(!fbReady()){err.textContent='Abhi connect ho raha hai, ya internet/Firebase block hai. Thodi der baad try karo.';return}
+  if(!fbOn()){err.textContent='Firebase config is not set (see FIREBASE_CONFIG at the top of the file).';return}
+  if(!fbReady()){err.textContent='Still connecting, or the internet/Firebase is blocked. Please try again in a moment.';return}
   try{
     if(mode==='signup'){
-      if(name.length<3){err.textContent='Username kam se kam 3 akshar ka rakho.';return}
+      if(name.length<3){err.textContent='Username must be at least 3 characters.';return}
       await FB.signup(name.slice(0,20),email,pw);
     }else await FB.login(email,pw);
     closeAuth();
@@ -1620,7 +1622,7 @@ window.addEventListener('fb-auth',async e=>{
     const loc=lsLoad();                                   // is account ka local data
     let d=null,got=false;
     try{d=await FB.load();got=true}catch(_){}             // offline ho to local se chalao
-    if(d&&d.banned){alert('Aapka account block hai. Admin se sampark karo.');try{FB.logout()}catch(_){}return}
+    if(d&&d.banned){alert('Your account is blocked. Please contact the admin.');try{FB.logout()}catch(_){}return}
     acct.joined=(d&&d.joined&&d.joined.toDate)?d.joined.toDate():null;if(d){if(d.av!==undefined)PROF.av=d.av||'';if(d.age!==undefined)PROF.age=d.age||0;PROF.avPend=d.avPend||'';PROF.avSt=d.avSt||'';saveProfLocal()}
     if(!pos.length){
       if(got&&d){
@@ -1639,7 +1641,7 @@ window.addEventListener('fb-auth',async e=>{
 });
 
 /* ================= REMOTE CONFIG (admin panel) + LOGIN GATE + REWARDED ADS ================= */
-const CFG_DEF={loginRequired:true,bannerEnabled:true,interstitialEnabled:true,interstitialGapMin:12,interstitialTabs:['port','lb'],dailyTradeLimit:100,maxOpenPos:3,lbProfitOnly:true,photoUpload:true,photoReview:true,historyDays:90,adCooldownSec:180,vpnBlock:true,indiaOnly:false,blockedCountries:[],support:{title:'Support Team',text:'Koi problem ho to hamse sampark karo',instagram:'',telegram:'',whatsapp:'',youtube:'',email:'',website:'',customLabel:'',customUrl:''},adNetwork:'unity',rewardAmount:1000,dailyAdLimit:20,testAds:false,unity:{appKey:'',adUnitId:'',bannerAdUnitId:'',interstitialAdUnitId:''},admob:{rewardedUnitId:'',bannerUnitId:'ca-app-pub-3940256099942544/6300978111',interstitialUnitId:''}};
+const CFG_DEF={loginRequired:true,bannerEnabled:true,interstitialEnabled:true,interstitialGapMin:12,interstitialTabs:['port','lb'],dailyTradeLimit:100,maxOpenPos:3,lbProfitOnly:true,photoUpload:true,photoReview:true,historyDays:90,adCooldownSec:180,vpnBlock:true,indiaOnly:false,blockedCountries:[],support:{title:'Support Team',text:'Having a problem? Contact us',instagram:'',telegram:'',whatsapp:'',youtube:'',email:'',website:'',customLabel:'',customUrl:''},adNetwork:'unity',rewardAmount:1000,dailyAdLimit:20,testAds:false,unity:{appKey:'',adUnitId:'',bannerAdUnitId:'',interstitialAdUnitId:''},admob:{rewardedUnitId:'',bannerUnitId:'ca-app-pub-3940256099942544/6300978111',interstitialUnitId:''}};
 let appCfg=(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('ts_cfg')||'null')}catch(_){}return Object.assign({},CFG_DEF,c||{})})();
 let cfgAt=0,adBusy=false;
 function tradePnl(){return Math.round((bal-10000-(acct.bonus||0))*100)/100}   // leaderboard sirf trading profit se (ad bonus alag)
@@ -1656,7 +1658,7 @@ function applyGate(){
   const hadSess=!authReady&&!!sess();                      // pehle login tha: offline bhi andar jane do
   const need=fbOn()&&appCfg.loginRequired!==false&&!isIn()&&!hadSess;
   $('gate').classList.toggle('open',need);
-  $('gNote').textContent=navigator.onLine?'':'Internet chahiye: pehli baar login ke liye connect karo.';
+  $('gNote').textContent=navigator.onLine?'':'Internet required: connect to log in for the first time.';
 }
 window.addEventListener('fb-ready',()=>loadCfg());
 window.addEventListener('online',()=>{applyGate();loadCfg()});
@@ -1681,8 +1683,8 @@ function nativeShow(){
 function simAd(){
   return new Promise(res=>{
     let n=5;const el=$('adSim'),btn=$('adClose');
-    el.classList.add('open');$('adCnt').textContent=n;btn.textContent='✕ Band karo (reward nahi milega)';btn.dataset.ok='';
-    const iv=setInterval(()=>{n--;$('adCnt').textContent=Math.max(0,n);if(n<=0){clearInterval(iv);btn.textContent='🎁 Reward lo';btn.dataset.ok='1'}},1000);
+    el.classList.add('open');$('adCnt').textContent=n;btn.textContent='✕ Close (no reward)';btn.dataset.ok='';
+    const iv=setInterval(()=>{n--;$('adCnt').textContent=Math.max(0,n);if(n<=0){clearInterval(iv);btn.textContent='🎁 Claim reward';btn.dataset.ok='1'}},1000);
     btn.onclick=()=>{clearInterval(iv);el.classList.remove('open');res(btn.dataset.ok==='1'?'rewarded':'closed')};
   });
 }
@@ -1692,12 +1694,12 @@ const adCoolMs=()=>Math.max(0,Math.round(+(appCfg.adCooldownSec!=null?appCfg.adC
 function adWait(){let t=0;try{t=+localStorage.getItem(adAtKey())||0}catch(_){}return Math.max(0,Math.ceil((t+adCoolMs()-Date.now())/1000))}
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const adBtnDis=left=>(left&&!adWait())?'':'disabled';
-const adBtnTxt=left=>!left?'Kal aana':(adWait()?'⏳ '+mmss(adWait()):'▶ Ad');
+const adBtnTxt=left=>!left?'Back tomorrow':(adWait()?'⏳ '+mmss(adWait()):'▶ Ad');
 setInterval(()=>{const b=$('adBtn');if(!b||adBusy)return;const left=adsToday()<adsLimit(),w=adWait();b.disabled=!(left&&!w);b.textContent=adBtnTxt(left)},1000);
 async function watchAd(){
   if(adBusy)return;
-  if(adWait()>0){toast('Agla ad '+mmss(adWait())+' baad milega.');return}
-  if(adsToday()>=adsLimit()){toast('Aaj ki ad limit ('+adsLimit()+') khatam. Kal phir aana!');return}
+  if(adWait()>0){toast('Next ad available in '+mmss(adWait())+'.');return}
+  if(adsToday()>=adsLimit()){toast('Daily ad limit ('+adsLimit()+') reached. Come back tomorrow!');return}
   adBusy=true;{const b=$('adBtn');if(b){b.disabled=true;b.textContent='Loading…'}}
   let st;
   if(appCfg.testAds)st=await simAd();
@@ -1712,29 +1714,29 @@ async function watchAd(){
     acct.adsCount=(acct.adsCount||0)+1;try{localStorage.setItem(adAtKey(),String(Date.now()))}catch(_){}
     acct.pending=(acct.pending||0)+1;acct.dirty=true;lsSave();updSyncStatus();
     if(acct.pending>=10)syncNow();
-    toast('🎉 +'+money(amt)+' mil gaye!');
-  }else if(st==='closed')toast('Reward ke liye ad poora dekhna padega.');
-  else if(st==='unsupported')toast('Ads sirf Android app mein chalte hain.');
-  else toast('Ad abhi available nahi. Thodi der baad try karo.');
+    toast('🎉 +'+money(amt)+' added!');
+  }else if(st==='closed')toast('Watch the full ad to earn the reward.');
+  else if(st==='unsupported')toast('Ads only work in the Android app.');
+  else toast('No ad available right now. Please try again later.');
   renderHome();
 }
 function portTopHTML(fl){
   const lim=adsLimit(),used=adsToday(),left=used<lim,amt=Math.max(1,+appCfg.rewardAmount||1000);
   return `<div class="pf-hero"><span>Total Equity</span><b id="hEq">${money(bal+fl)}</b><div class="pf-sub"><div><span>Balance</span><b id="hBal">${money(bal)}</b></div><div><span>Floating P&amp;L</span><b id="hFl" class="${cls(fl)}">${money(fl)}</b></div></div></div>
-  <div class="adc"><div class="adi">🎁</div><div class="adt"><b>Free ${money(amt)}</b><span>Ek ad dekho, ${money(amt)} pao • Aaj ${Math.min(used,lim)}/${lim}</span><div class="adbar"><i style="width:${Math.min(100,used/lim*100)}%"></i></div></div><button class="adb" id="adBtn" onclick="watchAd()" ${adBtnDis(left)}>${adBtnTxt(left)}</button></div>`;
+  <div class="adc"><div class="adi">🎁</div><div class="adt"><b>Free ${money(amt)}</b><span>Watch an ad, earn ${money(amt)} • Today ${Math.min(used,lim)}/${lim}</span><div class="adbar"><i style="width:${Math.min(100,used/lim*100)}%"></i></div></div><button class="adb" id="adBtn" onclick="watchAd()" ${adBtnDis(left)}>${adBtnTxt(left)}</button></div>`;
 }
 
 /* ---- Account delete (Play Store ke liye zaroori) ---- */
 window.delAcct=async()=>{
   if(!isIn())return;
-  if(!confirm('Account hamesha ke liye delete karna hai? Profile, balance aur leaderboard rank sab hat jayega.'))return;
-  const pw=prompt('Confirm karne ke liye apna password daalo:');if(!pw)return;
+  if(!confirm('Permanently delete your account? Your profile, balance and leaderboard rank will all be removed.'))return;
+  const pw=prompt('Enter your password to confirm:');if(!pw)return;
   try{
     const uid=FB.user.uid;
     await FB.deleteAccount(pw);
     try{localStorage.removeItem(LS_PREFIX+uid);localStorage.removeItem('ts_sess')}catch(_){}
-    toast('Account delete ho gaya.');
-  }catch(e){alert('Delete nahi hua: '+((e.code||e.message||'Error')+'').replace('auth/',''))}
+    toast('Account deleted.');
+  }catch(e){alert('Delete failed: '+((e.code||e.message||'Error')+'').replace('auth/',''))}
 };
 applyGate();
 
@@ -1794,7 +1796,7 @@ function wipeChartExtras(){
   }catch(_){}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')probeNet()});
-$('offRetry').onclick=async()=>{const b=$('offRetry');b.textContent='Check ho raha hai…';probeFail=1;await probeNet();b.textContent='🔄 Dobara try karo'};
+$('offRetry').onclick=async()=>{const b=$('offRetry');b.textContent='Checking…';probeFail=1;await probeNet();b.textContent='🔄 Try again'};
 setInterval(probeNet,15000);
 probeNet();
 
@@ -1871,7 +1873,7 @@ function drawPositions(g,w,y){
       hline(yy,c,[4,3]);
       g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.2;g.beginPath();g.moveTo(hx,ye);g.lineTo(hx,yy);g.stroke();
       dot(hx,yy,c,true);
-      pbox(g,hx-14,yy,[{t:kind.toUpperCase(),bg:good?c:'#666',fg:'#fff'},{t:good?fmU(plAt(p,v)):'galat side',bg:dark,fg:good?c:'#bbb'}],good?c:'#666');
+      pbox(g,hx-14,yy,[{t:kind.toUpperCase(),bg:good?c:'#666',fg:'#fff'},{t:good?fmU(plAt(p,v)):'wrong side',bg:dark,fg:good?c:'#bbb'}],good?c:'#666');
       axTag(g,R,yy,px(v),good?c:'#666');
     }
   }
@@ -1906,7 +1908,7 @@ function posUp(e){
     const kind=d.kind==='new'?((v>p.entry)===buy?'tp':'sl'):d.kind;
     const ref=buy?bid():ask();
     const bad=buy?(kind==='sl'?v>=ref:v<=ref):(kind==='sl'?v<=ref:v>=ref);
-    if(bad)toast((kind==='sl'?'Stop Loss':'Take Profit')+' galat side par hai. '+(buy?'BUY':'SELL')+' mein '+(kind==='sl'?(buy?'neeche':'upar'):(buy?'upar':'neeche'))+' lagao.');
+    if(bad)toast((kind==='sl'?'Stop Loss':'Take Profit')+' is on the wrong side. For '+(buy?'BUY':'SELL')+', set it '+(kind==='sl'?(buy?'below':'above'):(buy?'above':'below'))+' the current price.');
     else{p[kind]=v;posSig=''}
   }
   drawChart();return true;
@@ -1931,9 +1933,9 @@ const SRC={
   EUR:[['kr','EURUSD'],['bnS','EURUSDT',1]],
   GBP:[['kr','GBPUSD'],['bnS','GBPUSDT',1]],
   JPY:[['kr','USDJPY']],
-  BTC:[['kr','XBTUSD'],['bnS','BTCUSDT',1]],
-  BTT:[['bnS','BTCUSDT']],
-  ETH:[['kr','ETHUSD'],['bnS','ETHUSDT',1]]
+  BTC:[['kr','XBTUSD'],['bnS','BTCUSDT',1],['ok','BTC-USDT',1]],
+  BTT:[['bnS','BTCUSDT'],['ok','BTC-USDT']],
+  ETH:[['kr','ETHUSD'],['bnS','ETHUSDT',1],['ok','ETH-USDT',1]]
 };
 const FS={};Object.keys(SRC).forEach(k=>FS[k]={i:0,fail:0,state:'wait'});   // state: wait | live | down
 const TFMAP={60000:['1m',1],180000:['1m',3],300000:['5m',1],900000:['15m',1],3600000:['1h',1],10800000:['1h',3],86400000:['1d',1],172800000:['1d',2],604800000:['1w',1]};
@@ -2182,11 +2184,11 @@ function feedUI(){
   const sig=[k,ok,st,approx,view,document.body.className].join();if(sig===_fsig)return;_fsig=sig;
   $('symBtn').innerHTML=S.code+(FEED_SIM?'':(ok?' <span style="color:#22e08a;font-size:10px">●'+(approx?'≈':'')+'</span>':' <span style="color:#ff4d6a;font-size:10px">○</span>'));
   $('buyBtn').disabled=$('sellBtn').disabled=!ok;
-  const m=$('feedMsg');if(m){m.style.display=(!ok&&document.body.className==='chart'&&view==='sim')?'flex':'none';m.textContent=st==='down'?'📡 Live price nahi mil raha. Dobara koshish ho rahi hai…'+(FS[sym]&&FS[sym].err?'\n('+FS[sym].err+')':''):'⏳ Live chart load ho raha hai…'}
+  const m=$('feedMsg');if(m){m.style.display=(!ok&&document.body.className==='chart'&&view==='sim')?'flex':'none';m.textContent=st==='down'?'📡 Live price unavailable. Retrying…'+(FS[sym]&&FS[sym].err?'\n('+FS[sym].err+')':''):'⏳ Loading live chart…'}
 }
 setInterval(feedUI,500);
 const _openPos=openPos;
-openPos=function(side,price){if(!isLive(sym)){toast('Live price nahi mil raha, trade nahi lag sakta.');return false}return _openPos(side,price)};
+openPos=function(side,price){if(!isLive(sym)){toast('Live price unavailable. Trading is paused.');return false}return _openPos(side,price)};
 
 seedCandles();
 </script>
@@ -2204,9 +2206,9 @@ async function initFB(){
       nameKey(n){return String(n||'').toLowerCase().replace(/[^a-z0-9_\u0900-\u097f]/g,'')},
       async claimName(name,old){
         const u=auth.currentUser,k=this.nameKey(name);
-        if(k.length<3)throw new Error('Username mein kam se kam 3 akshar/number hone chahiye.');
+        if(k.length<3)throw new Error('Username must be at least 3 letters or numbers.');
         const r=Fs.doc(db,'usernames',k),s=await T(Fs.getDoc(r));
-        if(s.exists()&&s.data().uid!==u.uid)throw new Error('Ye username pehle se kisi ne le rakha hai. Koi dusra username chuno.');
+        if(s.exists()&&s.data().uid!==u.uid)throw new Error('That username is already taken. Please choose another.');
         await T(Fs.setDoc(r,{uid:u.uid,name}));
         if(old&&this.nameKey(old)!==k){try{await Fs.deleteDoc(Fs.doc(db,'usernames',this.nameKey(old)))}catch(_){}}
       },
@@ -2215,7 +2217,7 @@ async function initFB(){
         const s=await T(Fs.getDoc(Fs.doc(db,'usernames',k)));return !s.exists();
       },
       async signup(name,email,pw){
-        try{if(!(await this.nameFree(name)))throw new Error('Ye username pehle se kisi ne le rakha hai. Koi dusra username chuno.')}
+        try{if(!(await this.nameFree(name)))throw new Error('That username is already taken. Please choose another.')}
         catch(e){if(/username/i.test(e.message))throw e}      // read allowed na ho to aage claim pe pakdega
         const c=await Au.createUserWithEmailAndPassword(auth,email,pw);
         try{await this.claimName(name)}catch(e){try{await Au.deleteUser(c.user)}catch(_){}throw e}
@@ -2286,7 +2288,7 @@ function supportHTML(){
 }
 const adCard=()=>{
   const lim=adsLimit(),used=adsToday(),left=used<lim,amt=Math.max(1,+appCfg.rewardAmount||1000);
-  return `<div class="adbn"><div class="gi">🎁</div><div class="t"><b>Free ${money(amt)}</b><span>Ad dekho, ${money(amt)} pao • Aaj ${Math.min(used,lim)}/${lim}</span><div class="bar2"><i style="width:${Math.min(100,used/lim*100)}%"></i></div></div><button id="adBtn" onclick="watchAd()" ${adBtnDis(left)}>${adBtnTxt(left)}</button></div>`;
+  return `<div class="adbn"><div class="gi">🎁</div><div class="t"><b>Free ${money(amt)}</b><span>Watch an ad, earn ${money(amt)} • Today ${Math.min(used,lim)}/${lim}</span><div class="bar2"><i style="width:${Math.min(100,used/lim*100)}%"></i></div></div><button id="adBtn" onclick="watchAd()" ${adBtnDis(left)}>${adBtnTxt(left)}</button></div>`;
 };
 const initial=n=>esc((n||'T')[0].toUpperCase());
 const userName=()=>isIn()?(FB.user.displayName||'Trader'):'Guest';
@@ -2303,7 +2305,7 @@ function homeHTML(){
   ${adCard()}${supportHTML()}`;
 }
 function marketsHTML(){
-  return `<div class="ttl">Markets<small>Kisi par tap karo, chart khulega</small></div>`+SECT.map(([n,ks])=>`<div class="hs" onclick="togSec('${n}')"><span class="chev">${closedSec[n]?'›':'⌄'}</span> ${n}</div>`+(closedSec[n]?'':ks.map(rowHTML).join(''))).join('');
+  return `<div class="ttl">Markets<small>Tap any market to open its chart</small></div>`+SECT.map(([n,ks])=>`<div class="hs" onclick="togSec('${n}')"><span class="chev">${closedSec[n]?'›':'⌄'}</span> ${n}</div>`+(closedSec[n]?'':ks.map(rowHTML).join(''))).join('');
 }
 function portTopHTML(fl){
   return `<div class="pf-hero"><span>Total Equity</span><b id="hEq">${money(bal+fl)}</b><div class="pf-sub"><div><span>Balance</span><b id="hBal">${money(bal)}</b></div><div><span>Floating P&amp;L</span><b id="hFl" class="${cls(fl)}">${money(fl)}</b></div></div>${spark()}</div>`;
@@ -2317,18 +2319,18 @@ function menuHTML(){
   if(isIn()&&!(appCfg.lbProfitOnly!==false&&tradePnl()<=0)&&Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(tradePnl()).then(r=>{myRk=r;if(homeTab==='menu')renderHome()}).catch(()=>{})}
   return head+`<div class="row2"><div class="gl gr"><span class="mt">Balance</span><div class="mid">${money(bal)}</div></div><div class="gl pk"><span class="mt">Realized P&amp;L</span><div class="mid ${cls(pnl)}">${sgn(Math.round(pnl))}</div></div></div>
   <div class="row3"><div class="gl bl"><span class="mt">Rank</span><div class="mid">${myRk?'#'+myRk:'–'}</div></div><div class="gl pk"><span class="mt">Win rate</span><div class="mid">${winRate()}%</div></div><div class="gl gr"><span class="mt">Trades</span><div class="mid">${acct.trades}</div></div></div>
-  ${isIn()?`<button class="mi" onclick="editName()">✏️ Edit Profile<span class="ch">›</span></button><button class="mi or" onclick="doLogout()">🚪 Logout<span class="ch">›</span></button><button class="mi pk" onclick="delAcct()">🗑 Account Delete<span class="ch">›</span></button>`:''}
+  ${isIn()?`<button class="mi" onclick="editName()">✏️ Edit Profile<span class="ch">›</span></button><button class="mi or" onclick="doLogout()">🚪 Logout<span class="ch">›</span></button><button class="mi pk" onclick="delAcct()">🗑 Delete Account<span class="ch">›</span></button>`:''}
   <button class="mi" onclick="openDisp()">🎨 Display: Brightness &amp; Black<span class="ch">›</span></button>
   <button class="mi" onclick="openHist()">📜 Trade History<span class="ch">›</span></button>
-  <button class="mi" onclick="clearDraw()">🧹 Drawings hatao<span class="ch">›</span></button><button class="mi" onclick="fsToggle()">⛶ Fullscreen<span class="ch">›</span></button>
+  <button class="mi" onclick="clearDraw()">🧹 Clear Drawings<span class="ch">›</span></button><button class="mi" onclick="fsToggle()">⛶ Fullscreen<span class="ch">›</span></button>
   ${supportHTML()}
-  <div class="note" style="padding:16px">TradeRank (demo): prices simulated hain. Real paisa involve nahi hai.${(()=>{try{return window.NativeAds&&NativeAds.appBuild?'<br><small style="opacity:.6">App '+esc(NativeAds.appBuild())+'</small>':''}catch(_){return ''}})()}</div>`;
+  <div class="note" style="padding:16px">TradeRank (demo): prices are simulated. No real money involved.${(()=>{try{return window.NativeAds&&NativeAds.appBuild?'<br><small style="opacity:.6">App '+esc(NativeAds.appBuild())+'</small>':''}catch(_){return ''}})()}</div>`;
 }
 /* leaderboard: podium + list + Your Rank bar */
 function lbHTML(){
   let top='';
-  if(!fbOn())top=`<div class="lbcard"><b>⚙️ Setup baaki hai</b><p>Leaderboard ke liye Firebase config chahiye.</p></div>`;
-  else if(!isIn())top=`<div class="lbcard"><b>Login karo</b><p>Leaderboard mein apna naam dikhane ke liye login ya sign up karo.</p><button class="addb" onclick="openAuth()">👤 Login / Sign up</button></div>`;
+  if(!fbOn())top=`<div class="lbcard"><b>⚙️ Setup needed</b><p>Leaderboard needs a Firebase config.</p></div>`;
+  else if(!isIn())top=`<div class="lbcard"><b>Log in</b><p>Log in or sign up to show your name on the leaderboard.</p><button class="addb" onclick="openAuth()">👤 Login / Sign up</button></div>`;
   return `<div class="ttl">🏆 Leaderboard<small>All-time • real traders</small></div>${top}<div id="lbPod"></div><div id="lbList"></div><div id="lbMore" class="note"></div><div class="lbme" id="lbMe" style="display:none"></div>`;
 }
 function lbShow(rows,total){
@@ -2340,7 +2342,7 @@ function lbShow(rows,total){
     return `<div class="pd p${r}">${r===1?'<div class="crown">👑</div>':''}<div class="pa" style="background:hsl(${h},55%,40%)">${avIn(u.id===mineId?ownAv():u.av,nm)}</div><span class="rk">#${r}</span><div class="pn">${esc(nm)}${u.id===mineId?' (You)':''}</div><div class="pt">${u.trades||0} trades</div><b class="${col}">${sgn(Math.round(u.pnl))}</b></div>`};
   $('lbPod').innerHTML=rows.length?`<div class="podium">${pod(1,2)}${pod(0,1)}${pod(2,3)}</div>`:'';
   $('lbList').innerHTML=rows.slice(3).map((u,i)=>lbRowHTML(u,i+3)).join('');
-  $('lbMore').textContent=rows.length?`Top ${rows.length} • kul ${lbTotal.toLocaleString('en-US')} traders`:'Abhi koi trader nahi. Pehle aap bano! 🚀';
+  $('lbMore').textContent=rows.length?`Top ${rows.length} • ${lbTotal.toLocaleString('en-US')} traders total`:'No traders yet. Be the first! 🚀';
 }
 function updLB(){
   const el=$('lbMe');if(!el)return;
@@ -2349,7 +2351,7 @@ function updLB(){
   const pnl=tradePnl(),col=pnl>=0?'pos':'neg';
   const noRk=appCfg.lbProfitOnly!==false&&pnl<=0;
   if(!noRk&&Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(pnl).then(r=>{myRk=r}).catch(()=>{})}
-  el.innerHTML=noRk?`<div class="me2"><span>🏆 Your Rank: –<br><small>Profit karo, tab leaderboard mein aoge • ${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`:`<div class="me2"><span>🏆 Your Rank: ${myRk?'#'+myRk:'–'}<br><small>${lbTotal?lbTotal.toLocaleString('en-US')+' mein se • ':''}${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`;
+  el.innerHTML=noRk?`<div class="me2"><span>🏆 Your Rank: –<br><small>Make a profit to join the leaderboard • ${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`:`<div class="me2"><span>🏆 Your Rank: ${myRk?'#'+myRk:'–'}<br><small>${lbTotal?'of '+lbTotal.toLocaleString('en-US')+' • ':''}${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`;
 }
 function renderHome(){
   const b=$('hBody');
@@ -2401,11 +2403,11 @@ renderHome();
   const PK=['XAU','OIL','EUR'];
   const tile=k=>{const c=CFG[k],p=k===sym?mid:c.p,ch=p-c.open,pc=ch/c.open*100,col=ch>=0?'pos':'neg';
     return `<div class="pt" data-k="${k}" onclick="pickSym('${k}')"><b>${c.code}</b><em>${fmtPrice(c,p)}</em><small class="${col}">${ch>=0?'+':''}${pc.toFixed(2)}%</small></div>`};
-  const pulseHTML=()=>`<div class="pulse"><div class="ph"><span>LIVE MARKET PULSE</span><a onclick="homeTab='watch';renderHome()">Sab dekho →</a></div><div class="pg" id="pulseG">${PK.map(tile).join('')}</div></div>`;
+  const pulseHTML=()=>`<div class="pulse"><div class="ph"><span>LIVE MARKET PULSE</span><a onclick="homeTab='watch';renderHome()">See all →</a></div><div class="pg" id="pulseG">${PK.map(tile).join('')}</div></div>`;
   const _hh=homeHTML;
   homeHTML=function(){let t=_hh();const i=t.indexOf('<div class="supc');return i>0?t.slice(0,i)+pulseHTML()+t.slice(i):t+pulseHTML()};
   marketsHTML=function(){
-    return `<div class="mkh"><div class="ttl">Markets<small>Kisi par tap karo, chart khulega</small></div></div>`
+    return `<div class="mkh"><div class="ttl">Markets<small>Tap any market to open its chart</small></div></div>`
      +SECT.map(([n,ks])=>`<div class="hs" onclick="togSec('${n}')"><span class="chev">${closedSec[n]?'›':'⌄'}</span> ${n}</div>`+(closedSec[n]?'':ks.map(rowHTML).join(''))).join('');
   };
   const _up=updateHome;
@@ -2416,7 +2418,7 @@ renderHome();
 })();
 /* ---- Chart colors panel ---- */
 (function(){
-  const ROWS=[['up','Candle UP (body)'],['dn','Candle DOWN (body)'],['wu','Wick UP (batti)'],['wd','Wick DOWN (batti)'],['bg','Background'],['grid','Grid lines'],['ma','MA line']];
+  const ROWS=[['up','Candle UP (body)'],['dn','Candle DOWN (body)'],['wu','Wick UP'],['wd','Wick DOWN'],['bg','Background'],['grid','Grid lines'],['ma','MA line']];
   const PRE=[
     ['Default',{up:'#1fb97a',dn:'#e5384f',wu:null,wd:null,bg:'#131829',grid:'#1a2036',ma:'#9aa3c7'}],
     ['TradingView',{up:'#26a69a',dn:'#ef5350',wu:null,wd:null,bg:'#131722',grid:'#1e222d',ma:'#f5b53d'}],
@@ -2473,7 +2475,7 @@ function markInter(){lastInter=Date.now();try{localStorage.setItem(INTER_KEY,Str
 function simInter(){
   return new Promise(res=>{
     let n=4;const el=$('adSim'),btn=$('adClose'),cnt=$('adCnt');
-    el.classList.add('open');cnt.textContent=n;btn.disabled=true;btn.textContent='Ad chal raha hai…';
+    el.classList.add('open');cnt.textContent=n;btn.disabled=true;btn.textContent='Ad playing…';
     const iv=setInterval(()=>{n--;cnt.textContent=Math.max(0,n);if(n<=0){clearInterval(iv);btn.disabled=false;btn.textContent='✕ Close'}},1000);
     btn.onclick=()=>{if(btn.disabled)return;clearInterval(iv);el.classList.remove('open');btn.disabled=false;res('shown')};
   });
@@ -2513,7 +2515,7 @@ function vpnShow(kind){
   let m=$('vpnb');if(!m){m=document.createElement('div');m.id='vpnb';document.body.appendChild(m)}
   if(!kind){m.className='';return}
   m.className='open';
-  m.innerHTML=`<div class="vpnc"><div style="font-size:46px">🛡️</div><b>${kind==='country'?'Aapke desh mein available nahi':'VPN / Proxy band karo'}</b><p>${kind==='country'?'TradeRank aapke desh mein abhi available nahi hai.':'Fair leaderboard ke liye VPN ya proxy ke saath app nahi chalta. VPN band karke apne normal mobile data/WiFi se aao.'}</p><button class="addb" onclick="vpnCheck(true)">🔄 Dobara check karo</button></div>`;
+  m.innerHTML=`<div class="vpnc"><div style="font-size:46px">🛡️</div><b>${kind==='country'?'Not available in your country':'Turn off VPN / Proxy'}</b><p>${kind==='country'?'TradeRank is not available in your country yet.':'For a fair leaderboard, the app does not work with a VPN or proxy. Turn it off and use your regular mobile data or WiFi.'}</p><button class="addb" onclick="vpnCheck(true)">🔄 Check again</button></div>`;
 }
 async function vpnCheck(force){
   const bl=Array.isArray(appCfg.blockedCountries)?appCfg.blockedCountries:[];

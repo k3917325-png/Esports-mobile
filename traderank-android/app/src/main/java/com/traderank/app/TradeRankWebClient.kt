@@ -29,11 +29,11 @@ class TradeRankWebClient(private val activity: android.app.Activity) : WebViewCl
                          justify-content:center;height:100vh;text-align:center">
               <div style="padding:24px;max-width:340px">
                 <div style="font-size:56px">📡</div>
-                <h2>Internet nahi hai</h2>
-                <p style="color:#aaa">TradeRank chalane ke liye internet zaroori hai. WiFi ya mobile data on karke dobara try karo.</p>
+                <h2>No internet connection</h2>
+                <p style="color:#aaa">TradeRank needs an internet connection. Turn on Wi-Fi or mobile data and try again.</p>
                 <button onclick="location.href='$url'"
                   style="width:100%;padding:14px;border:0;border-radius:12px;background:#2962ff;color:#fff;font-size:16px;font-weight:700">
-                  🔄 Dobara try karo</button>
+                  🔄 Try again</button>
               </div>
             </body></html>
         """.trimIndent()
