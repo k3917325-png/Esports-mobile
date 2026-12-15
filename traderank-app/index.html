@@ -1599,6 +1599,16 @@ window.peSave=async()=>{
 };
 function openAuth(){$('auth').classList.add('open');$('authErr').textContent=''}
 function closeAuth(){$('auth').classList.remove('open')}
+function authMsg(e,mode){
+  const c=((e&&e.code)||'').replace('auth/','');
+  const M={'invalid-credential':mode==='signup'?'Could not sign up. Check your details and try again.':'Wrong email or password, or no account with this email yet. Check them, or tap Sign up to create an account.',
+    'wrong-password':'Wrong password. Please try again.','user-not-found':'No account found with this email. Tap Sign up to create one.',
+    'invalid-email':'Please enter a valid email address.','email-already-in-use':'This email already has an account. Tap Login instead.',
+    'weak-password':'Password is too weak. Use at least 6 characters.','too-many-requests':'Too many attempts. Please wait a few minutes and try again.',
+    'network-request-failed':'Network problem. Check your internet and try again.','user-disabled':'This account has been disabled. Contact support.',
+    'missing-password':'Please enter your password.','missing-email':'Please enter your email.'};
+  return M[c]||(c||(e&&e.message)||'Something went wrong. Please try again.');
+}
 async function authGo(mode,p){
   p=p||'a';
   const name=$(p+'Name').value.trim(),email=$(p+'Email').value.trim(),pw=$(p+'Pw').value,err=p==='a'?$('authErr'):$(p+'Err');
@@ -1611,7 +1621,7 @@ async function authGo(mode,p){
       await FB.signup(name.slice(0,20),email,pw);
     }else await FB.login(email,pw);
     closeAuth();
-  }catch(e){err.textContent=((e.code||'').replace('auth/','')||e.message||'Error')}
+  }catch(e){err.textContent=authMsg(e,mode)}
 }
 async function doLogout(){try{await FB.logout()}catch(e){}}
 window.addEventListener('fb-auth',async e=>{
