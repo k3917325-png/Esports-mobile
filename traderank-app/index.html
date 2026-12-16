@@ -406,6 +406,35 @@ html.blk .gl,html.blk .pf-hero,html.blk .supc{background:#0b0b0e;border-color:#2
 html.blk .mi,html.blk .pcard,html.blk .bal,html.blk .stat{background:#0b0b0e;border-color:#26262c}
 html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
 .peerr{color:#ff8a9a;font-size:13px;min-height:18px;margin:8px 0}
+
+/* ---- Login screens (TradeRank blue/green) ---- */
+#gate,#auth{background:radial-gradient(120% 70% at 80% 100%,#0b3fd6 0,transparent 60%),radial-gradient(90% 60% at 0 0,#123bb0 0,transparent 55%),linear-gradient(180deg,#061146,#020721)!important;overflow-y:auto;align-items:flex-start!important;padding:0 18px 24px!important}
+#gate .gbox,#auth .gbox{max-width:400px;margin:auto;padding-top:max(34px,6vh);gap:12px;position:relative;z-index:1}
+#gate .cnd,#auth .cnd{position:absolute;right:0;top:0;width:130px;height:130px;opacity:.75;pointer-events:none}
+.lgo{width:128px;height:96px;margin:0 auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.bn{font-size:44px;font-style:italic;font-weight:900;letter-spacing:-.5px;color:#fff;line-height:1;text-shadow:0 4px 14px rgba(0,0,0,.4)}
+.bn span{color:#4cf04c}
+.gbox .gsub{display:flex;align-items:center;gap:10px;justify-content:center;color:#e8edff;font-style:italic;font-size:15px}
+.gbox .gsub i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#3d6bff 60%,#4cf04c);max-width:60px}
+.gbox .gsub i:last-child{transform:scaleX(-1)}
+.gcard{background:linear-gradient(180deg,#fafbff,#e9edfb);border-radius:24px;padding:18px 16px 12px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(110,150,255,.35);margin-top:4px}
+.fld{display:flex;align-items:center;gap:10px;background:#f4f6fe;border:1.5px solid #c9d0ee;border-radius:16px;padding:0 12px;height:54px}
+.fld:focus-within{border-color:#2f5bff;box-shadow:0 0 0 3px rgba(47,91,255,.18)}
+.fld svg{width:22px;height:22px;flex:none;fill:#14267a}
+.fld input{flex:1;min-width:0;background:transparent!important;border:0!important;outline:0;color:#101a55!important;font-size:16px;padding:0!important}
+.fld input::placeholder{color:#4b57a0;opacity:.85}
+.eye{background:none;border:0;padding:4px;color:#14267a;display:flex}
+.eye svg{width:24px;height:24px;fill:none}.eye .slash{display:block}.eye.on .slash{display:none}
+.gcard .ferr{text-align:center;min-height:0;font-size:13px}
+.gcard .ferr:empty{display:none}
+.gbtn{display:block;width:100%;flex:none;text-align:center;border:0;border-radius:16px;height:54px;font-size:19px;font-weight:800;color:#0e1a63;background:#fff;box-shadow:inset 0 0 0 2px #14267a}
+.gbtn.gp{color:#fff;background:linear-gradient(180deg,#46e83a,#16b52a);box-shadow:0 8px 18px rgba(30,200,60,.4),inset 0 1px 0 rgba(255,255,255,.4)}
+.gbtn:active{transform:scale(.98)}
+.gcard .alink{color:#3a4a9a;font-size:14px;padding:6px}
+.tag{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;text-align:left}
+.tag svg{width:64px;height:40px}
+.tag b{display:block;color:#fff;font-size:22px;font-style:italic;font-weight:800}
+.tag em{display:block;color:#4cf04c;font-size:26px;font-style:italic;font-weight:900;margin-left:14px}
 </style>
 </head>
 <body class="home">
@@ -493,17 +522,20 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
 </div>
 
 <div id="gate">
+  <svg class="cnd" viewBox="0 0 150 150" aria-hidden="true"><g stroke-width="3" stroke-linecap="round"><g stroke="#3ddc84" fill="#3ddc84"><path d="M20 120v-30M20 105h0"/><rect x="14" y="96" width="12" height="18" rx="2"/><path d="M52 95v-32"/><rect x="46" y="72" width="12" height="16" rx="2"/><path d="M114 60v-40"/><rect x="108" y="30" width="12" height="22" rx="2"/></g><g stroke="#ff4d6a" fill="#ff4d6a"><path d="M82 70v-36"/><rect x="76" y="44" width="12" height="20" rx="2"/><path d="M138 30v-26"/><rect x="132" y="10" width="12" height="16" rx="2"/></g></g></svg>
   <div class="gbox">
-    <div style="font-size:44px">📈</div>
-    <b style="font-size:26px;letter-spacing:.5px">TradeRank</b>
-    <span class="gsub">Log in or sign up to continue</span>
-    <input id="gName" placeholder="Username (sign up only)" maxlength="20" autocomplete="username">
-    <input id="gEmail" type="email" placeholder="Email" autocomplete="email">
-    <input id="gPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+    <svg class="lgo" viewBox="0 -10 124 100" aria-hidden="true"><path d="M6 58C10 34 34 22 62 20c-22 4-38 16-44 40-3-1-9-1-12-2z" fill="#fff" opacity=".95"/><rect x="30" y="52" width="13" height="26" rx="2" fill="#fff"/><rect x="48" y="40" width="13" height="38" rx="2" fill="#fff"/><rect x="66" y="28" width="13" height="50" rx="2" fill="#fff"/><rect x="84" y="14" width="13" height="64" rx="2" fill="#fff"/><path d="M22 40C46 34 70 28 96 6l-1 12 14-3L96 -2 84 12l7-1C70 24 46 30 22 40z" fill="#3ddc4a"/></svg><b class="bn">Trade<span>Rank</span></b><span class="gsub"><i></i>Log in or sign up to continue<i></i></span>
+    <div class="gcard">
+    <label class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg><input id="gName" placeholder="Username (sign up only)" maxlength="20" autocomplete="username"></label>
+    <label class="fld"><svg viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM5 7l7 5.5L19 7" fill-rule="evenodd"/></svg><input id="gEmail" type="email" placeholder="Email" autocomplete="email"></label>
+    <label class="fld"><svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h8V8a4 4 0 1 0-8 0z" fill-rule="evenodd"/></svg><input id="gPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password"><button type="button" class="eye" onclick="togPw(this)" aria-label="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="slash" d="M4 4l16 16" stroke="currentColor" stroke-width="2.4"/></svg></button></label>
     <div id="gErr" class="ferr"></div>
-    <div class="arow"><button class="abtn pr" onclick="authGo('login','g')">Login</button><button class="abtn" onclick="authGo('signup','g')">Sign up</button></div>
+    <button class="gbtn gp" onclick="authGo('login','g')">Login</button>
+    <button class="gbtn" onclick="authGo('signup','g')">Sign up</button>
     <button class="alink" onclick="forgotPw('g')">Forgot password?</button>
+    </div>
     <span class="gsub" id="gNote"></span>
+    <div class="tag"><svg viewBox="0 0 64 40"><path d="M2 34l16-14 10 8 20-20" fill="none" stroke="#3ddc84" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 4h20v18" fill="none" stroke="#3ddc84" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Trade Smart</b><em>Grow Fast</em></div></div>
   </div>
 </div>
 <div id="toast"></div>
@@ -525,15 +557,20 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
 </div>
 
 <div id="auth">
-  <div class="abox">
-    <b style="font-size:18px">👤 Login / Sign up</b>
-    <input id="aName" placeholder="Username (sign up only)" maxlength="20" autocomplete="username">
-    <input id="aEmail" type="email" placeholder="Email" autocomplete="email">
-    <input id="aPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
-    <div id="authErr"></div>
-    <div class="arow"><button class="abtn pr" onclick="authGo('login')">Login</button><button class="abtn" onclick="authGo('signup')">Sign up</button></div>
+  <svg class="cnd" viewBox="0 0 150 150" aria-hidden="true"><g stroke-width="3" stroke-linecap="round"><g stroke="#3ddc84" fill="#3ddc84"><path d="M20 120v-30M20 105h0"/><rect x="14" y="96" width="12" height="18" rx="2"/><path d="M52 95v-32"/><rect x="46" y="72" width="12" height="16" rx="2"/><path d="M114 60v-40"/><rect x="108" y="30" width="12" height="22" rx="2"/></g><g stroke="#ff4d6a" fill="#ff4d6a"><path d="M82 70v-36"/><rect x="76" y="44" width="12" height="20" rx="2"/><path d="M138 30v-26"/><rect x="132" y="10" width="12" height="16" rx="2"/></g></g></svg>
+  <div class="gbox">
+    <svg class="lgo" viewBox="0 -10 124 100" aria-hidden="true"><path d="M6 58C10 34 34 22 62 20c-22 4-38 16-44 40-3-1-9-1-12-2z" fill="#fff" opacity=".95"/><rect x="30" y="52" width="13" height="26" rx="2" fill="#fff"/><rect x="48" y="40" width="13" height="38" rx="2" fill="#fff"/><rect x="66" y="28" width="13" height="50" rx="2" fill="#fff"/><rect x="84" y="14" width="13" height="64" rx="2" fill="#fff"/><path d="M22 40C46 34 70 28 96 6l-1 12 14-3L96 -2 84 12l7-1C70 24 46 30 22 40z" fill="#3ddc4a"/></svg><b class="bn">Trade<span>Rank</span></b><span class="gsub"><i></i>Log in or sign up to continue<i></i></span>
+    <div class="gcard">
+    <label class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg><input id="aName" placeholder="Username (sign up only)" maxlength="20" autocomplete="username"></label>
+    <label class="fld"><svg viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM5 7l7 5.5L19 7" fill-rule="evenodd"/></svg><input id="aEmail" type="email" placeholder="Email" autocomplete="email"></label>
+    <label class="fld"><svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h8V8a4 4 0 1 0-8 0z" fill-rule="evenodd"/></svg><input id="aPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password"><button type="button" class="eye" onclick="togPw(this)" aria-label="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="slash" d="M4 4l16 16" stroke="currentColor" stroke-width="2.4"/></svg></button></label>
+    <div id="authErr" class="ferr"></div>
+    <button class="gbtn gp" onclick="authGo('login')">Login</button>
+    <button class="gbtn" onclick="authGo('signup')">Sign up</button>
     <button class="alink" onclick="forgotPw('a')">Forgot password?</button>
     <button class="alink" onclick="closeAuth()">Cancel</button>
+    </div>
+    <div class="tag"><svg viewBox="0 0 64 40"><path d="M2 34l16-14 10 8 20-20" fill="none" stroke="#3ddc84" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 4h20v18" fill="none" stroke="#3ddc84" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Trade Smart</b><em>Grow Fast</em></div></div>
   </div>
 </div>
 
@@ -1611,6 +1648,7 @@ function authMsg(e,mode){
     'missing-password':'Please enter your password.','missing-email':'Please enter your email.'};
   return M[c]||(c||(e&&e.message)||'Something went wrong. Please try again.');
 }
+function togPw(b){const i=b.parentNode.querySelector('input');const sh=i.type==='password';i.type=sh?'text':'password';b.classList.toggle('on',sh)}
 async function forgotPw(p){
   const email=$(p+'Email').value.trim(),err=p==='a'?$('authErr'):$(p+'Err');
   err.style.color='';err.textContent='';
@@ -2272,7 +2310,7 @@ window.addEventListener('online',initFB);
 <script>
 /* ===== TradeRank neon theme: home / markets / leaders / portfolio / menu ===== */
 homeTab='home';
-const LOGO='<svg viewBox="0 0 48 48"><defs><linearGradient id="lg1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2d7bff"/><stop offset="1" stop-color="#f5b53d"/></linearGradient></defs><rect x="6" y="28" width="8" height="14" rx="2" fill="url(#lg1)"/><rect x="18" y="20" width="8" height="22" rx="2" fill="url(#lg1)"/><rect x="30" y="10" width="8" height="32" rx="2" fill="url(#lg1)"/><path d="M5 22 L18 12 L25 16 L42 4" stroke="#4fd0ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 4 H42 V12" stroke="#4fd0ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOGO='<svg viewBox="0 0 48 48"><defs><linearGradient id="lg1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2d7bff"/><stop offset="1" stop-color="#f5b53d"/></linearGradient></defs><rect x="6" y="28" width="8" height="14" rx="2" fill="#3ddc4a"/><rect x="18" y="20" width="8" height="22" rx="2" fill="#3ddc4a"/><rect x="30" y="10" width="8" height="32" rx="2" fill="#3ddc4a"/><path d="M5 22 L18 12 L25 16 L42 4" stroke="#4fd0ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 4 H42 V12" stroke="#4fd0ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 (function(){const h=document.querySelector('#home .hh');if(h)h.insertAdjacentHTML('beforeend','<div class="brand">'+LOGO+'<div><b>Trade<i>Rank</i></b><span>Trade • Rank • Win</span></div></div>')})();
 (function(){const n=document.getElementById('hNav');if(n)n.innerHTML='<button class="ni on" data-n="home"><i>🏠</i>Home</button><button class="ni" data-n="watch"><i>📈</i>Markets</button><button class="ni" data-n="port"><i>💼</i>Portfolio</button><button class="ni" data-n="lb"><i>🏆</i>Leaders</button><button class="ni" data-n="menu"><i>☰</i>Menu</button>'})();
 
