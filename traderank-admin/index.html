@@ -139,7 +139,7 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyCC8y_IV3V35XrQwUJEXZxNcNyOY01t9fA",authDom
         <span class="mut" style="display:block;margin-top:6px">AdMob <b>App ID</b> (ca-app-pub-…~…) app ke AndroidManifest mein rehta hai, yahan nahi. Testing ke liye Google ka test unit: <code>ca-app-pub-3940256099942544/5224354917</code></span>
       </div>
 
-      <div class="g2" style="margin-top:6px"><div><label class="fl">Trade History kitne din rakhe (default 90 = 3 mahine)</label><input id="cHDays" type="number" min="1" max="365" inputmode="numeric"></div></div>
+      <div class="g2" style="margin-top:6px"><div><label class="fl">Trade History kitne din rakhe (0 = jab tak user account hai, hamesha)</label><input id="cHDays" type="number" min="0" max="365" inputmode="numeric"></div></div>
       <span class="mut" style="display:block;margin-top:4px">Itne din ke baad user ki purani trades history apne aap hat jaati hai.</span>
       <div class="g2" style="margin-top:6px"><div><label class="fl">Rewarded ad ke beech gap (second)</label><input id="cACool" type="number" min="0" max="3600" inputmode="numeric"></div></div>
       <span class="mut" style="display:block;margin-top:4px">180 = 3 minute. Ad dekhne ke baad button par timer chalta hai, timer khatam hone par hi agla ad.</span>
@@ -244,7 +244,7 @@ else{
       $('cLogin').checked=c.loginRequired!==false;
       $('cTest').checked=!!c.testAds;
       $('cBan').checked=c.bannerEnabled!==false;$('cInt').checked=c.interstitialEnabled!==false;$('cGap').value=c.interstitialGapMin||12;{const t=Array.isArray(c.interstitialTabs)?c.interstitialTabs:['port','lb'];['watch','port','lb','menu'].forEach(k=>$('cIT_'+k).checked=t.includes(k))}
-      $('cReward').value=c.rewardAmount;$('cLbP').checked=c.lbProfitOnly!==false;$('cPhoto').checked=c.photoUpload!==false;$('cHDays').value=c.historyDays||90;blk=Array.isArray(c.blockedCountries)?c.blockedCountries.slice():[];blkDraw();$('cACool').value=c.adCooldownSec!=null?c.adCooldownSec:180;$('cVpn').checked=c.vpnBlock!==false;$('cIndia').checked=!!c.indiaOnly;
+      $('cReward').value=c.rewardAmount;$('cLbP').checked=c.lbProfitOnly!==false;$('cPhoto').checked=c.photoUpload!==false;$('cHDays').value=c.historyDays||0;blk=Array.isArray(c.blockedCountries)?c.blockedCountries.slice():[];blkDraw();$('cACool').value=c.adCooldownSec!=null?c.adCooldownSec:180;$('cVpn').checked=c.vpnBlock!==false;$('cIndia').checked=!!c.indiaOnly;
       {const s=c.support||{};$('sTitle').value=s.title||'Support Team';$('sText').value=s.text||'';$('sIg').value=s.instagram||'';$('sTg').value=s.telegram||'';$('sWa').value=s.whatsapp||'';$('sYt').value=s.youtube||'';$('sEm').value=s.email||'';$('sWeb').value=s.website||'';$('sCL').value=s.customLabel||'';$('sCU').value=s.customUrl||''}$('cPRev').checked=c.photoReview!==false;$('cTLim').value=c.dailyTradeLimit||100;$('cMaxOpen').value=c.maxOpenPos||3;
       $('cLimit').value=c.dailyAdLimit;
       $('cNet').value=c.adNetwork==='admob'?'admob':'unity';
@@ -274,7 +274,7 @@ else{
       const acool=Math.round(+$('cACool').value);
       if(!(acool>=0&&acool<=3600)){st.textContent='Ad gap 0 se 3600 second ke beech rakho';return}
       const hdays=Math.round(+$('cHDays').value);
-      if(!(hdays>=1&&hdays<=365)){st.textContent='History 1 se 365 din ke beech rakho';return}
+      if(!(hdays>=0&&hdays<=365)){st.textContent='History 0 (hamesha) ya 1 se 365 din rakho';return}
       const mop=Math.round(+$('cMaxOpen').value);
       if(!(mop>=1&&mop<=50)){st.textContent='Max open trades 1 se 50 ke beech rakho';return}
       const gap=Math.round(+$('cGap').value);
