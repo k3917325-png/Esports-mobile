@@ -139,7 +139,7 @@ window.FIREBASE_CONFIG={apiKey:"AIzaSyCC8y_IV3V35XrQwUJEXZxNcNyOY01t9fA",authDom
         <span class="mut" style="display:block;margin-top:6px">AdMob <b>App ID</b> (ca-app-pub-…~…) app ke AndroidManifest mein rehta hai, yahan nahi. Testing ke liye Google ka test unit: <code>ca-app-pub-3940256099942544/5224354917</code></span>
       </div>
 
-      <div class="g2" style="margin-top:6px"><div><label class="fl">Trade History kitne din rakhe (0 = jab tak user account hai, hamesha)</label><input id="cHDays" type="number" min="0" max="365" inputmode="numeric"></div></div>
+      <div class="g2" style="margin-top:6px"><div><label class="fl">Har closed trade ki History kitne minute rakhe (default 60 = 1 ghanta)</label><input id="cHDays" type="number" min="1" max="1440" inputmode="numeric"></div></div>
       <span class="mut" style="display:block;margin-top:4px">Itne din ke baad user ki purani trades history apne aap hat jaati hai.</span>
       <div class="g2" style="margin-top:6px"><div><label class="fl">Rewarded ad ke beech gap (second)</label><input id="cACool" type="number" min="0" max="3600" inputmode="numeric"></div></div>
       <span class="mut" style="display:block;margin-top:4px">180 = 3 minute. Ad dekhne ke baad button par timer chalta hai, timer khatam hone par hi agla ad.</span>
@@ -244,7 +244,7 @@ else{
       $('cLogin').checked=c.loginRequired!==false;
       $('cTest').checked=!!c.testAds;
       $('cBan').checked=c.bannerEnabled!==false;$('cInt').checked=c.interstitialEnabled!==false;$('cGap').value=c.interstitialGapMin||12;{const t=Array.isArray(c.interstitialTabs)?c.interstitialTabs:['port','lb'];['watch','port','lb','menu'].forEach(k=>$('cIT_'+k).checked=t.includes(k))}
-      $('cReward').value=c.rewardAmount;$('cLbP').checked=c.lbProfitOnly!==false;$('cPhoto').checked=c.photoUpload!==false;$('cHDays').value=c.historyDays||0;blk=Array.isArray(c.blockedCountries)?c.blockedCountries.slice():[];blkDraw();$('cACool').value=c.adCooldownSec!=null?c.adCooldownSec:180;$('cVpn').checked=c.vpnBlock!==false;$('cIndia').checked=!!c.indiaOnly;
+      $('cReward').value=c.rewardAmount;$('cLbP').checked=c.lbProfitOnly!==false;$('cPhoto').checked=c.photoUpload!==false;$('cHDays').value=c.historyMins||60;blk=Array.isArray(c.blockedCountries)?c.blockedCountries.slice():[];blkDraw();$('cACool').value=c.adCooldownSec!=null?c.adCooldownSec:180;$('cVpn').checked=c.vpnBlock!==false;$('cIndia').checked=!!c.indiaOnly;
       {const s=c.support||{};$('sTitle').value=s.title||'Support Team';$('sText').value=s.text||'';$('sIg').value=s.instagram||'';$('sTg').value=s.telegram||'';$('sWa').value=s.whatsapp||'';$('sYt').value=s.youtube||'';$('sEm').value=s.email||'';$('sWeb').value=s.website||'';$('sCL').value=s.customLabel||'';$('sCU').value=s.customUrl||''}$('cPRev').checked=c.photoReview!==false;$('cTLim').value=c.dailyTradeLimit||100;$('cMaxOpen').value=c.maxOpenPos||3;
       $('cLimit').value=c.dailyAdLimit;
       $('cNet').value=c.adNetwork==='admob'?'admob':'unity';
@@ -274,7 +274,7 @@ else{
       const acool=Math.round(+$('cACool').value);
       if(!(acool>=0&&acool<=3600)){st.textContent='Ad gap 0 se 3600 second ke beech rakho';return}
       const hdays=Math.round(+$('cHDays').value);
-      if(!(hdays>=0&&hdays<=365)){st.textContent='History 0 (hamesha) ya 1 se 365 din rakho';return}
+      if(!(hdays>=1&&hdays<=1440)){st.textContent='History 1 se 1440 minute ke beech rakho';return}
       const mop=Math.round(+$('cMaxOpen').value);
       if(!(mop>=1&&mop<=50)){st.textContent='Max open trades 1 se 50 ke beech rakho';return}
       const gap=Math.round(+$('cGap').value);
@@ -283,7 +283,7 @@ else{
       const missing=net==='unity'?(!key||!unit):!aunit;
       if(missing&&!test&&!confirm('Chune hue network ke ID khaali hain, isliye asli ads fail honge. Phir bhi save karein?'))return;
       const data={loginRequired:$('cLogin').checked,testAds:test,rewardAmount:reward,dailyAdLimit:limit,adNetwork:net,
-        bannerEnabled:$('cBan').checked,interstitialEnabled:$('cInt').checked,interstitialGapMin:gap,interstitialTabs:['watch','port','lb','menu'].filter(k=>$('cIT_'+k).checked),dailyTradeLimit:tlim,maxOpenPos:mop,lbProfitOnly:$('cLbP').checked,historyDays:hdays,adCooldownSec:acool,blockedCountries:blk.slice(),vpnBlock:$('cVpn').checked,indiaOnly:$('cIndia').checked,photoUpload:$('cPhoto').checked,support:{title:$('sTitle').value.trim().slice(0,30),text:$('sText').value.trim().slice(0,80),instagram:$('sIg').value.trim(),telegram:$('sTg').value.trim(),whatsapp:$('sWa').value.trim(),youtube:$('sYt').value.trim(),email:$('sEm').value.trim(),website:$('sWeb').value.trim(),customLabel:$('sCL').value.trim(),customUrl:$('sCU').value.trim()},photoReview:$('cPRev').checked,
+        bannerEnabled:$('cBan').checked,interstitialEnabled:$('cInt').checked,interstitialGapMin:gap,interstitialTabs:['watch','port','lb','menu'].filter(k=>$('cIT_'+k).checked),dailyTradeLimit:tlim,maxOpenPos:mop,lbProfitOnly:$('cLbP').checked,historyMins:hdays,adCooldownSec:acool,blockedCountries:blk.slice(),vpnBlock:$('cVpn').checked,indiaOnly:$('cIndia').checked,photoUpload:$('cPhoto').checked,support:{title:$('sTitle').value.trim().slice(0,30),text:$('sText').value.trim().slice(0,80),instagram:$('sIg').value.trim(),telegram:$('sTg').value.trim(),whatsapp:$('sWa').value.trim(),youtube:$('sYt').value.trim(),email:$('sEm').value.trim(),website:$('sWeb').value.trim(),customLabel:$('sCL').value.trim(),customUrl:$('sCU').value.trim()},photoReview:$('cPRev').checked,
         unity:{appKey:key,adUnitId:unit,bannerAdUnitId:$('cUBan').value.trim(),interstitialAdUnitId:$('cUInt').value.trim()},admob:{rewardedUnitId:aunit,bannerUnitId:$('cABan').value.trim(),interstitialUnitId:$('cAInt').value.trim()},updated:Fs.serverTimestamp()};
       $('cSave').disabled=true;st.textContent='Save ho raha hai…';
       try{await Fs.setDoc(Fs.doc(db,'config','app'),data,{merge:true});st.innerHTML='<span class="okmsg">✔ Save ho gaya</span>'}

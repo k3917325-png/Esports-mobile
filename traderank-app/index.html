@@ -697,13 +697,14 @@ function openPos(side,price){
   pos.push({id:idn++,side,lots:l,entry:price,mg:need,sl:null,tp:null,sym,t0:Date.now()});posSig='';return true
 }
 /* ---- Trade history: poori history phone mein, admin ke set kiye din (default 90 = 3 mahine) ke baad apne aap delete ---- */
-const histDays=()=>Math.max(0,Math.min(365,Math.round(+(appCfg&&appCfg.historyDays)||0)));
+const histMins=()=>Math.max(1,Math.min(1440,Math.round(+(appCfg&&appCfg.historyMins)||60)));   // each closed trade stays for this many minutes (default 60)
 let HN=0;
+setInterval(()=>{try{const b=HN;histLoad();if(HN!==b){portSig='';if(typeof homeTab!=='undefined'&&homeTab==='port'&&typeof renderHome==='function')renderHome();if($('histm')&&typeof histDraw==='function')histDraw()}}catch(_){}},20000);
 const histKey=()=>lsKey()+'_h';
 function histLoad(){
   let a=[];try{a=JSON.parse(localStorage.getItem(histKey())||'[]')}catch(_){}
   if(!Array.isArray(a))a=[];
-  const hd=histDays(),lim=Date.now()-hd*86400000,keep=hd?a.filter(x=>x&&x.t>=lim):a.filter(x=>x);
+  const lim=Date.now()-histMins()*60000,keep=a.filter(x=>x&&x.t>=lim);
   if(keep.length!==a.length){try{localStorage.setItem(histKey(),JSON.stringify(keep))}catch(_){}}
   HN=keep.length;return keep;
 }
@@ -745,7 +746,7 @@ function histDraw(){
   <div class="hsum"><div><span>Trades</span><b>${all.length}</b></div><div><span>Win rate</span><b>${all.length?Math.round(w/all.length*100):0}%</b></div><div><span>Net P&amp;L</span><b class="${tot>=0?'pos':'neg'}">${sgn(Math.round(tot*100)/100)}</b></div></div>
   <div class="hfl"><button class="${hFilt==='all'?'on':''}" onclick="hSet('all')">All</button><button class="${hFilt==='win'?'on':''}" onclick="hSet('win')">Profit</button><button class="${hFilt==='loss'?'on':''}" onclick="hSet('loss')">Loss</button></div>
   <div class="thl">${L.length?L.map(x=>`<div class="thr"><div class="thh"><b class="${x.side==='B'?'pos':'neg'}">${x.side==='B'?'BUY':'SELL'} ${esc(x.sym||'')} <small>${(+x.lots).toFixed(2)} lot</small></b><b class="${x.pl>=0?'pos':'neg'}">${x.pl>=0?'+':'-'}${money(Math.abs(x.pl))}</b></div><div class="thd">${px(x.entry)} → ${px(x.exit)} • ${esc(x.why||'')}</div><div class="thd">${x.t0?hfmt(x.t0)+' → ':''}${hfmt(x.t)}</div></div>`).join(''):'<div class="hemp">No trades yet.</div>'}</div>
-  <div class="hnote">${histDays()?`⏳ History is kept for ${histDays()} days, then older trades are removed automatically.`:'📜 Your history is kept as long as your account exists.'}</div></div>`;
+  <div class="hnote">⏳ Each closed trade stays here for ${histMins()>=60&&histMins()%60===0?histMins()/60+' hour'+(histMins()>60?'s':''):histMins()+' minutes'}, then it is removed automatically.</div></div>`;
 }
 function closePos(p,price,why){
   const pl=(p.side==='B'?price-p.entry:p.entry-price)*p.lots*S.cs;
@@ -1706,7 +1707,7 @@ window.addEventListener('fb-auth',async e=>{
 });
 
 /* ================= REMOTE CONFIG (admin panel) + LOGIN GATE + REWARDED ADS ================= */
-const CFG_DEF={loginRequired:true,bannerEnabled:true,interstitialEnabled:true,interstitialGapMin:12,interstitialTabs:['port','lb'],dailyTradeLimit:100,maxOpenPos:3,lbProfitOnly:true,photoUpload:true,photoReview:true,historyDays:0,adCooldownSec:180,vpnBlock:true,indiaOnly:false,blockedCountries:[],support:{title:'Support Team',text:'Having a problem? Contact us',instagram:'',telegram:'',whatsapp:'',youtube:'',email:'',website:'',customLabel:'',customUrl:''},adNetwork:'unity',rewardAmount:1000,dailyAdLimit:20,testAds:false,unity:{appKey:'',adUnitId:'',bannerAdUnitId:'',interstitialAdUnitId:''},admob:{rewardedUnitId:'',bannerUnitId:'ca-app-pub-3940256099942544/6300978111',interstitialUnitId:''}};
+const CFG_DEF={loginRequired:true,bannerEnabled:true,interstitialEnabled:true,interstitialGapMin:12,interstitialTabs:['port','lb'],dailyTradeLimit:100,maxOpenPos:3,lbProfitOnly:true,photoUpload:true,photoReview:true,historyMins:60,adCooldownSec:180,vpnBlock:true,indiaOnly:false,blockedCountries:[],support:{title:'Support Team',text:'Having a problem? Contact us',instagram:'',telegram:'',whatsapp:'',youtube:'',email:'',website:'',customLabel:'',customUrl:''},adNetwork:'unity',rewardAmount:1000,dailyAdLimit:20,testAds:false,unity:{appKey:'',adUnitId:'',bannerAdUnitId:'',interstitialAdUnitId:''},admob:{rewardedUnitId:'',bannerUnitId:'ca-app-pub-3940256099942544/6300978111',interstitialUnitId:''}};
 let appCfg=(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('ts_cfg')||'null')}catch(_){}return Object.assign({},CFG_DEF,c||{})})();
 let cfgAt=0,adBusy=false;
 function tradePnl(){return Math.round((bal-10000-(acct.bonus||0))*100)/100}   // leaderboard sirf trading profit se (ad bonus alag)
