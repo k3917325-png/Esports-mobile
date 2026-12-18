@@ -746,7 +746,7 @@ function histDraw(){
   <div class="hsum"><div><span>Trades</span><b>${all.length}</b></div><div><span>Win rate</span><b>${all.length?Math.round(w/all.length*100):0}%</b></div><div><span>Net P&amp;L</span><b class="${tot>=0?'pos':'neg'}">${sgn(Math.round(tot*100)/100)}</b></div></div>
   <div class="hfl"><button class="${hFilt==='all'?'on':''}" onclick="hSet('all')">All</button><button class="${hFilt==='win'?'on':''}" onclick="hSet('win')">Profit</button><button class="${hFilt==='loss'?'on':''}" onclick="hSet('loss')">Loss</button></div>
   <div class="thl">${L.length?L.map(x=>`<div class="thr"><div class="thh"><b class="${x.side==='B'?'pos':'neg'}">${x.side==='B'?'BUY':'SELL'} ${esc(x.sym||'')} <small>${(+x.lots).toFixed(2)} lot</small></b><b class="${x.pl>=0?'pos':'neg'}">${x.pl>=0?'+':'-'}${money(Math.abs(x.pl))}</b></div><div class="thd">${px(x.entry)} → ${px(x.exit)} • ${esc(x.why||'')}</div><div class="thd">${x.t0?hfmt(x.t0)+' → ':''}${hfmt(x.t)}</div></div>`).join(''):'<div class="hemp">No trades yet.</div>'}</div>
-  <div class="hnote">⏳ Each closed trade stays here for ${histMins()>=60&&histMins()%60===0?histMins()/60+' hour'+(histMins()>60?'s':''):histMins()+' minutes'}, then it is removed automatically.</div></div>`;
+  <div class="hnote">⏳ Each closed trade stays here for ${histMins()>=60&&histMins()%60===0?histMins()/60+' hour'+(histMins()>60?'s':''):histMins()+' minutes'}, then it is removed automatically. History is stored on this device only.</div></div>`;
 }
 function closePos(p,price,why){
   const pl=(p.side==='B'?price-p.entry:p.entry-price)*p.lots*S.cs;
@@ -1369,7 +1369,7 @@ function menuHTML(){
   <button class="mi" onclick="openHist()">📜 Trade History<span class="ch">›</span></button>
   <button class="mi" onclick="clearDraw()">🧹 Clear all drawings</button>
   <button class="mi" onclick="fsToggle()">⛶ Fullscreen on/off</button>
-  <div class="note" style="padding:18px 16px">TradeRank (demo): all prices are simulated, not real market data. No real money is involved.</div>`;
+  <div class="note" style="padding:18px 16px">TradeRank is a trading simulator. Prices come from live market feeds, but all trades are simulated. No real money is involved.</div>`;
 }
 function renderHome(){
   const b=$('hBody');
@@ -2391,7 +2391,8 @@ function menuHTML(){
   <button class="mi" onclick="openHist()">📜 Trade History<span class="ch">›</span></button>
   <button class="mi" onclick="clearDraw()">🧹 Clear Drawings<span class="ch">›</span></button><button class="mi" onclick="fsToggle()">⛶ Fullscreen<span class="ch">›</span></button>
   ${supportHTML()}
-  <div class="note" style="padding:16px">TradeRank (demo): prices are simulated. No real money involved.${(()=>{try{return window.NativeAds&&NativeAds.appBuild?'<br><small style="opacity:.6">App '+esc(NativeAds.appBuild())+'</small>':''}catch(_){return ''}})()}</div>`;
+  <button class="mi" onclick="openLink(new URL('legal.html#privacy',location.href).href)">🔒 Privacy Policy<span class="ch">›</span></button><button class="mi" onclick="openLink(new URL('legal.html#terms',location.href).href)">📄 Terms of Use<span class="ch">›</span></button>
+  <div class="note" style="padding:16px">TradeRank is a simulator: live market prices, virtual money. No real money involved.${(()=>{try{return window.NativeAds&&NativeAds.appBuild?'<br><small style="opacity:.6">App '+esc(NativeAds.appBuild())+'</small>':''}catch(_){return ''}})()}</div>`;
 }
 /* leaderboard: podium + list + Your Rank bar */
 function lbHTML(){
@@ -2518,7 +2519,8 @@ let bannerOn=false,bannerKey='';
 function syncBanner(){
   const on=document.body.className==='home'&&appCfg.bannerEnabled!==false;   // sirf Home/Markets/Portfolio/Leaders/Menu par; chart par kabhi nahi
   const slot=$('adTop');if(!slot)return;
-  slot.style.display=(on&&!hasNative())?'flex':'none';
+  const prev=/[?&]adpreview/.test(location.search);   // placeholder box only for design previews, never for real users
+  slot.style.display=(on&&!hasNative()&&prev)?'flex':'none';
   slot.textContent=hasNative()?'':'📢 Banner Ad';
   if(hasNative()&&window.NativeAds.showBanner){
     try{
