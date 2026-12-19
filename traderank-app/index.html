@@ -711,11 +711,12 @@ function histLoad(){
 function histAdd(r){const a=histLoad();a.unshift(r);HN=a.length;try{localStorage.setItem(histKey(),JSON.stringify(a.slice(0,5000)))}catch(_){}}
 const hfmt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes())};
 /* ---- Display: brightness + Black (AMOLED) theme, phone mein yaad rehta hai ---- */
-let DISP={b:100,blk:false,wht:false};
+let DISP={b:100,blk:true,wht:false};
 try{Object.assign(DISP,JSON.parse(localStorage.getItem('ts_disp')||'{}'))}catch(_){}
 function dispApply(){
   DISP.b=Math.max(30,Math.min(100,Math.round(+DISP.b||100)));
-  document.documentElement.classList.toggle('blk',!!DISP.blk&&!DISP.wht);
+  DISP.blk=!DISP.wht;
+  document.documentElement.classList.toggle('blk',!DISP.wht);
   document.documentElement.classList.toggle('wht',!!DISP.wht);
   let o=$('dimv');if(!o){o=document.createElement('div');o.id='dimv';document.body.appendChild(o)}
   o.style.opacity=String((100-DISP.b)/100*0.85);
@@ -724,15 +725,15 @@ function dispApply(){
 window.openDisp=()=>{let m=$('dispm');if(!m){m=document.createElement('div');m.id='dispm';document.body.appendChild(m)}m.className='open';dispDraw()};
 window.dClose=()=>{const m=$('dispm');if(m)m.className=''};
 window.dBri=v=>{DISP.b=+v;dispApply();const e=$('dbv');if(e)e.textContent=DISP.b+'%'};
-window.dThm=t=>{DISP.blk=t==='blk';DISP.wht=t==='wht';dispApply();dispDraw()};
+window.dThm=t=>{DISP.wht=t==='wht';DISP.blk=!DISP.wht;dispApply();dispDraw()};
 function dispDraw(){
   const m=$('dispm');if(!m)return;
   m.innerHTML=`<div class="pecard"><div class="peh"><b>🎨 Display</b><button class="pex" onclick="dClose()">✕</button></div>
   <div class="dsec"><div class="dlab"><span>☀️ Brightness</span><b id="dbv">${DISP.b}%</b></div><input id="dbr" type="range" min="30" max="100" step="1" value="${DISP.b}" oninput="dBri(this.value)"><div class="dhint">Dim the app (you can also adjust your phone's brightness separately).</div></div>
   <div class="dsec"><div class="dlab"><span>🌑 Theme</span></div>
-    <div class="dthm"><button class="${!DISP.blk&&!DISP.wht?'on':''}" onclick="dThm('def')"><i style="background:linear-gradient(135deg,#2a0f78,#07051a)"></i>Purple</button><button class="${DISP.blk&&!DISP.wht?'on':''}" onclick="dThm('blk')"><i style="background:#000;border:1px solid #444"></i>Black</button><button class="${DISP.wht?'on':''}" onclick="dThm('wht')"><i style="background:#fff;border:1px solid #cfd3e6"></i>White</button></div>
+    <div class="dthm"><button class="${!DISP.wht?'on':''}" onclick="dThm('blk')"><i style="background:#000;border:1px solid #444"></i>Black</button><button class="${DISP.wht?'on':''}" onclick="dThm('wht')"><i style="background:#fff;border:1px solid #cfd3e6"></i>White</button></div>
     <div class="dhint">Black: pure black (AMOLED), saves battery. White: easier to read in daylight (chart turns white too).</div></div>
-  <button class="pbtn" style="margin-top:6px" onclick="DISP={b:100,blk:false,wht:false};dispApply();dispDraw()">↺ Reset</button></div>`;
+  <button class="pbtn" style="margin-top:6px" onclick="DISP={b:100,blk:true,wht:false};dispApply();dispDraw()">↺ Reset</button></div>`;
 }
 let hFilt='all';
 window.openHist=()=>{let m=$('histm');if(!m){m=document.createElement('div');m.id='histm';document.body.appendChild(m)}m.className='open';hFilt='all';histDraw()};
@@ -1367,8 +1368,6 @@ function menuHTML(){
   return `<h4>Menu</h4>${acctHTML()}
   <button class="mi" onclick="openDisp()">🎨 Display: Brightness &amp; Black<span class="ch">›</span></button>
   <button class="mi" onclick="openHist()">📜 Trade History<span class="ch">›</span></button>
-  <button class="mi" onclick="clearDraw()">🧹 Clear all drawings</button>
-  <button class="mi" onclick="fsToggle()">⛶ Fullscreen on/off</button>
   <div class="note" style="padding:18px 16px">TradeRank is a trading simulator. Prices come from live market feeds, but all trades are simulated. No real money is involved.</div>`;
 }
 function renderHome(){
@@ -2389,7 +2388,6 @@ function menuHTML(){
   ${isIn()?`<button class="mi" onclick="editName()">✏️ Edit Profile<span class="ch">›</span></button><button class="mi or" onclick="doLogout()">🚪 Logout<span class="ch">›</span></button><button class="mi pk" onclick="delAcct()">🗑 Delete Account<span class="ch">›</span></button>`:''}
   <button class="mi" onclick="openDisp()">🎨 Display: Brightness &amp; Black<span class="ch">›</span></button>
   <button class="mi" onclick="openHist()">📜 Trade History<span class="ch">›</span></button>
-  <button class="mi" onclick="clearDraw()">🧹 Clear Drawings<span class="ch">›</span></button><button class="mi" onclick="fsToggle()">⛶ Fullscreen<span class="ch">›</span></button>
   ${supportHTML()}
   <button class="mi" onclick="openLink(new URL('legal.html#privacy',location.href).href)">🔒 Privacy Policy<span class="ch">›</span></button><button class="mi" onclick="openLink(new URL('legal.html#terms',location.href).href)">📄 Terms of Use<span class="ch">›</span></button>
   <div class="note" style="padding:16px">TradeRank is a simulator: live market prices, virtual money. No real money involved.${(()=>{try{return window.NativeAds&&NativeAds.appBuild?'<br><small style="opacity:.6">App '+esc(NativeAds.appBuild())+'</small>':''}catch(_){return ''}})()}</div>`;
