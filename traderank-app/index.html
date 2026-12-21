@@ -769,6 +769,45 @@ function checkHits(){
     else{if(p.sl!=null&&ask()>=p.sl)closePos(p,p.sl,'SL');else if(p.tp!=null&&ask()<=p.tp)closePos(p,p.tp,'TP')}
   }
 }
+// While the app was closed/in background, SL/TP could have been touched. Replay candles since the trade opened (or last check).
+let cuBusy=false;
+async function catchUp(){
+  if(cuBusy||!pos.length||(typeof FEED_SIM!=='undefined'&&FEED_SIM)||!navigator.onLine)return;
+  cuBusy=true;
+  try{
+    const bySym={};pos.forEach(p=>{if(p.sl!=null||p.tp!=null)(bySym[p.sym||sym]=bySym[p.sym||sym]||[]).push(p)});
+    const hits=[];
+    for(const k of Object.keys(bySym)){
+      if(!SRC[k])continue;
+      const ps=bySym[k],since=Math.min(...ps.map(p=>p.t0||Date.now())),gap=Date.now()-since;
+      if(gap<20000)continue;
+      const iv=gap<=290*60000?['1m',60000]:gap<=1000*5*60000?['5m',300000]:['15m',900000];
+      const cnt=Math.min(1000,Math.ceil(gap/iv[1])+2);
+      let rows=null;
+      for(let t=0;t<SRC[k].length&&!rows;t++){
+        const i=(FS[k].i+t)%SRC[k].length;
+        try{const r=await rawKlines(k,iv[0],cnt,i);if(r&&r.length)rows=r}catch(_){}
+      }
+      if(!rows)continue;
+      rows.sort((a,b)=>a.t-b.t);
+      for(const c of rows){
+        for(const p of ps){
+          if(!pos.some(x=>x.id===p.id)||c.t<(p.t0||0))continue;
+          let sl=false,tp=false;
+          if(p.side==='B'){sl=p.sl!=null&&c.l<=p.sl;tp=p.tp!=null&&c.h>=p.tp}
+          else{sl=p.sl!=null&&c.h>=p.sl;tp=p.tp!=null&&c.l<=p.tp}
+          if(sl||tp){const why=sl?'SL':'TP';hits.push(k+' '+why);closePos(p,sl?p.sl:p.tp,why)}   // both in one candle: assume SL first (safer)
+        }
+      }
+    }
+    if(hits.length){posSig='';render();toast('Closed while you were away: '+hits.join(', '))}
+  }catch(_){}
+  cuBusy=false;
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(catchUp,800)});
+window.addEventListener('focus',()=>setTimeout(catchUp,800));
+window.addEventListener('online',()=>setTimeout(catchUp,1500));
+setTimeout(catchUp,4000);
 window.setLvl=(id,k,v)=>{
   const p=pos.find(x=>x.id===id);if(!p)return;
   const n=parseFloat(v);
