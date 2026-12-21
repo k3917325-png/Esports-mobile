@@ -435,6 +435,19 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
 .tag svg{width:64px;height:40px}
 .tag b{display:block;color:#fff;font-size:22px;font-style:italic;font-weight:800}
 .tag em{display:block;color:#4cf04c;font-size:26px;font-style:italic;font-weight:900;margin-left:14px}
+
+.csub{font-size:12px;color:var(--mut);margin-top:2px;font-weight:500}
+.cnav{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.cnav b{flex:1;text-align:center;font-size:16px}
+.cnav button{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font-size:20px}
+.cnav select{background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:7px 6px;font-size:12px}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cgrid i{font-style:normal;text-align:center;font-size:11px;color:var(--mut);padding:2px 0}
+.cl{border-radius:10px;padding:5px 0;text-align:center;min-height:50px;border:1px solid rgba(255,255,255,.1);min-width:0;overflow:hidden}
+.cl b{display:block;font-size:13px}.cl span{display:block;font-size:8.5px;font-weight:700;margin-top:3px;white-space:nowrap;letter-spacing:-.2px}
+.cl.e{border:0}.cl.z{color:#8b93b8;background:rgba(255,255,255,.03)}
+.cl.g{background:rgba(25,160,80,.28);border-color:rgba(60,220,120,.55);color:#9df5bf}
+.cl.r{background:rgba(190,45,60,.28);border-color:rgba(255,90,100,.55);color:#ffb0b8}
+.cl.t{box-shadow:0 0 0 2px #7b5cff}
 </style>
 </head>
 <body class="home">
@@ -701,6 +714,10 @@ const histMins=()=>Math.max(1,Math.min(1440,Math.round(+(appCfg&&appCfg.historyM
 let HN=0;
 setInterval(()=>{try{const b=HN;histLoad();if(HN!==b){portSig='';if(typeof homeTab!=='undefined'&&homeTab==='port'&&typeof renderHome==='function')renderHome();if($('histm')&&typeof histDraw==='function')histDraw()}}catch(_){}},20000);
 const histKey=()=>lsKey()+'_h';
+const dailyKey=()=>lsKey()+'_d';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function dailyLoad(){try{return JSON.parse(localStorage.getItem(dailyKey()))||{}}catch(_){return{}}}
+function dailyAdd(pl){const d=dailyLoad(),k=ymd(new Date()),e=d[k]||{pl:0,n:0,w:0};e.pl=Math.round((e.pl+pl)*100)/100;e.n++;if(pl>0)e.w++;d[k]=e;try{localStorage.setItem(dailyKey(),JSON.stringify(d))}catch(_){}}
 function histLoad(){
   let a=[];try{a=JSON.parse(localStorage.getItem(histKey())||'[]')}catch(_){}
   if(!Array.isArray(a))a=[];
@@ -739,19 +756,33 @@ let hFilt='all';
 window.openHist=()=>{let m=$('histm');if(!m){m=document.createElement('div');m.id='histm';document.body.appendChild(m)}m.className='open';hFilt='all';histDraw()};
 window.hClose=()=>{const m=$('histm');if(m)m.className=''};
 window.hSet=f=>{hFilt=f;histDraw()};
+let calM=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+window.calGo=n=>{calM=new Date(calM.getFullYear(),calM.getMonth()+n,1);histDraw()};
+window.calPick=v=>{const t=new Date();calM=new Date(t.getFullYear(),t.getMonth()-(v==='last'?1:0),1);histDraw()};
+const usd=(v,c)=>(v>=0?'+':'-')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const usdC=v=>Math.abs(v)>=1000?(v>=0?'+':'-')+'$'+Math.round(Math.abs(v)).toLocaleString('en-US'):usd(v);
 function histDraw(){
   const m=$('histm');if(!m)return;
-  const all=histLoad(),w=all.filter(x=>x.pl>0).length,tot=all.reduce((a,x)=>a+x.pl,0);
-  const L=all.filter(x=>hFilt==='all'||(hFilt==='win'?x.pl>0:x.pl<=0));
-  m.innerHTML=`<div class="pecard"><div class="peh"><b>📜 Trade History</b><button class="pex" onclick="hClose()">✕</button></div>
-  <div class="hsum"><div><span>Trades</span><b>${all.length}</b></div><div><span>Win rate</span><b>${all.length?Math.round(w/all.length*100):0}%</b></div><div><span>Net P&amp;L</span><b class="${tot>=0?'pos':'neg'}">${sgn(Math.round(tot*100)/100)}</b></div></div>
-  <div class="hfl"><button class="${hFilt==='all'?'on':''}" onclick="hSet('all')">All</button><button class="${hFilt==='win'?'on':''}" onclick="hSet('win')">Profit</button><button class="${hFilt==='loss'?'on':''}" onclick="hSet('loss')">Loss</button></div>
-  <div class="thl">${L.length?L.map(x=>`<div class="thr"><div class="thh"><b class="${x.side==='B'?'pos':'neg'}">${x.side==='B'?'BUY':'SELL'} ${esc(x.sym||'')} <small>${(+x.lots).toFixed(2)} lot</small></b><b class="${x.pl>=0?'pos':'neg'}">${x.pl>=0?'+':'-'}${money(Math.abs(x.pl))}</b></div><div class="thd">${px(x.entry)} → ${px(x.exit)} • ${esc(x.why||'')}</div><div class="thd">${x.t0?hfmt(x.t0)+' → ':''}${hfmt(x.t)}</div></div>`).join(''):'<div class="hemp">No trades yet.</div>'}</div>
-  <div class="hnote">⏳ Each closed trade stays here for ${histMins()>=60&&histMins()%60===0?histMins()/60+' hour'+(histMins()>60?'s':''):histMins()+' minutes'}, then it is removed automatically. History is stored on this device only.</div></div>`;
+  const D=dailyLoad(),y=calM.getFullYear(),mo=calM.getMonth(),days=new Date(y,mo+1,0).getDate(),lead=(new Date(y,mo,1).getDay()+6)%7,tk=ymd(new Date());
+  let tot=0,n=0,w=0;
+  let cells='';for(let i=0;i<lead;i++)cells+='<div class="cl e"></div>';
+  for(let d=1;d<=days;d++){
+    const k=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),e=D[k];
+    if(e){tot+=e.pl;n+=e.n;w+=e.w}
+    cells+=`<div class="cl ${e?(e.pl>=0?'g':'r'):'z'}${k===tk?' t':''}"><b>${d}</b><span>${e?usdC(e.pl):'No Trades'}</span></div>`;
+  }
+  const cur=new Date(),isThis=y===cur.getFullYear()&&mo===cur.getMonth();
+  m.innerHTML=`<div class="pecard"><div class="peh"><div><b>Daily Performance Calendar</b><div class="csub">Daily Trade P&amp;L History</div></div><button class="pex" onclick="hClose()">✕</button></div>
+  <div class="hsum"><div><span>Trades</span><b>${n}</b></div><div><span>Win rate</span><b>${n?Math.round(w/n*100):0}%</b></div><div><span>Net P&amp;L</span><b class="${tot>=0?'pos':'neg'}">${usd(Math.round(tot*100)/100)}</b></div></div>
+  <div class="cnav"><button onclick="calGo(-1)" aria-label="Previous month">‹</button><b>${calM.toLocaleString('en-US',{month:'long'})} ${y}</b><button onclick="calGo(1)" aria-label="Next month">›</button>
+   <select onchange="calPick(this.value)"><option value="this"${isThis?' selected':''}>This Month</option><option value="last">Last Month</option></select></div>
+  <div class="cgrid"><i>Mon</i><i>Tue</i><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i>${cells}</div>
+  <div class="hnote" style="color:var(--mut)">Green = profit, red = loss. Daily totals are saved on this device.</div></div>`;
 }
 function closePos(p,price,why){
   const pl=(p.side==='B'?price-p.entry:p.entry-price)*p.lots*S.cs;
   bal=Math.max(0,bal+pl);closed.unshift({side:p.side,lots:p.lots,entry:p.entry,exit:price,pl,why});
+  try{dailyAdd(pl)}catch(_){}
   try{histAdd({t:Date.now(),t0:p.t0||0,sym:p.sym||sym,side:p.side,lots:p.lots,entry:p.entry,exit:price,pl,why})}catch(_){}
   acct.trades++;if(pl>0)acct.wins++;
   acct.pending=(acct.pending||0)+1;acct.dirty=true;lsSave();updSyncStatus();
@@ -1725,7 +1756,7 @@ window.addEventListener('fb-auth',async e=>{
       try{
         if(got&&d)localStorage.setItem(sk,'1');
         else if(got&&!d&&localStorage.getItem(sk)){                 // admin removed this user -> wipe history and local data
-          localStorage.removeItem(histKey());localStorage.removeItem(lsKey());localStorage.removeItem(sk);HN=0;closed=[];loc=null;
+          localStorage.removeItem(histKey());localStorage.removeItem(dailyKey());localStorage.removeItem(lsKey());localStorage.removeItem(sk);HN=0;closed=[];loc=null;
         }
       }catch(_){}}
     if(!pos.length){
