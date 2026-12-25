@@ -1402,7 +1402,7 @@ function render(){
 
 $('lots').value=S.lots.toFixed(2);
 /* ================= HOME (Watchlist / Portfolio / Menu) ================= */
-const SECT=[['Indices',['UST']],['Futures',['OIL','XAU','XAG']],['Forex',['EUR','GBP','JPY','CHF','CAD','AUD','NZD']],['Crypto',['BTC','BTT','ETT','ETH']]];
+const SECT=[['Futures',['OIL','XAU','XAG']],['Forex',['EUR','GBP','JPY','CHF','CAD','AUD']],['Crypto',['BTC','BTT','ETT','ETH']]];
 const DESC={UST:'Nasdaq 100',XAU:'Gold',XAG:'Silver',OIL:'WTI Crude Oil',EUR:'Euro vs. US Dollar',GBP:'British Pound vs. US Dollar',JPY:'US Dollar vs. Japanese Yen',CHF:'US Dollar vs. Swiss Franc',CAD:'US Dollar vs. Canadian Dollar',AUD:'Australian Dollar vs. US Dollar',NZD:'New Zealand Dollar vs. US Dollar',BTC:'Bitcoin / U.S. Dollar',BTT:'Bitcoin / TetherUS',ETT:'Ethereum / TetherUS',ETH:'Ethereum / U.S. Dollar'};
 const closedSec={};let homeTab='watch',portSig='';
 const ldpOf=c=>c.ldp!=null?c.ldp:c.dp;
@@ -2578,7 +2578,7 @@ renderHome();
   const _hh=homeHTML;
   homeHTML=function(){let t=_hh();const i=t.indexOf('<div class="supc');return i>0?t.slice(0,i)+pulseHTML()+t.slice(i):t+pulseHTML()};
   marketsHTML=function(){
-    return `<div class="wlbar"><button class="wlb" onclick="homeTab='menu';renderHome()" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span class="wlchip">Watchlist <i>⌄</i></span><span class="wlchip add" onclick="toast('Custom lists coming soon')">+ Add list</span></div>`
+    return ``
      +SECT.map(([n,ks])=>`<div class="hs" onclick="togSec('${n}')">${n}<span class="chev">${closedSec[n]?'›':'⌄'}</span></div>`+(closedSec[n]?'':ks.map(rowHTML).join(''))).join('');
   };
   const _up=updateHome;
