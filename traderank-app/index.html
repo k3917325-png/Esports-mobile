@@ -1613,7 +1613,7 @@ function lbHTML(){
   let top='';
   if(!fbOn())top=`<div class="lbcard"><b>⚙️ Setup needed</b><p>The real-trader leaderboard and login require Firebase. Paste your Firebase config into <code>FIREBASE_CONFIG</code> at the very top of the file. Until then, no users will show up here.</p></div>`;
   else if(!(window.FB&&FB.user))top=`<div class="lbcard"><b>Log in</b><p>Log in or sign up to show your name on the leaderboard.</p><button class="addb" onclick="openAuth()">👤 Login / Sign up</button></div>`;
-  return `<div class="lbh"><b style="font-size:20px">🏆 Leaderboard</b><span>This week • resets in ${wkLeft()}</span></div>${top}<div id="lbList"></div><div id="lbMore" class="note"></div><div class="lbme" id="lbMe" style="display:none"></div>`;
+  return `<div class="lbh"><b style="font-size:20px">🏆 Leaderboard</b><span>90-day season • resets in ${wkLeft()}</span></div>${top}<div id="lbList"></div><div id="lbMore" class="note"></div><div class="lbme" id="lbMe" style="display:none"></div>`;
 }
 function lbBind(){loadLB()}
 const LBC='ts_lb_cache';
@@ -1814,9 +1814,14 @@ window.addEventListener('fb-auth',async e=>{
 const CFG_DEF={loginRequired:true,bannerEnabled:true,interstitialEnabled:true,interstitialGapMin:12,interstitialTabs:['port','lb'],interstitialExit:true,dailyTradeLimit:100,maxOpenPos:3,lbProfitOnly:true,photoUpload:true,photoReview:true,historyMins:60,adCooldownSec:180,vpnBlock:true,indiaOnly:false,blockedCountries:[],support:{title:'Support Team',text:'Having a problem? Contact us',instagram:'',telegram:'',whatsapp:'',youtube:'',email:'',website:'',customLabel:'',customUrl:''},adNetwork:'unity',rewardAmount:1000,dailyAdLimit:20,testAds:false,unity:{appKey:'',adUnitId:'',bannerAdUnitId:'',interstitialAdUnitId:''},admob:{rewardedUnitId:'',bannerUnitId:'ca-app-pub-3940256099942544/6300978111',interstitialUnitId:''}};
 let appCfg=(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('ts_cfg')||'null')}catch(_){}return Object.assign({},CFG_DEF,c||{})})();
 let cfgAt=0,adBusy=false;
-const WK_MS=604800000,wkNow=()=>Math.floor((Date.now()-345600000)/WK_MS);   // week = Monday 00:00 UTC to next Monday
-const wkLeft=()=>{const ms=(wkNow()+1)*WK_MS+345600000-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d+'d '+h+'h'};
-function wkRoll(){const w=wkNow();if(acct.wk!==w){acct.wk=w;acct.wbase=tradePnl();acct.dirty=true;acct.pending=Math.max(1,acct.pending||0);lsSave()}}
+const SEASON_MS=90*864e5,SEASON0=Date.UTC(2026,11,25);   // 90-day season; every account + leaderboard resets together
+const wkNow=()=>Math.max(1,Math.floor((Date.now()-SEASON0)/SEASON_MS)+1);
+const wkLeft=()=>{const ms=wkNow()*SEASON_MS+SEASON0-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d+'d '+h+'h'};
+function wkRoll(){const w=wkNow();if(acct.wk===w)return;
+  if(acct.wk>=1000||acct.wk==null){acct.wk=w;acct.dirty=true;acct.pending=Math.max(1,acct.pending||0);lsSave();return}   // old weekly/new account: just join this season
+  bal=10000;pos=[];posSig='';closed=[];acct.trades=0;acct.wins=0;acct.bonus=0;acct.wk=w;acct.wbase=0;acct.dirty=true;acct.pending=Math.max(1,acct.pending||0);lsSave();
+  try{toast('New 90-day season started: balance reset to $10,000')}catch(_){}}
+setInterval(()=>{try{wkRoll()}catch(_){}},60000);setTimeout(()=>{try{wkRoll()}catch(_){}},2500);
 const wkPnl=()=>{wkRoll();return Math.round((tradePnl()-(acct.wbase||0))*100)/100};
 function tradePnl(){return Math.round((bal-10000-(acct.bonus||0))*100)/100}   // leaderboard sirf trading profit se (ad bonus alag)
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>{t.style.display='none'},2800)}
@@ -2512,7 +2517,7 @@ function lbHTML(){
   let top='';
   if(!fbOn())top=`<div class="lbcard"><b>⚙️ Setup needed</b><p>Leaderboard needs a Firebase config.</p></div>`;
   else if(!isIn())top=`<div class="lbcard"><b>Log in</b><p>Log in or sign up to show your name on the leaderboard.</p><button class="addb" onclick="openAuth()">👤 Login / Sign up</button></div>`;
-  return `<div class="ttl">🏆 Leaderboard<small>This week • resets in ${wkLeft()}</small></div>${top}<div id="lbPod"></div><div id="lbList"></div><div id="lbMore" class="note"></div><div class="lbme" id="lbMe" style="display:none"></div>`;
+  return `<div class="ttl">🏆 Leaderboard<small>90-day season • resets in ${wkLeft()}</small></div>${top}<div id="lbPod"></div><div id="lbList"></div><div id="lbMore" class="note"></div><div class="lbme" id="lbMe" style="display:none"></div>`;
 }
 function lbShow(rows,total){
   if(homeTab!=='lb'||!$('lbList'))return;
@@ -2532,7 +2537,7 @@ function updLB(){
   const pnl=wkPnl(),col=pnl>=0?'pos':'neg';
   const noRk=appCfg.lbProfitOnly!==false&&pnl<=0;
   if(!noRk&&Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(wkPnl()).then(r=>{myRk=r}).catch(()=>{})}
-  el.innerHTML=noRk?`<div class="me2"><span>🏆 Your Rank: –<br><small>Make a profit this week to join the leaderboard • ${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`:`<div class="me2"><span>🏆 Your Rank: ${myRk?'#'+myRk:'–'}<br><small>${lbTotal?'of '+lbTotal.toLocaleString('en-US')+' • ':''}${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`;
+  el.innerHTML=noRk?`<div class="me2"><span>🏆 Your Rank: –<br><small>Make a profit this season to join the leaderboard • ${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`:`<div class="me2"><span>🏆 Your Rank: ${myRk?'#'+myRk:'–'}<br><small>${lbTotal?'of '+lbTotal.toLocaleString('en-US')+' • ':''}${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`;
 }
 function renderHome(){
   const b=$('hBody');
