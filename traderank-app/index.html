@@ -16,6 +16,11 @@ html,body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-sys
 .st{display:flex;gap:10px;align-items:center}
 .st div span{display:block;color:var(--mut);font-size:8px;line-height:1}
 .st div b{font-size:12px}
+.st b.plb{padding:2px 7px;border-radius:6px;font-size:13px;font-weight:800;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.st b.plb small{font-size:9px;font-weight:700;opacity:.85}
+.st b.plb.pos{background:rgba(31,185,122,.16);color:#1fb97a}
+.st b.plb.neg{background:rgba(242,54,69,.16);color:#f23645}
+.st b.plb.zr{background:rgba(255,255,255,.08);color:var(--mut)}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 9px;cursor:pointer;font-size:12px;flex:none}
 .ghost.on{background:var(--acc);color:#000;border-color:var(--acc);font-weight:700}
 .badge{background:#3a2a05;color:var(--acc);padding:2px 6px;border-radius:10px;font-size:9px;font-weight:700}
@@ -1391,7 +1396,7 @@ function render(){
   $('bidTxt').textContent=px(bid());$('askTxt').textContent=px(ask());
   const fl=float();
   $('bal').textContent=money(bal);$('eq').textContent=money(bal+fl);
-  $('fl').textContent=money(fl);$('fl').className=cls(fl);
+  {const r=Math.round(fl*100)/100,sg=r>0?'+':r<0?'\u2212':'';$('fl').innerHTML=sg+f2(Math.abs(r))+' <small>USD</small>';$('fl').className='plb '+(r>0?'pos':r<0?'neg':'zr')}
   if(pos.length&&bal+fl<=0){[...pos].forEach(p=>closePos(p,p.side==='B'?bid():ask(),'Stop-out'));bal=0;acct.dirty=true;lsSave();toast('Stop-out: balance is $0. Watch an ad to earn $'+Math.max(1,+appCfg.rewardAmount||1000)+'.')}
   {const need=needMargin(lots()),ok=need<=freeMargin();$('risk').textContent='Margin '+money(need)+' • Free '+money(Math.max(0,freeMargin()));$('risk').style.color=ok?'':'#f23645'}
   $('posBtn').textContent='📋 Positions ('+pos.length+')';
