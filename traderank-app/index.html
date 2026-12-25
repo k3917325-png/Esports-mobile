@@ -448,6 +448,23 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
 .cl.g{background:rgba(25,160,80,.28);border-color:rgba(60,220,120,.55);color:#9df5bf}
 .cl.r{background:rgba(190,45,60,.28);border-color:rgba(255,90,100,.55);color:#ffb0b8}
 .cl.t{box-shadow:0 0 0 2px #7b5cff}
+
+/* ===== TradingView-style flat watchlist ===== */
+.wlbar{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;border-bottom:1px solid #1d1d1d}
+.wlb{background:none;border:0;color:#d1d4dc;padding:4px;display:flex;cursor:pointer}
+.wlchip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:#1e222d;color:#d1d4dc;font-size:14px;font-weight:600;cursor:pointer}
+.wlchip i{font-style:normal;font-size:13px;opacity:.7}
+.wlchip.add{background:none;border:1px solid #2a2e39;color:#9db2bd}
+#hBody .hs{margin:0;padding:14px 16px 8px;border:0;border-radius:0;background:none;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#868993;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+#hBody .hs .chev{font-size:16px;width:auto}
+#hBody .hr{margin:0;padding:12px 16px;border-radius:0;background:none;border:0;border-bottom:1px solid #1b1e27;gap:14px}
+#hBody .hr:active{background:#14171f}
+#hBody .hn b{font-size:17px;font-weight:700;letter-spacing:.2px;color:#e8eaf0}
+#hBody .hn span{color:#868993;font-size:13px;margin-top:2px}
+#hBody .hp b{font-size:18px;font-weight:600;color:#e8eaf0}
+#hBody .hp span{font-size:13px;margin-top:2px;display:block}
+#hBody .hi,#hBody .hpair{width:42px;height:42px}
+#hBody .hpair .f{width:28px;height:28px;border:2px solid #000}
 </style>
 </head>
 <body class="home">
@@ -634,7 +651,13 @@ const CFG={
   XRP:{code:'XRPUSD',name:'Ripple / U.S. Dollar',ic:'✕',color:'#2a3138',cs:1000,spread:0.0008,vol:0.0014,dp:4,ldp:4,mid:1.2060,chg:-0.0210,lots:0.10,lev:100,tv:'BINANCE:XRPUSDT'},
   DOGE:{code:'DOGEUSD',name:'Dogecoin / US Dollar',ic:'Ð',color:'#c2a633',cs:10000,spread:0.0001,vol:0.00012,dp:5,ldp:5,mid:0.08200,chg:-0.0031,lots:0.10,lev:100,tv:'BINANCE:DOGEUSDT'},
   BNB:{code:'BNBUSD',name:'BNB / US Dollar',ic:'B',color:'#b8891b',cs:1,spread:0.3,vol:0.6,dp:2,ldp:2,mid:635.00,chg:-13.6,lots:0.10,lev:100,tv:'BINANCE:BNBUSDT'},
-  TRX:{code:'TRXUSD',name:'TRON / U.S. dollar',ic:'T',color:'#d93a3a',cs:10000,spread:0.0003,vol:0.0003,dp:5,ldp:5,mid:0.36850,chg:-0.0045,lots:0.10,lev:100,tv:'BINANCE:TRXUSDT'}
+  TRX:{code:'TRXUSD',name:'TRON / U.S. dollar',ic:'T',color:'#d93a3a',cs:10000,spread:0.0003,vol:0.0003,dp:5,ldp:5,mid:0.36850,chg:-0.0045,lots:0.10,lev:100,tv:'BINANCE:TRXUSDT'},
+  UST:{code:'USTEC',name:'US Tech 100 Index (Nasdaq 100)',ic:'100',color:'#1f6feb',cs:1,spread:1,vol:12,dp:2,ldp:2,mid:25000,chg:0,lots:0.10,lev:100,tv:'CAPITALCOM:US100'},
+  ETT:{code:'ETHUSDT',name:'Ethereum / TetherUS',ic:'Ξ',color:'#5b6bd6',cs:1,spread:0.6,vol:1.6,dp:2,ldp:2,mid:1905.4,chg:-22.6,lots:0.10,lev:100,tv:'BINANCE:ETHUSDT'},
+  CHF:{code:'USDCHF',name:'U.S. Dollar / Swiss Franc',ic:'Fr',color:'#b8323f',cs:100000,spread:0.00012,vol:0.0003,dp:5,ldp:5,sup:1,mid:0.80000,chg:0,lots:0.10,lev:500,tv:'OANDA:USDCHF'},
+  CAD:{code:'USDCAD',name:'U.S. Dollar / Canadian Dollar',ic:'C$',color:'#b8323f',cs:100000,spread:0.00015,vol:0.0003,dp:5,ldp:5,sup:1,mid:1.38000,chg:0,lots:0.10,lev:500,tv:'OANDA:USDCAD'},
+  AUD:{code:'AUDUSD',name:'Australian Dollar / U.S. Dollar',ic:'A$',color:'#1c2d6e',cs:100000,spread:0.00012,vol:0.0003,dp:5,ldp:5,sup:1,mid:0.66000,chg:0,lots:0.10,lev:500,tv:'OANDA:AUDUSD'},
+  NZD:{code:'NZDUSD',name:'New Zealand Dollar / U.S. Dollar',ic:'NZ$',color:'#1c2d6e',cs:100000,spread:0.00015,vol:0.0003,dp:5,ldp:5,sup:1,mid:0.60000,chg:0,lots:0.10,lev:500,tv:'OANDA:NZDUSD'}
 };
 Object.values(CFG).forEach(c=>{c.p=c.mid;c.open=c.mid-c.chg});
 const GROUP={crypto:['BTC','ETH','SOL','XRP','DOGE','BNB','TRX'],fx:['XAU','EUR']};
@@ -1379,7 +1402,8 @@ function render(){
 
 $('lots').value=S.lots.toFixed(2);
 /* ================= HOME (Watchlist / Portfolio / Menu) ================= */
-const SECT=[['Futures',['OIL','XAU','XAG']],['Forex',['EUR','GBP','JPY']],['Crypto',['BTC','BTT','ETH']]];
+const SECT=[['Indices',['UST']],['Futures',['OIL','XAU','XAG']],['Forex',['EUR','GBP','JPY','CHF','CAD','AUD','NZD']],['Crypto',['BTC','BTT','ETT','ETH']]];
+const DESC={UST:'Nasdaq 100',XAU:'Gold',XAG:'Silver',OIL:'WTI Crude Oil',EUR:'Euro vs. US Dollar',GBP:'British Pound vs. US Dollar',JPY:'US Dollar vs. Japanese Yen',CHF:'US Dollar vs. Swiss Franc',CAD:'US Dollar vs. Canadian Dollar',AUD:'Australian Dollar vs. US Dollar',NZD:'New Zealand Dollar vs. US Dollar',BTC:'Bitcoin / U.S. Dollar',BTT:'Bitcoin / TetherUS',ETT:'Ethereum / TetherUS',ETH:'Ethereum / U.S. Dollar'};
 const closedSec={};let homeTab='watch',portSig='';
 const ldpOf=c=>c.ldp!=null?c.ldp:c.dp;
 function fmtPrice(c,p){
@@ -1398,22 +1422,27 @@ const BARS=col=>`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="$
 const BTCI=()=>`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#f7931a"/><g transform="rotate(12 22 22)" fill="#fff"><rect x="18.2" y="8.5" width="2.2" height="4.5"/><rect x="23.6" y="8.5" width="2.2" height="4.5"/><rect x="18.2" y="31" width="2.2" height="4.5"/><rect x="23.6" y="31" width="2.2" height="4.5"/><path fill-rule="evenodd" d="M15.5 12.5h9.2c3.4 0 5.4 1.8 5.4 4.4 0 1.8-1 3.2-2.7 3.9 2.2.5 3.5 2.1 3.5 4.3 0 3.2-2.4 5-6.2 5h-9.2z M19.8 16.2v3.6h4.4c1.4 0 2.1-.6 2.1-1.8s-.7-1.8-2.1-1.8z M19.8 23.1v4.2h4.9c1.5 0 2.3-.7 2.3-2.1s-.8-2.1-2.3-2.1z"/></g></svg>`;
 const ETHI=()=>`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#5b6bd6"/><polygon points="22,8 13,22.4 22,26.6" fill="#fff" opacity=".65"/><polygon points="22,8 22,26.6 31,22.4" fill="#fff" opacity=".95"/><polygon points="13,24.8 22,29.8 22,36" fill="#fff" opacity=".65"/><polygon points="31,24.8 22,29.8 22,36" fill="#fff" opacity=".95"/></svg>`;
 const OILI=()=>`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#14171c"/><path d="M22 9C22 9 13 20 13 27a9 9 0 0 0 18 0C31 20 22 9 22 9z" fill="#fff"/></svg>`;
-const ICON={XAU:()=>BARS('#d9a006'),XAG:()=>BARS('#a9a9b5'),OIL:OILI,BTC:BTCI,BTT:BTCI,ETH:ETHI};
+const USTI=()=>`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#1f6feb"/><text x="22" y="28" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="#fff">100</text></svg>`;
+const ICON={XAU:()=>BARS('#d9a006'),XAG:()=>BARS('#a9a9b5'),OIL:OILI,BTC:BTCI,BTT:BTCI,ETH:ETHI,ETT:ETHI,UST:USTI};
 const FSV='<svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice">';
 const FL={
   US:()=>{let s=FSV+'<rect width="60" height="40" fill="#fff"/>';for(let i=0;i<13;i+=2)s+=`<rect y="${(i*3.077).toFixed(2)}" width="60" height="3.1" fill="#d22f3b"/>`;s+='<rect width="26" height="21.5" fill="#3c3b6e"/>';for(let r=0;r<4;r++)for(let c=0;c<5;c++)s+=`<circle cx="${3+c*5}" cy="${(3.2+r*5.2).toFixed(1)}" r="1" fill="#fff"/>`;return s+'</svg>'},
   EU:()=>{let s=FSV+'<rect width="60" height="40" fill="#0b3fa6"/>';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;s+=`<circle cx="${(30+12*Math.cos(a)).toFixed(1)}" cy="${(20+12*Math.sin(a)).toFixed(1)}" r="1.9" fill="#ffd400"/>`}return s+'</svg>'},
   UK:()=>FSV+'<rect width="60" height="40" fill="#1c2d6e"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/></svg>',
-  JP:()=>FSV+'<rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="11" fill="#bc002d"/></svg>'
+  JP:()=>FSV+'<rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="11" fill="#bc002d"/></svg>',
+  CH:()=>FSV+'<rect width="60" height="40" fill="#d52b1e"/><path d="M26 9h8v9h9v8h-9v9h-8v-9h-9v-8h9z" fill="#fff"/></svg>',
+  CA:()=>FSV+'<rect width="60" height="40" fill="#fff"/><rect width="15" height="40" fill="#d52b1e"/><rect x="45" width="15" height="40" fill="#d52b1e"/><path d="M30 8l3 6 4-2-2 9 5-4 1 3-6 4 1 3-6-1v6h-2v-6l-6 1 1-3-6-4 1-3 5 4-2-9 4 2z" fill="#d52b1e"/></svg>',
+  AU:()=>{let s=FSV+'<rect width="60" height="40" fill="#0b2a6f"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="3"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3"/>';[[15,30],[45,34],[52,20],[45,8],[40,19]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="#fff"/>`);return s+'</svg>'},
+  NZ:()=>{let s=FSV+'<rect width="60" height="40" fill="#0b2a6f"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="3"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3"/>';[[46,10],[40,20],[52,20],[46,32]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="#d52b1e" stroke="#fff" stroke-width="0.8"/>`);return s+'</svg>'}
 };
-const PAIR={EUR:['EU','US'],GBP:['UK','US'],JPY:['US','JP']};
+const PAIR={EUR:['EU','US'],GBP:['UK','US'],JPY:['US','JP'],CHF:['US','CH'],CAD:['US','CA'],AUD:['AU','US'],NZD:['NZ','US']};
 function logo(k){
   if(PAIR[k]){const [b,q]=PAIR[k];return `<div class="hpair"><div class="f q">${FL[q]()}</div><div class="f b">${FL[b]()}</div></div>`}
   return `<div class="hi">${ICON[k]()}</div>`;
 }
 function rowHTML(k){
   const c=CFG[k];
-  return `<div class="hr" data-k="${k}" onclick="pickSym('${k}')">${logo(k)}<div class="hn"><b>${c.code}</b><span>${c.name}</span></div><div class="hp">${hpHTML(k)}</div></div>`;
+  return `<div class="hr" data-k="${k}" onclick="pickSym('${k}')">${logo(k)}<div class="hn"><b>${c.code}</b><span>${DESC[k]||c.name}</span></div><div class="hp">${hpHTML(k)}</div></div>`;
 }
 window.togSec=n=>{closedSec[n]=!closedSec[n];renderHome()};
 window.addSymHint=()=>alert('All symbols are already listed in this demo app. Tap a section name to expand or collapse its list.');
@@ -2070,7 +2099,13 @@ const SRC={
   JPY:[['kr','USDJPY']],
   BTC:[['kr','XBTUSD'],['bnS','BTCUSDT',1],['ok','BTC-USDT',1]],
   BTT:[['bnS','BTCUSDT'],['ok','BTC-USDT']],
-  ETH:[['kr','ETHUSD'],['bnS','ETHUSDT',1],['ok','ETH-USDT',1]]
+  ETH:[['kr','ETHUSD'],['bnS','ETHUSDT',1],['ok','ETH-USDT',1]],
+  ETT:[['bnS','ETHUSDT'],['ok','ETH-USDT']],
+  CHF:[['kr','USDCHF'],['bnS','USDCHF',1]],
+  CAD:[['kr','USDCAD'],['bnS','USDCAD',1]],
+  AUD:[['kr','AUDUSD'],['bnS','AUDUSDT',1]],
+  NZD:[['bnF','NZDUSDT'],['ok','NZD-USDT-SWAP'],['by','NZDUSDT']],
+  UST:[['bnF','NAS100USDT'],['ok','NAS100-USDT-SWAP'],['by','NAS100USDT'],['bnF','QQQUSDT',1]]
 };
 const FS={};Object.keys(SRC).forEach(k=>FS[k]={i:0,fail:0,state:'wait'});   // state: wait | live | down
 const TFMAP={60000:['1m',1],180000:['1m',3],300000:['5m',1],900000:['15m',1],3600000:['1h',1],10800000:['1h',3],86400000:['1d',1],172800000:['1d',2],604800000:['1w',1]};
@@ -2543,8 +2578,8 @@ renderHome();
   const _hh=homeHTML;
   homeHTML=function(){let t=_hh();const i=t.indexOf('<div class="supc');return i>0?t.slice(0,i)+pulseHTML()+t.slice(i):t+pulseHTML()};
   marketsHTML=function(){
-    return `<div class="mkh"><div class="ttl">Markets<small>Tap any market to open its chart</small></div></div>`
-     +SECT.map(([n,ks])=>`<div class="hs" onclick="togSec('${n}')"><span class="chev">${closedSec[n]?'›':'⌄'}</span> ${n}</div>`+(closedSec[n]?'':ks.map(rowHTML).join(''))).join('');
+    return `<div class="wlbar"><button class="wlb" onclick="homeTab='menu';renderHome()" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span class="wlchip">Watchlist <i>⌄</i></span><span class="wlchip add" onclick="toast('Custom lists coming soon')">+ Add list</span></div>`
+     +SECT.map(([n,ks])=>`<div class="hs" onclick="togSec('${n}')">${n}<span class="chev">${closedSec[n]?'›':'⌄'}</span></div>`+(closedSec[n]?'':ks.map(rowHTML).join(''))).join('');
   };
   const _up=updateHome;
   updateHome=function(){_up();if(document.body.className!=='home')return;
