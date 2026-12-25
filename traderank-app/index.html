@@ -740,7 +740,7 @@ setInterval(()=>{try{const b=HN;histLoad();if(HN!==b){portSig='';if(typeof homeT
 const histKey=()=>lsKey()+'_h';
 const dailyKey=()=>lsKey()+'_d';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function dailyLoad(){try{return JSON.parse(localStorage.getItem(dailyKey()))||{}}catch(_){return{}}}
+function dailyLoad(){try{const D=JSON.parse(localStorage.getItem(dailyKey()))||{},lim=ymd(new Date(Date.now()-365*864e5));let ch=0;Object.keys(D).forEach(k=>{if(k<lim){delete D[k];ch=1}});if(ch)localStorage.setItem(dailyKey(),JSON.stringify(D));return D}catch(_){return{}}}
 function dailyAdd(pl){const d=dailyLoad(),k=ymd(new Date()),e=d[k]||{pl:0,n:0,w:0};e.pl=Math.round((e.pl+pl)*100)/100;e.n++;if(pl>0)e.w++;d[k]=e;try{localStorage.setItem(dailyKey(),JSON.stringify(d))}catch(_){}}
 function histLoad(){
   let a=[];try{a=JSON.parse(localStorage.getItem(histKey())||'[]')}catch(_){}
@@ -1565,11 +1565,11 @@ let authReady=false;
 const sess=()=>{try{return JSON.parse(localStorage.getItem('ts_sess')||'null')}catch(_){return null}};
 const lsKey=()=>LS_PREFIX+((window.FB&&FB.user&&FB.user.uid)||(!authReady&&sess()&&sess().uid)||'guest');
 function lsSave(){
-  try{localStorage.setItem(lsKey(),JSON.stringify({v:2,bal,trades:acct.trades,wins:acct.wins,closed:closed.slice(0,8),bonus:acct.bonus||0,adsDay:acct.adsDay||'',adsCount:acct.adsCount||0,tDay:acct.tDay||'',tCnt:acct.tCnt||0,dirty:acct.dirty?1:0,pending:acct.pending||0,ts:Date.now()}))}catch(_){}
+  try{localStorage.setItem(lsKey(),JSON.stringify({v:2,bal,trades:acct.trades,wins:acct.wins,closed:closed.slice(0,8),bonus:acct.bonus||0,adsDay:acct.adsDay||'',adsCount:acct.adsCount||0,tDay:acct.tDay||'',tCnt:acct.tCnt||0,wk:acct.wk,wbase:acct.wbase||0,dirty:acct.dirty?1:0,pending:acct.pending||0,ts:Date.now()}))}catch(_){}
 }
 function lsLoad(){try{return JSON.parse(localStorage.getItem(lsKey())||'null')}catch(_){return null}}
 function lsApply(s){
-  if(s.v!==2){s={v:2,bal:10000,trades:0,wins:0,closed:[],pending:1,dirty:true,bonus:0,adsDay:s.adsDay||'',adsCount:s.adsCount||0}}/* purane bug wale nakli balance ek baar reset */bal=Number.isFinite(+s.bal)&&s.bal!=null?Math.max(0,+s.bal):10000;acct.trades=s.trades||0;acct.wins=s.wins||0;closed=s.closed||[];acct.pending=s.pending||0;acct.dirty=!!s.dirty;acct.bonus=s.bonus||0;acct.adsDay=s.adsDay||'';acct.adsCount=s.adsCount||0;acct.tDay=s.tDay||'';acct.tCnt=s.tCnt||0}
+  if(s.v!==2){s={v:2,bal:10000,trades:0,wins:0,closed:[],pending:1,dirty:true,bonus:0,adsDay:s.adsDay||'',adsCount:s.adsCount||0}}/* purane bug wale nakli balance ek baar reset */bal=Number.isFinite(+s.bal)&&s.bal!=null?Math.max(0,+s.bal):10000;acct.trades=s.trades||0;acct.wins=s.wins||0;closed=s.closed||[];acct.pending=s.pending||0;acct.dirty=!!s.dirty;acct.bonus=s.bonus||0;acct.adsDay=s.adsDay||'';acct.adsCount=s.adsCount||0;acct.tDay=s.tDay||'';acct.tCnt=s.tCnt||0;acct.wk=s.wk;acct.wbase=s.wbase||0}
 function syncText(){
   if(!isIn())return '';
   return !acct.dirty?'☁️ All synced':'⏳ '+(acct.pending||0)+' trades waiting to sync'+(navigator.onLine?'':' (offline)');
@@ -1579,7 +1579,7 @@ let syncBusy=false;
 async function syncNow(){
   if(syncBusy||!acct.dirty||!fbReady()||!FB.user||!navigator.onLine)return;
   syncBusy=true;
-  const snap={pnl:tradePnl(),trades:acct.trades,wins:acct.wins,bonus:acct.bonus||0,adsDay:acct.adsDay||'',adsCount:acct.adsCount||0},pend=acct.pending||0;
+  wkRoll();const snap={pnl:tradePnl(),wk:acct.wk,wbase:acct.wbase||0,wpnl:wkPnl(),trades:acct.trades,wins:acct.wins,bonus:acct.bonus||0,adsDay:acct.adsDay||'',adsCount:acct.adsCount||0},pend=acct.pending||0;
   try{
     await FB.push(snap);
     acct.pending=Math.max(0,(acct.pending||0)-pend);
@@ -1608,7 +1608,7 @@ function lbHTML(){
   let top='';
   if(!fbOn())top=`<div class="lbcard"><b>⚙️ Setup needed</b><p>The real-trader leaderboard and login require Firebase. Paste your Firebase config into <code>FIREBASE_CONFIG</code> at the very top of the file. Until then, no users will show up here.</p></div>`;
   else if(!(window.FB&&FB.user))top=`<div class="lbcard"><b>Log in</b><p>Log in or sign up to show your name on the leaderboard.</p><button class="addb" onclick="openAuth()">👤 Login / Sign up</button></div>`;
-  return `<div class="lbh"><b style="font-size:20px">🏆 Leaderboard</b><span>All-time • real traders</span></div>${top}<div id="lbList"></div><div id="lbMore" class="note"></div><div class="lbme" id="lbMe" style="display:none"></div>`;
+  return `<div class="lbh"><b style="font-size:20px">🏆 Leaderboard</b><span>This week • resets in ${wkLeft()}</span></div>${top}<div id="lbList"></div><div id="lbMore" class="note"></div><div class="lbme" id="lbMe" style="display:none"></div>`;
 }
 function lbBind(){loadLB()}
 const LBC='ts_lb_cache';
@@ -1634,7 +1634,7 @@ async function loadLB(){
   }
   if(!c)M.textContent='Loading…';
   try{
-    const rows=(await FB.top(100)).filter(u=>!u.banned&&(appCfg.lbProfitOnly===false||u.pnl>0)).map(u=>({id:u.id,name:u.name,pnl:u.pnl,trades:u.trades,wins:u.wins}));
+    const rows=(await FB.top(100)).filter(u=>!u.banned&&u.wk===wkNow()&&(appCfg.lbProfitOnly===false||u.wpnl>0)).map(u=>({id:u.id,name:u.name,pnl:u.wpnl,trades:u.trades,wins:u.wins}));
     let total=(c&&c.total)||rows.length;
     if(!c||!c.tt||Date.now()-c.tt>1800000){try{total=await FB.total();var tt=Date.now()}catch(_){}}else var tt=c.tt;
     try{localStorage.setItem(LBC,JSON.stringify({t:Date.now(),rows,total,tt:tt||0}))}catch(_){}
@@ -1648,8 +1648,8 @@ function updLB(){
   const el=$('lbMe');if(!el)return;
   if(!fbOn()||!fbReady()||!FB.user){el.style.display='none';return}
   el.style.display='flex';
-  const pnl=tradePnl(),col=pnl>=0?'pos':'neg',name=FB.user.displayName||'You';
-  if(Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(pnl).then(r=>{myRk=r}).catch(()=>{})}
+  const pnl=wkPnl(),col=pnl>=0?'pos':'neg',name=FB.user.displayName||'You';
+  if(Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(wkPnl()).then(r=>{myRk=r}).catch(()=>{})}
   el.innerHTML=`<div class="lrk">#${myRk||'–'}</div><div class="lav" style="background:#2962ff">${esc(name[0]||'Y')}</div><div class="ln"><b>${esc(name)} (You)</b><span>${lbTotal?'Out of '+lbTotal.toLocaleString('en-US')+' • ':''}${acct.trades} trades</span></div><div class="lp"><b class="${col}">${sgn(Math.round(pnl))}</b><span class="${col}">${pnl>=0?'+':''}${(pnl/100).toFixed(1)}%</span></div>`;
 }
 const isIn=()=>!!(window.FB&&FB.user);
@@ -1667,7 +1667,7 @@ function profileHTML(){
   if(!isIn())return `<div class="lbcard"><b>👤 Profile</b><p>Log in to view your profile.</p>${loginForm()}</div>`;
   const u=FB.user,nm=u.displayName||'Trader',pnl=tradePnl(),col=pnl>=0?'pos':'neg',w=acct.trades?Math.round(acct.wins/acct.trades*100):0;
   const since=acct.joined?acct.joined.toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'}):'-';
-  if(Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(pnl).then(r=>{myRk=r;if(homeTab==='menu')renderHome()}).catch(()=>{})}
+  if(Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(wkPnl()).then(r=>{myRk=r;if(homeTab==='menu')renderHome()}).catch(()=>{})}
   return `<div class="prof"><div class="pav" onclick="editName()">${avIn(ownAv(),nm)}</div><b class="pnm">${esc(nm)}</b><span class="pem">${esc(u.email||'')}</span><span class="pem">Member since ${since}</span><span class="pem" id="syncSt">${syncText()}</span></div>
   <div class="pst"><div><span>Balance</span><b>${money(bal)}</b></div><div><span>Realized P&amp;L</span><b class="${col}">${sgn(Math.round(pnl))}</b></div><div><span>Rank</span><b>${myRk?'#'+myRk:'–'}</b></div><div><span>Trades</span><b>${acct.trades}</b></div><div><span>Win rate</span><b>${w}%</b></div><div><span>Wins</span><b>${acct.wins}</b></div></div>
   <button class="mi" onclick="editName()">✏️ Edit Profile</button><button class="mi" onclick="doLogout()">🚪 Logout</button><button class="mi" style="color:#ff8a9a" onclick="delAcct()">🗑 Delete account</button>`;
@@ -1791,7 +1791,7 @@ window.addEventListener('fb-auth',async e=>{
       }catch(_){}}
     if(!pos.length){
       if(got&&d){
-        if(!loc||(!loc.dirty&&loc.v===2)){bal=Math.max(0,10000+(d.pnl||0)+(d.bonus||0));acct.trades=d.trades||0;acct.wins=d.wins||0;acct.pending=0;acct.dirty=false;closed=(loc&&loc.closed)||[];acct.bonus=d.bonus||0;acct.adsDay=d.adsDay||'';acct.adsCount=d.adsCount||0}
+        if(!loc||(!loc.dirty&&loc.v===2)){bal=Math.max(0,10000+(d.pnl||0)+(d.bonus||0));acct.trades=d.trades||0;acct.wins=d.wins||0;acct.pending=0;acct.dirty=false;closed=(loc&&loc.closed)||[];acct.bonus=d.bonus||0;acct.adsDay=d.adsDay||'';acct.adsCount=d.adsCount||0;acct.wk=d.wk;acct.wbase=d.wbase||0}
         else{lsApply(loc);acct.dirty=true;if(!acct.pending)acct.pending=1}   // local aage hai: baad mein sync
       }else if(loc){lsApply(loc)}
       else{bal=10000;closed=[];acct.trades=0;acct.wins=0;acct.pending=0;acct.dirty=false;acct.bonus=0;acct.adsDay='';acct.adsCount=0}
@@ -1809,6 +1809,10 @@ window.addEventListener('fb-auth',async e=>{
 const CFG_DEF={loginRequired:true,bannerEnabled:true,interstitialEnabled:true,interstitialGapMin:12,interstitialTabs:['port','lb'],interstitialExit:true,dailyTradeLimit:100,maxOpenPos:3,lbProfitOnly:true,photoUpload:true,photoReview:true,historyMins:60,adCooldownSec:180,vpnBlock:true,indiaOnly:false,blockedCountries:[],support:{title:'Support Team',text:'Having a problem? Contact us',instagram:'',telegram:'',whatsapp:'',youtube:'',email:'',website:'',customLabel:'',customUrl:''},adNetwork:'unity',rewardAmount:1000,dailyAdLimit:20,testAds:false,unity:{appKey:'',adUnitId:'',bannerAdUnitId:'',interstitialAdUnitId:''},admob:{rewardedUnitId:'',bannerUnitId:'ca-app-pub-3940256099942544/6300978111',interstitialUnitId:''}};
 let appCfg=(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('ts_cfg')||'null')}catch(_){}return Object.assign({},CFG_DEF,c||{})})();
 let cfgAt=0,adBusy=false;
+const WK_MS=604800000,wkNow=()=>Math.floor((Date.now()-345600000)/WK_MS);   // week = Monday 00:00 UTC to next Monday
+const wkLeft=()=>{const ms=(wkNow()+1)*WK_MS+345600000-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d+'d '+h+'h'};
+function wkRoll(){const w=wkNow();if(acct.wk!==w){acct.wk=w;acct.wbase=tradePnl();acct.dirty=true;acct.pending=Math.max(1,acct.pending||0);lsSave()}}
+const wkPnl=()=>{wkRoll();return Math.round((tradePnl()-(acct.wbase||0))*100)/100};
 function tradePnl(){return Math.round((bal-10000-(acct.bonus||0))*100)/100}   // leaderboard sirf trading profit se (ad bonus alag)
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>{t.style.display='none'},2800)}
 async function loadCfg(){
@@ -2401,13 +2405,13 @@ async function initFB(){
       async load(){const u=auth.currentUser;if(!u)return null;const s=await T(Fs.getDoc(Fs.doc(db,'players',u.uid)));
         if(s.exists()&&u.displayName){try{const k=this.nameKey(u.displayName);if(k.length>=3){const r=Fs.doc(db,'usernames',k),x=await T(Fs.getDoc(r));if(!x.exists())await Fs.setDoc(r,{uid:u.uid,name:u.displayName})}}catch(_){}}   // purane users ka naam bhi reserve
         return s.exists()?s.data():null},
-      async push(d){const u=auth.currentUser;if(!u)return;await T(Fs.setDoc(Fs.doc(db,'players',u.uid),{name:u.displayName||'Trader',pnl:d.pnl,trades:d.trades,wins:d.wins,bonus:d.bonus||0,adsDay:d.adsDay||'',adsCount:d.adsCount||0,t:Fs.serverTimestamp()},{merge:true}))},
+      async push(d){const u=auth.currentUser;if(!u)return;await T(Fs.setDoc(Fs.doc(db,'players',u.uid),{name:u.displayName||'Trader',pnl:d.pnl,wk:d.wk||0,wbase:d.wbase||0,wpnl:d.wpnl||0,ws:(d.wk||0)*1e8+(d.wpnl||0),trades:d.trades,wins:d.wins,bonus:d.bonus||0,adsDay:d.adsDay||'',adsCount:d.adsCount||0,t:Fs.serverTimestamp()},{merge:true}))},
       async saveProf(d){const u=auth.currentUser;if(!u)return;await T(Fs.setDoc(Fs.doc(db,'players',u.uid),{av:d.av||'',age:d.age||0,avPend:d.avPend||'',avSt:d.avSt||''},{merge:true}))},
       async rename(name){const u=auth.currentUser;if(!u)return;await this.claimName(name,u.displayName);await Au.updateProfile(u,{displayName:name});await Fs.setDoc(Fs.doc(db,'players',u.uid),{name},{merge:true})},
       async config(){const s=await T(Fs.getDoc(Fs.doc(db,'config','app')));return s.exists()?s.data():null},
       async deleteAccount(pw){const u=auth.currentUser;if(!u)return;await Au.reauthenticateWithCredential(u,Au.EmailAuthProvider.credential(u.email,pw));try{await Fs.deleteDoc(Fs.doc(db,'usernames',this.nameKey(u.displayName)))}catch(_){}await T(Fs.deleteDoc(Fs.doc(db,'players',u.uid)));await Au.deleteUser(u)},
-      async top(n){const q=Fs.query(Fs.collection(db,'players'),Fs.orderBy('pnl','desc'),Fs.limit(n));const s=await T(Fs.getDocs(q));return s.docs.map(x=>({id:x.id,...x.data()}))},
-      async rank(pnl){const q=Fs.query(Fs.collection(db,'players'),Fs.where('pnl','>',pnl));const c=await T(Fs.getCountFromServer(q));return c.data().count+1},
+      async top(n){const q=Fs.query(Fs.collection(db,'players'),Fs.orderBy('ws','desc'),Fs.limit(n));const s=await T(Fs.getDocs(q));return s.docs.map(x=>({id:x.id,...x.data()}))},
+      async rank(wp){const q=Fs.query(Fs.collection(db,'players'),Fs.where('ws','>',wkNow()*1e8+wp));const c=await T(Fs.getCountFromServer(q));return c.data().count+1},
       async total(){const c=await T(Fs.getCountFromServer(Fs.collection(db,'players')));return c.data().count}
     };
     window.FB=FB;
@@ -2488,7 +2492,7 @@ function menuHTML(){
   const nm=userName(),pnl=tradePnl(),fl=float();
   const head=`<div class="heroP"><div class="cw">${isIn()?'<div class="cr">👑</div>':''}<div class="av ${isIn()?'king':''}" ${isIn()?'onclick="editName()"':''}>${avIn(ownAv(),nm)}${isIn()?'<i class="cam">✎</i>':''}</div></div><b>${esc(nm)}</b>${isIn()?`<span>${esc(FB.user.email||'')}</span>`:''}${isIn()&&PROF.age?`<span>Age: ${PROF.age}</span>`:''}<span class="mbadge">Member since - ${sinceTxt()}</span></div>`;
   if(!isIn()&&fbOn())return head+`<div class="gl"><b>Login / Sign up</b>${loginForm()}</div>`;
-  if(isIn()&&!(appCfg.lbProfitOnly!==false&&tradePnl()<=0)&&Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(tradePnl()).then(r=>{myRk=r;if(homeTab==='menu')renderHome()}).catch(()=>{})}
+  if(isIn()&&!(appCfg.lbProfitOnly!==false&&wkPnl()<=0)&&Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(wkPnl()).then(r=>{myRk=r;if(homeTab==='menu')renderHome()}).catch(()=>{})}
   return head+`<div class="row2"><div class="gl gr"><span class="mt">Balance</span><div class="mid">${money(bal)}</div></div><div class="gl pk"><span class="mt">Realized P&amp;L</span><div class="mid ${cls(pnl)}">${sgn(Math.round(pnl))}</div></div></div>
   <div class="row3"><div class="gl bl"><span class="mt">Rank</span><div class="mid">${myRk?'#'+myRk:'–'}</div></div><div class="gl pk"><span class="mt">Win rate</span><div class="mid">${winRate()}%</div></div><div class="gl gr"><span class="mt">Trades</span><div class="mid">${acct.trades}</div></div></div>
   ${isIn()?`<button class="mi" onclick="editName()">✏️ Edit Profile<span class="ch">›</span></button><button class="mi or" onclick="doLogout()">🚪 Logout<span class="ch">›</span></button><button class="mi pk" onclick="delAcct()">🗑 Delete Account<span class="ch">›</span></button>`:''}
@@ -2503,7 +2507,7 @@ function lbHTML(){
   let top='';
   if(!fbOn())top=`<div class="lbcard"><b>⚙️ Setup needed</b><p>Leaderboard needs a Firebase config.</p></div>`;
   else if(!isIn())top=`<div class="lbcard"><b>Log in</b><p>Log in or sign up to show your name on the leaderboard.</p><button class="addb" onclick="openAuth()">👤 Login / Sign up</button></div>`;
-  return `<div class="ttl">🏆 Leaderboard<small>All-time • real traders</small></div>${top}<div id="lbPod"></div><div id="lbList"></div><div id="lbMore" class="note"></div><div class="lbme" id="lbMe" style="display:none"></div>`;
+  return `<div class="ttl">🏆 Leaderboard<small>This week • resets in ${wkLeft()}</small></div>${top}<div id="lbPod"></div><div id="lbList"></div><div id="lbMore" class="note"></div><div class="lbme" id="lbMe" style="display:none"></div>`;
 }
 function lbShow(rows,total){
   if(homeTab!=='lb'||!$('lbList'))return;
@@ -2520,10 +2524,10 @@ function updLB(){
   const el=$('lbMe');if(!el)return;
   if(!fbOn()||!fbReady()||!FB.user){el.style.display='none';return}
   el.style.display='flex';
-  const pnl=tradePnl(),col=pnl>=0?'pos':'neg';
+  const pnl=wkPnl(),col=pnl>=0?'pos':'neg';
   const noRk=appCfg.lbProfitOnly!==false&&pnl<=0;
-  if(!noRk&&Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(pnl).then(r=>{myRk=r}).catch(()=>{})}
-  el.innerHTML=noRk?`<div class="me2"><span>🏆 Your Rank: –<br><small>Make a profit to join the leaderboard • ${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`:`<div class="me2"><span>🏆 Your Rank: ${myRk?'#'+myRk:'–'}<br><small>${lbTotal?'of '+lbTotal.toLocaleString('en-US')+' • ':''}${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`;
+  if(!noRk&&Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(wkPnl()).then(r=>{myRk=r}).catch(()=>{})}
+  el.innerHTML=noRk?`<div class="me2"><span>🏆 Your Rank: –<br><small>Make a profit this week to join the leaderboard • ${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`:`<div class="me2"><span>🏆 Your Rank: ${myRk?'#'+myRk:'–'}<br><small>${lbTotal?'of '+lbTotal.toLocaleString('en-US')+' • ':''}${acct.trades} trades</small></span><b class="${col}">${sgn(Math.round(pnl))}</b></div>`;
 }
 function renderHome(){
   const b=$('hBody');
