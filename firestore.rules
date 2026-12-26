@@ -23,7 +23,10 @@ service cloud.firestore {
   // Leaderboard + user profile/progress
   match /players/{uid} {
    allow get, list: if signedIn();
-   allow create, update: if signedIn() && request.auth.uid == uid
+   allow create: if signedIn() && request.auth.uid == uid
+    && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 40
+    && request.resource.data.get('banned', false) == false;
+   allow update: if signedIn() && request.auth.uid == uid
     && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 40
     && request.resource.data.get('banned', false) == resource.data.get('banned', false);
    allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
