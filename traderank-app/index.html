@@ -1570,11 +1570,11 @@ let authReady=false;
 const sess=()=>{try{return JSON.parse(localStorage.getItem('ts_sess')||'null')}catch(_){return null}};
 const lsKey=()=>LS_PREFIX+((window.FB&&FB.user&&FB.user.uid)||(!authReady&&sess()&&sess().uid)||'guest');
 function lsSave(){
-  try{localStorage.setItem(lsKey(),JSON.stringify({v:2,bal,trades:acct.trades,wins:acct.wins,closed:closed.slice(0,8),bonus:acct.bonus||0,adsDay:acct.adsDay||'',adsCount:acct.adsCount||0,tDay:acct.tDay||'',tCnt:acct.tCnt||0,wk:acct.wk,wbase:acct.wbase||0,dirty:acct.dirty?1:0,pending:acct.pending||0,ts:Date.now()}))}catch(_){}
+  try{localStorage.setItem(lsKey(),JSON.stringify({v:2,bal,trades:acct.trades,wins:acct.wins,closed:closed.slice(0,8),bonus:acct.bonus||0,adsDay:acct.adsDay||'',adsCount:acct.adsCount||0,tDay:acct.tDay||'',tCnt:acct.tCnt||0,base:acct.base||10000,wk:acct.wk,wbase:acct.wbase||0,dirty:acct.dirty?1:0,pending:acct.pending||0,ts:Date.now()}))}catch(_){}
 }
 function lsLoad(){try{return JSON.parse(localStorage.getItem(lsKey())||'null')}catch(_){return null}}
 function lsApply(s){
-  if(s.v!==2){s={v:2,bal:10000,trades:0,wins:0,closed:[],pending:1,dirty:true,bonus:0,adsDay:s.adsDay||'',adsCount:s.adsCount||0}}/* purane bug wale nakli balance ek baar reset */bal=Number.isFinite(+s.bal)&&s.bal!=null?Math.max(0,+s.bal):10000;acct.trades=s.trades||0;acct.wins=s.wins||0;closed=s.closed||[];acct.pending=s.pending||0;acct.dirty=!!s.dirty;acct.bonus=s.bonus||0;acct.adsDay=s.adsDay||'';acct.adsCount=s.adsCount||0;acct.tDay=s.tDay||'';acct.tCnt=s.tCnt||0;acct.wk=s.wk;acct.wbase=s.wbase||0}
+  if(s.v!==2){s={v:2,bal:10000,trades:0,wins:0,closed:[],pending:1,dirty:true,bonus:0,adsDay:s.adsDay||'',adsCount:s.adsCount||0}}/* purane bug wale nakli balance ek baar reset */bal=Number.isFinite(+s.bal)&&s.bal!=null?Math.max(0,+s.bal):10000;acct.trades=s.trades||0;acct.wins=s.wins||0;closed=s.closed||[];acct.pending=s.pending||0;acct.dirty=!!s.dirty;acct.bonus=s.bonus||0;acct.adsDay=s.adsDay||'';acct.adsCount=s.adsCount||0;acct.tDay=s.tDay||'';acct.tCnt=s.tCnt||0;acct.wk=s.wk;acct.wbase=s.wbase||0;acct.base=s.base||10000}
 function syncText(){
   if(!isIn())return '';
   return !acct.dirty?'☁️ All synced':'⏳ '+(acct.pending||0)+' trades waiting to sync'+(navigator.onLine?'':' (offline)');
@@ -1584,7 +1584,7 @@ let syncBusy=false;
 async function syncNow(){
   if(syncBusy||!acct.dirty||!fbReady()||!FB.user||!navigator.onLine)return;
   syncBusy=true;
-  wkRoll();const snap={pnl:tradePnl(),wk:acct.wk,wbase:acct.wbase||0,wpnl:wkPnl(),trades:acct.trades,wins:acct.wins,bonus:acct.bonus||0,adsDay:acct.adsDay||'',adsCount:acct.adsCount||0},pend=acct.pending||0;
+  wkRoll();const snap={pnl:tradePnl(),base:acct.base||10000,wk:acct.wk,wbase:acct.wbase||0,wpnl:wkPnl(),trades:acct.trades,wins:acct.wins,bonus:acct.bonus||0,adsDay:acct.adsDay||'',adsCount:acct.adsCount||0},pend=acct.pending||0;
   try{
     await FB.push(snap);
     acct.pending=Math.max(0,(acct.pending||0)-pend);
@@ -1796,7 +1796,7 @@ window.addEventListener('fb-auth',async e=>{
       }catch(_){}}
     if(!pos.length){
       if(got&&d){
-        if(!loc||(!loc.dirty&&loc.v===2)){bal=Math.max(0,10000+(d.pnl||0)+(d.bonus||0));acct.trades=d.trades||0;acct.wins=d.wins||0;acct.pending=0;acct.dirty=false;closed=(loc&&loc.closed)||[];acct.bonus=d.bonus||0;acct.adsDay=d.adsDay||'';acct.adsCount=d.adsCount||0;acct.wk=d.wk;acct.wbase=d.wbase||0}
+        if(!loc||(!loc.dirty&&loc.v===2)){acct.base=d.base||10000;bal=Math.max(0,acct.base+(d.pnl||0)+(d.bonus||0));acct.trades=d.trades||0;acct.wins=d.wins||0;acct.pending=0;acct.dirty=false;closed=(loc&&loc.closed)||[];acct.bonus=d.bonus||0;acct.adsDay=d.adsDay||'';acct.adsCount=d.adsCount||0;acct.wk=d.wk;acct.wbase=d.wbase||0}
         else{lsApply(loc);acct.dirty=true;if(!acct.pending)acct.pending=1}   // local aage hai: baad mein sync
       }else if(loc){lsApply(loc)}
       else{bal=10000;closed=[];acct.trades=0;acct.wins=0;acct.pending=0;acct.dirty=false;acct.bonus=0;acct.adsDay='';acct.adsCount=0}
@@ -1819,11 +1819,11 @@ const wkNow=()=>Math.max(1,Math.floor((Date.now()-SEASON0)/SEASON_MS)+1);
 const wkLeft=()=>{const ms=wkNow()*SEASON_MS+SEASON0-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d+'d '+h+'h'};
 function wkRoll(){const w=wkNow();if(acct.wk===w)return;
   if(acct.wk>=1000||acct.wk==null){acct.wk=w;acct.dirty=true;acct.pending=Math.max(1,acct.pending||0);lsSave();return}   // old weekly/new account: just join this season
-  bal=10000;pos=[];posSig='';closed=[];acct.trades=0;acct.wins=0;acct.bonus=0;acct.wk=w;acct.wbase=0;acct.dirty=true;acct.pending=Math.max(1,acct.pending||0);lsSave();
-  try{toast('New 90-day season started: balance reset to $10,000')}catch(_){}}
+  bal=5000;acct.base=5000;pos=[];posSig='';closed=[];try{localStorage.removeItem(histKey())}catch(_){}acct.trades=0;acct.wins=0;acct.bonus=0;acct.wk=w;acct.wbase=0;acct.dirty=true;acct.pending=Math.max(1,acct.pending||0);lsSave();
+  try{toast('New 90-day season started: balance reset to $5,000')}catch(_){}}
 setInterval(()=>{try{wkRoll()}catch(_){}},60000);setTimeout(()=>{try{wkRoll()}catch(_){}},2500);
 const wkPnl=()=>{wkRoll();return Math.round((tradePnl()-(acct.wbase||0))*100)/100};
-function tradePnl(){return Math.round((bal-10000-(acct.bonus||0))*100)/100}   // leaderboard sirf trading profit se (ad bonus alag)
+function tradePnl(){return Math.round((bal-(acct.base||10000)-(acct.bonus||0))*100)/100}   // leaderboard sirf trading profit se (ad bonus alag)
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>{t.style.display='none'},2800)}
 async function loadCfg(){
   if(!fbReady()||!navigator.onLine)return;
@@ -2415,7 +2415,7 @@ async function initFB(){
       async load(){const u=auth.currentUser;if(!u)return null;const s=await T(Fs.getDoc(Fs.doc(db,'players',u.uid)));
         if(s.exists()&&u.displayName){try{const k=this.nameKey(u.displayName);if(k.length>=3){const r=Fs.doc(db,'usernames',k),x=await T(Fs.getDoc(r));if(!x.exists())await Fs.setDoc(r,{uid:u.uid,name:u.displayName})}}catch(_){}}   // purane users ka naam bhi reserve
         return s.exists()?s.data():null},
-      async push(d){const u=auth.currentUser;if(!u)return;await T(Fs.setDoc(Fs.doc(db,'players',u.uid),{name:u.displayName||'Trader',pnl:d.pnl,wk:d.wk||0,wbase:d.wbase||0,wpnl:d.wpnl||0,ws:(d.wk||0)*1e8+(d.wpnl||0),trades:d.trades,wins:d.wins,bonus:d.bonus||0,adsDay:d.adsDay||'',adsCount:d.adsCount||0,t:Fs.serverTimestamp()},{merge:true}))},
+      async push(d){const u=auth.currentUser;if(!u)return;await T(Fs.setDoc(Fs.doc(db,'players',u.uid),{name:u.displayName||'Trader',base:d.base||10000,pnl:d.pnl,wk:d.wk||0,wbase:d.wbase||0,wpnl:d.wpnl||0,ws:(d.wk||0)*1e8+(d.wpnl||0),trades:d.trades,wins:d.wins,bonus:d.bonus||0,adsDay:d.adsDay||'',adsCount:d.adsCount||0,t:Fs.serverTimestamp()},{merge:true}))},
       async saveProf(d){const u=auth.currentUser;if(!u)return;await T(Fs.setDoc(Fs.doc(db,'players',u.uid),{av:d.av||'',age:d.age||0,avPend:d.avPend||'',avSt:d.avSt||''},{merge:true}))},
       async rename(name){const u=auth.currentUser;if(!u)return;await this.claimName(name,u.displayName);await Au.updateProfile(u,{displayName:name});await Fs.setDoc(Fs.doc(db,'players',u.uid),{name},{merge:true})},
       async config(){const s=await T(Fs.getDoc(Fs.doc(db,'config','app')));return s.exists()?s.data():null},
