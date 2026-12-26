@@ -1,223 +1,46 @@
 rules_version = '2';
-// GameNest Rewards - Firestore rules v23
-// After publishing: open the Admin panel and press Save once (it rewrites config/fees, config/wdlimits, config/flags, config/blocked).
+// TradeRank - Firestore rules (Firebase project: traderank-bb288)
+// Firebase Console -> Firestore Database -> Rules -> paste -> Publish.
+// Admin = koi bhi signed-in user jiska UID `admins` collection mein document ke roop mein ho
+// (admin panel ka setup: admins/{UID} document banao, koi bhi field).
 service cloud.firestore {
  match /databases/{database}/documents {
   function signedIn() { return request.auth != null; }
-  function isAdmin()  { return signedIn() && request.auth.uid == 'pidQ2en01AWEc2qOwPMgO4VepwG3'; }
-  function isAcct(s) { return s is string && s.matches('^[A-Za-z0-9]{20,40}$'); }
-  function isGoogle() { return signedIn() && request.auth.token.email is string && request.auth.token.email_verified == true
-   && request.auth.token.firebase.sign_in_provider in ['google.com', 'password']
-   && request.auth.token.email.matches('^[a-z0-9._]{6,40}@gmail[.]com$'); }
-  function isCc(s) { return s is string && s.matches('^[A-Z]{2}$'); }
-  function doc(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
-  function cfg(n) { return get(doc('config', n)).data; }
-  function lim(k, d) { return cfg('wdlimits').get(k, d); }
-  function feePct(m) { return cfg('fees').pct.get(m, 0); }
-  function coinCap(first) { return 30000 + 22000 * ((request.time.toMillis() - first.toMillis()) / 86400000); }
-  function countryBlocked(c) { return c in cfg('blocked').get('list', []); }
-  function loginBlocked(c) { return c in cfg('blocked').get('loginList', []); }
-  function isDevice(s) { return s is string && s.matches('^[A-Za-z0-9-]{16,64}$'); }
-  function flagsOk(v) { return cfg('flags').maintenance != true && v is int && v >= cfg('flags').minVer; }
-  function vpnOk(rk) { return cfg('flags').get('vpnBlock', false) != true || !rk.matches('.*(VPN|PROXY|TOR|DATACENTER).*'); }
-  function oneDevOn() { return cfg('flags').get('oneDevice', true) == true; }
-  function fxMax(c) {
-   return c == 'INR' ? (lim('usdToInr', 94) > 100 ? lim('usdToInr', 94) : 100)
-    : c == 'BRL' ? 9
-    : c == 'MYR' ? 7
-    : (c == 'AED' || c == 'SAR' || c == 'QAR') ? 6
-    : (c == 'CAD' || c == 'AUD' || c == 'SGD' || c == 'NZD') ? 2.5
-    : 1.6;
-  }
+  function isAdmin()  { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+
+  // Public app config (ads, limits, feature switches) - sab padh sakte hain, sirf admin likh sakta hai
   match /config/{d} {
-   allow get: if d == 'app' || d == 'blocked' || d == 'fees' || d == 'broadcast' || d == 'lb' || d == 'wdlimits' || d == 'flags' || isAdmin();
+   allow get: if true;
    allow write: if isAdmin();
   }
-  match /bans/{m} {
-   allow get: if signedIn();
-   allow write: if isAdmin();
-  }
-  match /names/{username} {
-   allow get: if signedIn();
-   allow list: if isAdmin();
-   allow create: if isGoogle()
-    && username.size() >= 3 && username.size() <= 40
-    && !exists(doc('names', username))
-    && request.resource.data.keys().hasOnly(['ownerUid', 'createdAt'])
-    && request.resource.data.ownerUid == request.auth.uid
-    && request.resource.data.createdAt == request.time;
-   allow delete: if isGoogle() && resource.data.ownerUid == request.auth.uid;
-   allow update: if false;
-  }
-  match /devices/{dev} {
-   allow get: if signedIn();
-   allow list: if isAdmin();
-   allow create: if isGoogle() && isDevice(dev)
-    && request.resource.data.keys().hasOnly(['mobile', 'ownerUid'])
-    && request.resource.data.mobile == request.auth.uid
-    && request.resource.data.ownerUid == request.auth.uid;
-   allow update, delete: if isAdmin();
-  }
-  match /users/{m} {
-   allow list: if isAdmin();
-   allow get: if isAdmin() || (signedIn() && (resource == null || resource.data.ownerUid == request.auth.uid));
-   function profileOk(d) {
-    return d.keys().hasOnly(['mobile','name','email','coins','rp','code','country','device','ownerUid','banned','flag','first','seen'])
-     && d.mobile == m
-     && d.name is string && d.name.size() <= 40
-     && d.email == request.auth.token.email.lower()
-     && d.coins is int && d.coins >= 0 && d.coins <= 1000000000
-     && d.rp is int && d.rp >= 0 && d.rp <= 1000000000000
-     && d.code is string && d.code.size() <= 12
-     && d.country is string && d.country.size() <= 4
-     && !loginBlocked(d.country)
-     && isDevice(d.device)
-     && d.flag is string && d.flag.size() <= 80
-     && d.ownerUid == request.auth.uid
-     && d.seen == request.time
-     && (!oneDevOn() || (existsAfter(doc('devices', d.device)) && getAfter(doc('devices', d.device)).data.mobile == m));
-   }
-   allow create: if isGoogle() && m == request.auth.uid
-    && !exists(doc('bans', m))
-    && profileOk(request.resource.data)
-    && request.resource.data.banned == false
-    && request.resource.data.coins <= 30000
-    && request.resource.data.first == request.time;
-   allow delete: if isAdmin() || (isGoogle() && m == request.auth.uid);
-   allow update: if isAdmin() || (isGoogle() && m == request.auth.uid
-    && !exists(doc('bans', m))
-    && (resource.data.ownerUid == request.auth.uid || resource.data.device == request.resource.data.device)
-    && profileOk(request.resource.data)
-    && request.resource.data.banned == resource.data.banned
-    && request.resource.data.first == resource.data.first
-    && (request.resource.data.coins - resource.data.coins <= 60000)
-    && (request.resource.data.coins <= resource.data.coins || request.resource.data.coins <= coinCap(resource.data.first)));
-  }
-  match /users/{m}/payouts/{d} {
-   allow get, list: if isAdmin() || (isGoogle() && m == request.auth.uid);
+
+  // Admin list - sirf khud ka document padha ja sakta hai; likhna Console se hi
+  match /admins/{uid} {
+   allow get: if signedIn() && request.auth.uid == uid;
    allow write: if false;
   }
-  match /wdc/{m} {
-   allow get: if signedIn() || isAdmin();
-   allow create, update: if isGoogle() && m == request.auth.uid
-    && request.resource.data.keys().hasOnly(['uid','year','month','day','count','lastId'])
-    && request.resource.data.uid == request.auth.uid
-    && request.resource.data.year == request.time.year()
-    && request.resource.data.month == request.time.month()
-    && request.resource.data.day == request.time.day()
-    && request.resource.data.count >= 1 && request.resource.data.count <= 5
-    && (resource == null
-       ? request.resource.data.count == 1
-       : ((resource.data.year == request.time.year() && resource.data.month == request.time.month() && resource.data.day == request.time.day())
-         ? request.resource.data.count == resource.data.count + 1
-         : request.resource.data.count == 1))
-    && existsAfter(doc('withdrawals', request.resource.data.lastId))
-    && getAfter(doc('withdrawals', request.resource.data.lastId)).data.mobile == m
-    && getAfter(doc('withdrawals', request.resource.data.lastId)).data.uid == request.auth.uid;
-  }
-  function wdOk(d, id) { return id.matches('^WD[0-9]{3,9}$')
-    && d.keys().hasOnly(['id','uid','mobile','email','country','ipCountry','appVer','risk','to','method','coins','gross_amount','tax_or_fee_deducted','net_payable_amount','applied_fee_percent','currency','name','status','txn','device','created'])
-    && d.id == id
-    && d.uid == request.auth.uid
-    && d.mobile == request.auth.uid
-    && d.email == request.auth.token.email.lower()
-    && isCc(d.country) && d.country == d.ipCountry
-    && !countryBlocked(d.country)
-    && d.risk is string && d.risk.size() <= 40
-    && flagsOk(d.appVer)
-    && vpnOk(d.risk)
-    && d.status == 'Pending' && d.txn == ''
-    && d.created == request.time
-    && d.method == 'Amazon'
-    && d.currency in ['INR','USD','GBP','EUR','CAD','AUD','NZD','CHF','AED','SAR','QAR','SGD','MYR','KWD','BHD','OMR','BRL']
-    && d.coins is int
-    && d.coins >= lim('minCoins', 1980) && d.coins <= lim('maxCoins', 15000)
-    && d.gross_amount <= (d.coins / lim('rate', 1500)) * fxMax(d.currency) * 1.03 + 1
-    && d.applied_fee_percent == feePct('Amazon')
-    && d.net_payable_amount >= 0 && d.net_payable_amount <= 1000000
-    && d.gross_amount >= d.net_payable_amount && d.gross_amount <= 1000000
-    && d.tax_or_fee_deducted >= 0
-    && d.tax_or_fee_deducted + d.net_payable_amount - d.gross_amount <= 0.011
-    && d.gross_amount - d.tax_or_fee_deducted - d.net_payable_amount <= 0.011
-    && d.tax_or_fee_deducted * 100 - d.gross_amount * d.applied_fee_percent <= 150
-    && d.gross_amount * d.applied_fee_percent - d.tax_or_fee_deducted * 100 <= 150
-    && d.to is string && d.to.size() >= 3 && d.to.size() <= 128
-    && d.to.matches('^[^\\s@]{1,64}@[^\\s@]{1,128}\\.[A-Za-z]{2,}$')
-    && !exists(doc('bans', d.mobile))
-    && get(doc('users', d.mobile)).data.ownerUid == request.auth.uid
-    && get(doc('users', d.mobile)).data.device == d.device
-    && d.coins <= get(doc('users', d.mobile)).data.coins + 30000
-    && (!oneDevOn() || get(doc('devices', d.device)).data.mobile == d.mobile); }
-  match /withdrawals/{id} {
-   allow list: if isAdmin();
-   allow get: if isAdmin() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
-   allow create: if isGoogle() && wdOk(request.resource.data, id)
-    && getAfter(doc('wdc', request.resource.data.mobile)).data.lastId == id;
-   allow update: if isAdmin() && resource.data.status in ['Paid', 'Rejected'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden']) && request.resource.data.hidden == true;
-   allow update: if isAdmin()
-    && resource.data.status == 'Pending'
-    && request.resource.data.status in ['Paid', 'Rejected']
-    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'txn', 'decidedAt', 'giftCode'])
-    && (!('giftCode' in request.resource.data.diff(resource.data).affectedKeys()) || (request.resource.data.giftCode is string && request.resource.data.giftCode.size() <= 600))
-    && (request.resource.data.status == 'Rejected' || request.resource.data.txn.matches('^[A-Za-z0-9_-]{4,40}$'));
-  }
-  match /giftcards/{id} {
-   allow read, write: if isAdmin();
-  }
-  match /audit/{id} {
-   allow list, get: if isAdmin();
-   allow create: if isAdmin() && request.resource.data.keys().hasOnly(['admin','action','target','detail','at']) && request.resource.data.at == request.time;
-  }
-  match /adjustments/{id} {
-   allow list: if isAdmin() || (isGoogle() && resource.data.uid == request.auth.uid);
-   allow get: if isAdmin() || (isGoogle() && resource.data.uid == request.auth.uid);
-   allow create: if isAdmin() && request.resource.data.keys().hasOnly(['id','uid','email','delta','reason','applied','at'])
-    && request.resource.data.applied == false && request.resource.data.at == request.time;
-   allow update: if isGoogle() && resource.data.uid == request.auth.uid && resource.data.applied == false
-    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['applied','appliedAt'])
-    && request.resource.data.applied == true;
-   allow delete: if isAdmin();
-  }
-  match /tickets/{id} {
-   allow list: if isAdmin() || (isGoogle() && resource.data.uid == request.auth.uid);
-   allow get: if isAdmin() || (isGoogle() && resource.data.uid == request.auth.uid);
-   allow create: if isGoogle() && id.matches('^T[A-Za-z0-9]{6,20}$')
-    && request.resource.data.keys().hasOnly(['id','uid','email','name','subject','message','status','reply','created'])
-    && request.resource.data.id == id && request.resource.data.uid == request.auth.uid
-    && request.resource.data.email == request.auth.token.email.lower()
-    && request.resource.data.status == 'Open' && request.resource.data.reply == ''
-    && request.resource.data.subject is string && request.resource.data.subject.size() >= 3 && request.resource.data.subject.size() <= 80
-    && request.resource.data.message is string && request.resource.data.message.size() >= 5 && request.resource.data.message.size() <= 1000
-    && request.resource.data.created == request.time;
+
+  // Leaderboard + user profile/progress
+  match /players/{uid} {
+   allow get, list: if signedIn();
+   allow create, update: if signedIn() && request.auth.uid == uid
+    && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 40
+    && request.resource.data.get('banned', false) == resource.data.get('banned', false);
+   allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
    allow update: if isAdmin();
   }
-  match /lbp/{m} {
-   allow get, list: if signedIn();
-   allow create, update: if isGoogle() && m == request.auth.uid && isAcct(m)
-    && request.resource.data.keys().hasOnly(['uid','name','rp','updated'])
-    && request.resource.data.uid == m
-    && request.resource.data.name is string && request.resource.data.name.size() <= 20
-    && request.resource.data.rp is int && request.resource.data.rp >= 0 && request.resource.data.rp <= 100000000
-    && request.resource.data.updated == request.time;
-   allow delete: if isAdmin() || (isGoogle() && m == request.auth.uid);
-  }
-  match /tb/{round}/p/{m} {
+
+  // Unique usernames
+  match /usernames/{k} {
    allow get: if signedIn();
-   allow list: if signedIn() && request.query.limit <= 50;
-   allow create, update: if isGoogle() && m == request.auth.uid && isAcct(m)
-    && round.matches('^[0-9]{1,3}-[0-9]{12,14}$')
-    && request.resource.data.keys().hasOnly(['uid','name','score','k','exp'])
-    && request.resource.data.uid == m
-    && request.resource.data.name is string && request.resource.data.name.size() <= 20
-    && request.resource.data.score is int && request.resource.data.score >= 1 && request.resource.data.score <= 50000000
-    && request.resource.data.k is int
-    && request.resource.data.k >= request.resource.data.score * 100000000
-    && request.resource.data.k <= request.resource.data.score * 100000000 + 100000000
-    && request.resource.data.exp is timestamp
-    && request.resource.data.exp > request.time && request.resource.data.exp < request.time + duration.value(5, 'd')
-    && (resource == null || request.resource.data.score >= resource.data.score);
-   allow delete: if isAdmin();
+   allow list: if isAdmin();
+   allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+   allow update: if isAdmin();
+   allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
   }
-  match /{other=**} { allow read, write: if false; }
+
+  match /{document=**} {
+   allow read, write: if false;
+  }
  }
 }

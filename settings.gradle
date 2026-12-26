@@ -12,7 +12,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "EsportsReward"
+rootProject.name = "TradeRank"
 include ":app"
 // app module ki build file ka naam unique rakha hai (app-build.gradle) taaki phone se upload karte waqt
 // root build.gradle se confuse na ho.

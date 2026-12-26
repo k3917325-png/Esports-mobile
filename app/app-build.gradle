@@ -1,30 +1,30 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
 
-// Public AdMob identifiers (not secrets). Defaults are Google's official TEST ids; CI injects production ids
-// from repo variables ADMOB_APP_ID / ADMOB_REWARDED_ID.
+// Public AdMob ID (secret nahi). Default = Google TEST id; asli ID GitHub repo Variable ADMOB_APP_ID se aati hai.
 def admobAppId = System.getenv("ADMOB_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713"
-def runNumber = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")   // auto-increments every CI build (Play rejects duplicates)
-def admobBannerId = System.getenv("ADMOB_BANNER_ID") ?: "ca-app-pub-3940256099942544/9214589741"
-def unityGameId = System.getenv("UNITY_GAME_ID") ?: "800406653"
-def admobRewardedId = System.getenv("ADMOB_REWARDED_ID") ?: "ca-app-pub-3940256099942544/5224354917"
+def runNumber = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")   // har CI build par badhta hai (Play duplicate reject karta hai)
 
 android {
-    namespace "com.mobile.esports"
+    namespace "com.traderank.app"            // code package
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.mobile.esports"
+        applicationId "com.mobile.esports"   // Play Store listing wahi purani; ab isme TradeRank chalta hai
         minSdk 24
         targetSdk 36
         versionCode runNumber
-        versionName "1.0.0"
-        resValue "string", "admob_app_id", admobAppId
-        resValue "string", "admob_rewarded_id", admobRewardedId
-        resValue "string", "admob_banner_id", admobBannerId
-        resValue "string", "unity_game_id", unityGameId
-        resValue "bool", "unity_test_mode", (System.getenv("UNITY_TEST_MODE") ?: "true")
+        versionName "2.0.0"
+        manifestPlaceholders = [admobAppId: admobAppId]
+    }
+
+    // lite = sirf AdMob (sabse safe, Play release isi se). full = AdMob + Unity LevelPlay.
+    flavorDimensions "ads"
+    productFlavors {
+        lite { dimension "ads" }
+        full { dimension "ads" }
     }
 
     signingConfigs {
@@ -41,7 +41,7 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled true          // R8: shrink + obfuscate Java code
+            minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             def ksPath = System.getenv("RELEASE_KEYSTORE_PATH")
@@ -49,24 +49,20 @@ android {
                 signingConfig signingConfigs.release
             }
         }
-        debug {
-            minifyEnabled false
-        }
+        debug { minifyEnabled false }
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    kotlinOptions { jvmTarget = "17" }
 }
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.7.0'
-    implementation 'androidx.webkit:webkit:1.11.0'
-    implementation 'androidx.biometric:biometric:1.1.0'
-    implementation 'com.google.android.gms:play-services-ads:23.3.0'
-    implementation 'com.google.android.ump:user-messaging-platform:2.2.0'
-    implementation 'com.unity3d.ads:unity-ads:4.12.5'
-    implementation 'com.applovin:applovin-sdk:13.0.1'
-    implementation 'com.google.android.gms:play-services-auth:21.2.0'   // Google Sign-In
+    implementation 'com.google.android.gms:play-services-ads:23.6.0'
+    fullImplementation 'com.unity3d.ads-mediation:mediation-sdk:9.1.0'
+    fullImplementation 'com.google.android.gms:play-services-appset:16.1.0'
+    fullImplementation 'com.google.android.gms:play-services-ads-identifier:18.2.0'
+    fullImplementation 'com.google.android.gms:play-services-basement:18.5.0'
 }

@@ -1,15 +1,17 @@
-# Esports Reward — poora source code (A to Z)
+# TradeRank
+
+Trading simulator (virtual $10,000 start, 90-day seasons, leaderboard) — Android app `com.mobile.esports` (Play Store listing) + web app + admin panel.
 
 | Kya | Kahan hai |
 |---|---|
-| **App ka poora code** (UI, games, wallet, admin panel, cloud sync, ads bridge) | `app/src/main/assets/index.html` (single-file HTML/JS app) |
-| **Android wrapper** (WebView, AdMob, consent) | `app/src/main/java/com/mobile/esports/MainActivity.java`, `app/src/main/AndroidManifest.xml`, `app/app-build.gradle`, `settings.gradle`, `build.gradle`, `gradlew`, `gradle/wrapper/` |
-| **Signed APK + AAB build** | `.github/workflows/build-aab.yml` (Actions tab → Run workflow) |
-| **Cloud backend** (progress sync, SMS-OTP restore, score validation) | `backend/` — `server.js`, `Dockerfile`, `.env.example`, `README.md` |
-| **Terms & Privacy hosted page** | `privacy-terms-page.html` |
+| **App (UI, chart, trading, leaderboard)** | `traderank-app/index.html` (GitHub Pages par host hota hai; update ke liye naya APK nahi chahiye) |
+| **Admin panel** | `traderank-admin/index.html` (`admin.html` isi par redirect karta hai) |
+| **Privacy Policy / Terms** | `traderank-app/legal.html` (`#privacy`, `#terms`) |
+| **Android wrapper** (WebView, AdMob / Unity LevelPlay, offline page) | `app/` (Kotlin, flavors `lite` / `full`) |
+| **Firestore rules** | `firestore.rules` (Firebase project `traderank-bb288`) |
+| **Builds** | `.github/workflows/build-apk.yml` (test APK), `build-release-aab.yml` (signed Play AAB, `lite`) |
 
-## Build chalane ke liye (Settings → Secrets and variables → Actions)
-- **Secrets:** `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`
-- **Variables:** `CLOUD_API_URL`, `ADMOB_APP_ID`, `ADMOB_REWARDED_ID` (test build ke liye `allow_test_config` ON)
+Purana GameNest Rewards code branch `gamenest-backup` mein safe hai.
 
-Keystore (`*.jks`) kabhi is repo mein commit mat karna.
+Secrets (signed AAB): `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`. Variable: `ADMOB_APP_ID`.
+Keystore (`*.jks`) kabhi repo mein commit mat karna.
