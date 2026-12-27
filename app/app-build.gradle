@@ -12,7 +12,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.mobile.esports"   // Play Store listing wahi purani; ab isme TradeRank chalta hai
+        applicationId "com.sportsreward.app"   // Play Console wali app ka package; isme TradeRank chalta hai
         minSdk 24
         targetSdk 36
         versionCode runNumber

@@ -1,6 +1,6 @@
 # TradeRank
 
-Trading simulator (virtual $10,000 start, 90-day seasons, leaderboard) — Android app `com.mobile.esports` (Play Store listing) + web app + admin panel.
+Trading simulator (virtual $10,000 start, 90-day seasons, leaderboard) — Android app `com.sportsreward.app` (Play Store listing) + web app + admin panel.
 
 | Kya | Kahan hai |
 |---|---|
