@@ -1,49 +1,85 @@
 rules_version = '2';
-// TradeRank - Firestore rules (Firebase project: traderank-bb288)
-// Firebase Console -> Firestore Database -> Rules -> paste -> Publish.
-// Admin = koi bhi signed-in user jiska UID `admins` collection mein document ke roop mein ho
-// (admin panel ka setup: admins/{UID} document banao, koi bhi field).
+// TradeRank (Firebase project traderank-bb288). Console -> Firestore Database -> Rules -> paste -> Publish
 service cloud.firestore {
- match /databases/{database}/documents {
-  function signedIn() { return request.auth != null; }
-  function isAdmin()  { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+  match /databases/{database}/documents {
 
-  // Public app config (ads, limits, feature switches) - sab padh sakte hain, sirf admin likh sakta hai
-  match /config/{d} {
-   allow get: if true;
-   allow write: if isAdmin();
-  }
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
 
-  // Admin list - sirf khud ka document padha ja sakta hai; likhna Console se hi
-  match /admins/{uid} {
-   allow get: if signedIn() && request.auth.uid == uid;
-   allow write: if false;
-  }
+    // user sirf ye avatar likh sakta hai: khaali ya p0..p19 (ready avatars)
+    function okAv(v) {
+      return v is string && (v == '' || v.matches('^p([0-9]|1[0-9])$'));
+    }
 
-  // Leaderboard + user profile/progress
-  match /players/{uid} {
-   allow get, list: if signedIn();
-   allow create: if signedIn() && request.auth.uid == uid
-    && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 40
-    && request.resource.data.get('banned', false) == false;
-   allow update: if signedIn() && request.auth.uid == uid
-    && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 40
-    && request.resource.data.get('banned', false) == resource.data.get('banned', false);
-   allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
-   allow update: if isAdmin();
-  }
+    match /players/{uid} {
+      allow read: if true;
 
-  // Unique usernames
-  match /usernames/{k} {
-   allow get: if signedIn();
-   allow list: if isAdmin();
-   allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-   allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid);
-   allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-  }
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(
+          ['name','pnl','trades','wins','t','joined','bonus','adsDay','adsCount',
+           'av','age','avPend','avSt',
+           'base','wk','wbase','wpnl','ws'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 20
+        && request.resource.data.pnl is number
+        && okAv(request.resource.data.get('av', ''))
+        && request.resource.data.get('avSt', '') in ['', 'pending']
+        && request.resource.data.get('avPend', '') is string
+        && request.resource.data.get('avPend', '').size() < 120000;
 
-  match /{document=**} {
-   allow read, write: if false;
+      allow update: if (
+        request.auth != null && request.auth.uid == uid
+        && resource.data.get('banned', false) == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          ['name','pnl','trades','wins','t','bonus','adsDay','adsCount',
+           'av','age','avPend','avSt',
+           'base','wk','wbase','wpnl','ws'])
+        && request.resource.data.name.size() <= 20
+        && request.resource.data.pnl is number
+        // photo/age ke fields tabhi check hote hain jab user unhe badle
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['av'])
+            || okAv(request.resource.data.get('av', '')))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['avSt'])
+            || request.resource.data.get('avSt', '') in ['', 'pending'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['avPend'])
+            || (request.resource.data.get('avPend', '') is string
+                && request.resource.data.get('avPend', '').size() < 120000))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['age'])
+            || (request.resource.data.get('age', 0) is number
+                && request.resource.data.get('age', 0) >= 0
+                && request.resource.data.get('age', 0) <= 99))
+      ) || isAdmin();
+
+      allow delete: if (
+        request.auth != null && request.auth.uid == uid
+        && resource.data.get('banned', false) == false
+      ) || isAdmin();
+    }
+
+    // unique username: har naam ek hi user ka
+    match /usernames/{k} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && k.size() >= 3 && k.size() <= 20;
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if (request.auth != null && resource.data.uid == request.auth.uid)
+        || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
   }
- }
 }
