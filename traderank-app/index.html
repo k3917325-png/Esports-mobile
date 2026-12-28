@@ -1696,7 +1696,7 @@ function profileHTML(){
   const since=acct.joined?acct.joined.toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'}):'-';
   if(Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(wkPnl()).then(r=>{myRk=r;if(homeTab==='menu')renderHome()}).catch(()=>{})}
   return `<div class="prof"><div class="pav" onclick="editName()">${avIn(ownAv(),nm)}</div><b class="pnm">${esc(nm)}</b><span class="pem">${esc(u.email||'')}</span><span class="pem">Member since ${since}</span><span class="pem" id="syncSt">${syncText()}</span></div>
-  <div class="pst"><div><span>Balance</span><b>${money(bal)}</b></div><div><span>Realized P&amp;L</span><b class="${col}">${sgn(Math.round(pnl))}</b></div><div><span>Rank</span><b>${myRk?'#'+myRk:'–'}</b></div><div><span>Trades</span><b>${acct.trades}</b></div><div><span>Win rate</span><b>${w}%</b></div><div><span>Wins</span><b>${acct.wins}</b></div></div>
+  <div class="pst"><div><span>Balance</span><b>${money(bal)}</b></div><div><span>Realized P&amp;L</span><b class="${col}">${sgn(Math.round(pnl))}</b></div><div><span>Rank</span><b>${myRk&&wkPnl()>0&&acct.trades>0?'#'+myRk:'–'}</b></div><div><span>Trades</span><b>${acct.trades}</b></div><div><span>Win rate</span><b>${w}%</b></div><div><span>Wins</span><b>${acct.wins}</b></div></div>
   <button class="mi" onclick="editName()">✏️ Edit Profile</button><button class="mi" onclick="doLogout()">🚪 Logout</button><button class="mi" style="color:#ff8a9a" onclick="delAcct()">🗑 Delete account</button>`;
 }
 function acctHTML(){return profileHTML()}
@@ -1798,17 +1798,18 @@ async function authGo(mode,p){
     closeAuth();
   }catch(e){err.textContent=authMsg(e,mode)}
 }
-async function doLogout(){try{await FB.logout()}catch(e){}}
+async function doLogout(){try{await FB.logout()}catch(e){}myRk=null;rkAt=0}
 window.addEventListener('fb-auth',async e=>{
   const u=e.detail;
   authReady=true;
   try{if(u)localStorage.setItem('ts_sess',JSON.stringify({uid:u.uid}));else localStorage.removeItem('ts_sess')}catch(_){}
   if(u){
+    if(PROF.uid!==u.uid){PROF={av:'',age:0,avPend:'',avSt:'',uid:u.uid};myRk=null;rkAt=0;saveProfLocal()}   // never show another account's photo/age/rank
     let loc=lsLoad();                                   // local data of this account
     let d=null,got=false;
     try{d=await FB.load();got=true}catch(_){}             // offline ho to local se chalao
     if(d&&d.banned){askDlg({icon:'⛔',danger:true,title:'Account blocked',msg:'Your account has been blocked. Please contact support at sportsrewardhelp@gmail.com.',ok:'OK',cancel:'Close'});try{FB.logout()}catch(_){}return}
-    acct.joined=(d&&d.joined&&d.joined.toDate)?d.joined.toDate():null;if(d){if(d.av!==undefined)PROF.av=d.av||'';if(d.age!==undefined)PROF.age=d.age||0;PROF.avPend=d.avPend||'';PROF.avSt=d.avSt||'';saveProfLocal()}
+    acct.joined=(d&&d.joined&&d.joined.toDate)?d.joined.toDate():null;if(d){PROF.av=d.av||'';PROF.age=d.age||0;PROF.avPend=d.avPend||'';PROF.avSt=d.avSt||'';saveProfLocal()}
     {const sk=lsKey()+'_seen';
       try{
         if(got&&d)localStorage.setItem(sk,'1');
@@ -2546,7 +2547,7 @@ function menuHTML(){
   if(!isIn()&&fbOn())return head+`<div class="gl"><b>Login / Sign up</b>${loginForm()}</div>`;
   if(isIn()&&!(appCfg.lbProfitOnly!==false&&wkPnl()<=0)&&Date.now()-rkAt>600000&&navigator.onLine){rkAt=Date.now();FB.rank(wkPnl()).then(r=>{myRk=r;if(homeTab==='menu')renderHome()}).catch(()=>{})}
   return head+`<div class="row2"><div class="gl gr"><span class="mt">Balance</span><div class="mid">${money(bal)}</div></div><div class="gl pk"><span class="mt">Realized P&amp;L</span><div class="mid ${cls(pnl)}">${sgn(Math.round(pnl))}</div></div></div>
-  <div class="row3"><div class="gl bl"><span class="mt">Rank</span><div class="mid">${myRk?'#'+myRk:'–'}</div></div><div class="gl pk"><span class="mt">Win rate</span><div class="mid">${winRate()}%</div></div><div class="gl gr"><span class="mt">Trades</span><div class="mid">${acct.trades}</div></div></div>
+  <div class="row3"><div class="gl bl"><span class="mt">Rank</span><div class="mid">${myRk&&wkPnl()>0&&acct.trades>0?'#'+myRk:'–'}</div></div><div class="gl pk"><span class="mt">Win rate</span><div class="mid">${winRate()}%</div></div><div class="gl gr"><span class="mt">Trades</span><div class="mid">${acct.trades}</div></div></div>
   ${isIn()?`<button class="mi" onclick="editName()">✏️ Edit Profile<span class="ch">›</span></button><button class="mi or" onclick="doLogout()">🚪 Logout<span class="ch">›</span></button><button class="mi pk" onclick="delAcct()">🗑 Delete Account<span class="ch">›</span></button>`:''}
   <button class="mi" onclick="openDisp()">🎨 Display: Brightness &amp; Black<span class="ch">›</span></button>
   <button class="mi" onclick="openHist()">📜 Trade History<span class="ch">›</span></button>
