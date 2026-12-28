@@ -437,6 +437,9 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
 .gbtn.gp{color:#fff;background:linear-gradient(180deg,#46e83a,#16b52a);box-shadow:0 8px 18px rgba(30,200,60,.4),inset 0 1px 0 rgba(255,255,255,.4)}
 .gbtn:active{transform:scale(.98)}
 .gcard .alink{color:#3a4a9a;font-size:14px;padding:6px}
+.orl{display:flex;align-items:center;gap:10px;color:#6b76b0;font-size:13px;margin:6px 0 2px}.orl i{flex:1;height:1px;background:#d5d9ee}
+.gbtn.ggl{background:#fff;color:#1f2547;border:1.5px solid #d5d9ee;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}.gbtn.ggl svg{width:20px;height:20px}.gbtn.ggl:disabled{opacity:.6}
+.legl{margin:12px 6px 0;font-size:12.5px;line-height:1.5;color:#a9b4e6;text-align:center}.legl a{color:#5dff7a;font-weight:700;text-decoration:underline;text-underline-offset:2px;padding:2px 1px}
 .tag{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;text-align:left}
 .tag svg{width:64px;height:40px}
 .tag b{display:block;color:#fff;font-size:22px;font-style:italic;font-weight:800}
@@ -591,7 +594,10 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
     <button class="gbtn gp" onclick="authGo('login','g')">Login</button>
     <button class="gbtn" onclick="authGo('signup','g')">Sign up</button>
     <button class="alink" onclick="forgotPw('g')">Forgot password?</button>
+    <div class="orl"><i></i>or<i></i></div>
+    <button class="gbtn ggl" id="gGoogle" onclick="googleGo()"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
     </div>
+    <div class="legl">By continuing you confirm you are <a href="#" onclick="age18();return false">18+</a> and accept the <a href="#" onclick="openLink(new URL('legal.html#terms',location.href).href);return false">Terms of Use</a> &amp; <a href="#" onclick="openLink(new URL('legal.html#privacy',location.href).href);return false">Privacy Policy</a></div>
     <span class="gsub" id="gNote"></span>
     <div class="tag"><svg viewBox="0 0 64 40"><path d="M2 34l16-14 10 8 20-20" fill="none" stroke="#3ddc84" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 4h20v18" fill="none" stroke="#3ddc84" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Trade Smart</b><em>Grow Fast</em></div></div>
   </div>
@@ -1798,6 +1804,22 @@ async function authGo(mode,p){
     closeAuth();
   }catch(e){err.textContent=authMsg(e,mode)}
 }
+async function googleGo(){
+  const err=$('gErr'),b=$('gGoogle');err.style.color='';err.textContent='';
+  if(!fbOn()||!fbReady()){err.textContent='Still connecting. Please check your internet and try again.';return}
+  b.disabled=true;
+  try{await FB.google()}
+  catch(e){const c=e&&e.code||'';
+    if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){}
+    else if(c==='auth/operation-not-allowed')err.textContent='Google sign-in is not enabled yet. Please use email for now.';
+    else if(c==='auth/unauthorized-domain')err.textContent='Google sign-in is not available on this domain yet. Please use email.';
+    else if(c==='auth/popup-blocked'||/disallowed|popup/i.test(e&&e.message||''))err.textContent='Google sign-in is blocked in this view. Please use email and password.';
+    else if(c==='auth/network-request-failed')err.textContent='No internet connection. Please try again.';
+    else err.textContent=(e&&e.message&&!/^Firebase/.test(e.message))?e.message:'Google sign-in failed. Please try again or use email.';
+  }
+  b.disabled=false;
+}
+function age18(){askDlg({icon:'🔞',title:'18+ only',msg:'TradeRank is for users aged 18 or older. It is a virtual trading simulator: no real money is used and nothing can be withdrawn.',ok:'I am 18+',cancel:'Close'})}
 async function doLogout(){try{await FB.logout()}catch(e){}myRk=null;rkAt=0}
 window.addEventListener('fb-auth',async e=>{
   const u=e.detail;
@@ -2453,6 +2475,16 @@ async function initFB(){
         await Fs.setDoc(Fs.doc(db,'players',c.user.uid),{name,pnl:0,trades:0,wins:0,t:Fs.serverTimestamp(),joined:Fs.serverTimestamp()});
       },
       async login(email,pw){await Au.signInWithEmailAndPassword(auth,email,pw)},
+      async google(){
+        const r=await Au.signInWithPopup(auth,new Au.GoogleAuthProvider()),u=r.user;
+        let ex=false;try{ex=(await T(Fs.getDoc(Fs.doc(db,'players',u.uid)))).exists()}catch(_){ex=true}
+        if(ex)return;
+        let base=String(u.displayName||(u.email||'').split('@')[0]||'Trader').replace(/[^A-Za-z0-9_ ]/g,'').trim().slice(0,14);if(this.nameKey(base).length<3)base='Trader';
+        let nm=base;
+        for(let i=0;i<6;i++){try{await this.claimName(nm);break}catch(e){if(i==5)throw e;nm=base+Math.floor(100+Math.random()*9900)}}
+        await Au.updateProfile(u,{displayName:nm});
+        await Fs.setDoc(Fs.doc(db,'players',u.uid),{name:nm,pnl:0,trades:0,wins:0,t:Fs.serverTimestamp(),joined:Fs.serverTimestamp()});
+      },
       async reset(email){await Au.sendPasswordResetEmail(auth,email)},
       async logout(){await Au.signOut(auth)},
       async load(){const u=auth.currentUser;if(!u)return null;const s=await T(Fs.getDoc(Fs.doc(db,'players',u.uid)));
