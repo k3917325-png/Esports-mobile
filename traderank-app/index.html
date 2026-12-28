@@ -1881,7 +1881,7 @@ async function watchAd(){
   if(adsToday()>=adsLimit()){toast('Daily ad limit ('+adsLimit()+') reached. Come back tomorrow!');return}
   adBusy=true;{const b=$('adBtn');if(b){b.disabled=true;b.textContent='Loading…'}}
   let st;
-  if(appCfg.testAds)st=await simAd();
+  if(appCfg.testAds&&!hasNative())st=await simAd();
   else if(window.NativeAds&&NativeAds.showRewarded)st=await nativeShow();
   else if(!fbOn())st=await simAd();
   else st='unsupported';
@@ -2632,7 +2632,7 @@ renderHome();
 const netNow=()=>appCfg.adNetwork==='admob'?'admob':'unity';
 const netParams=()=>JSON.stringify((netNow()==='admob'?appCfg.admob:appCfg.unity)||{});
 const hasNative=()=>!!(window.NativeAds&&window.NativeAds.showRewarded);
-const adsPossible=()=>hasNative()||appCfg.testAds||!fbOn();     // web par asli ad nahi chalta, sirf test/preview mein nakli
+const adsPossible=()=>hasNative()||(appCfg.testAds&&!hasNative())||!fbOn();     // web par asli ad nahi chalta, sirf test/preview mein nakli
 let bannerOn=false,bannerKey='';
 function syncBanner(){
   const on=document.body.className==='home'&&appCfg.bannerEnabled!==false;   // sirf Home/Markets/Portfolio/Leaders/Menu par; chart par kabhi nahi
@@ -2681,7 +2681,7 @@ async function interThen(go){
   if(!interDue()){go();return}
   interBusy=true;
   let st='failed';
-  try{st=(hasNative()&&!appCfg.testAds)?await nativeInter():await simInter()}catch(_){}
+  try{st=hasNative()?await nativeInter():await simInter()}catch(_){}
   interBusy=false;
   if(st!=='failed')markInter();      // ad aaya hi nahi to user ko rokte nahi
   go();
