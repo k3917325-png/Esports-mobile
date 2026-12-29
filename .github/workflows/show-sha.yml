@@ -1,0 +1,16 @@
+name: Show signing SHA fingerprints
+on: workflow_dispatch
+jobs:
+  sha:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Print fingerprints (public values, not secret)
+        env:
+          KSP: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in upload-key.enc -out "$RUNNER_TEMP/r.jks" -pass env:KSP
+          keytool -list -v -keystore "$RUNNER_TEMP/r.jks" -storepass "$KSP" -alias "$KA" | grep -E "SHA1|SHA256" | sed 's/^ *//' | sed 's/:/ /g;s/^/FP /' | tee /tmp/o; keytool -list -v -keystore "$RUNNER_TEMP/r.jks" -storepass "$KSP" -alias "$KA" | grep -E "SHA1:|SHA256:" | sed 's/^ *//'
