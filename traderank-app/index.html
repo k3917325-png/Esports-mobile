@@ -444,6 +444,19 @@ html.blk .pecard{background:#0b0b0e;border:1px solid #26262c}
 .tag svg{width:64px;height:40px}
 .tag b{display:block;color:#fff;font-size:22px;font-style:italic;font-weight:800}
 .tag em{display:block;color:#4cf04c;font-size:26px;font-style:italic;font-weight:900;margin-left:14px}
+/* login fits one screen */
+#gate .gbox{padding-top:max(14px,3vh);gap:8px}
+#gate .lgo{width:92px;height:68px}#gate .bn{font-size:36px}
+#gate .gbox .gsub{font-size:14px}
+#gate .gcard{padding:14px 14px 8px;gap:9px;border-radius:22px}
+#gate .fld{height:48px;border-radius:14px}
+#gate .gbtn{height:48px;font-size:17px;border-radius:14px}
+#gate .gcard .alink{padding:2px;font-size:13.5px}
+#gate .orl{margin:0}
+#gate .legl{margin:6px 4px 0;font-size:12px}
+#gate .tag{display:none}
+@media (min-height:860px){#gate .tag{display:flex}#gate .lgo{width:110px;height:82px}#gate .gcard{gap:11px}}
+@media (max-height:640px){#gate .lgo{display:none}#gate .gbox{padding-top:10px}}
 
 .csub{font-size:12px;color:var(--mut);margin-top:2px;font-weight:500}
 .cnav{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.cnav b{flex:1;text-align:center;font-size:16px}
