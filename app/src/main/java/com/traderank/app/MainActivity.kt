@@ -58,6 +58,7 @@ class MainActivity : Activity() {
         }
         web.overScrollMode = View.OVER_SCROLL_NEVER
         web.addJavascriptInterface(NativeAds(this, web), "NativeAds")
+        web.addJavascriptInterface(GoogleAuth(this, web), "NativeGoogle")
         web.webViewClient = TradeRankWebClient(this)
         web.webChromeClient = object : WebChromeClient() {
             // Profile photo upload (gallery) ke liye

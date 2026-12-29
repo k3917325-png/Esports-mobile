@@ -1821,7 +1821,16 @@ async function googleGo(){
   const err=$('gErr'),b=$('gGoogle');err.style.color='';err.textContent='';
   if(!fbOn()||!fbReady()){err.textContent='Still connecting. Please check your internet and try again.';return}
   b.disabled=true;
-  try{await FB.google()}
+  try{
+    if(window.NativeGoogle&&NativeGoogle.signIn){
+      await new Promise((res,rej)=>{
+        const t=setTimeout(()=>rej(new Error('Google sign-in timed out. Please try again.')),120000);
+        window.__gDone=async(tok,er)=>{clearTimeout(t);if(er){er==='cancelled'?res():rej(new Error(er));return}
+          try{await FB.googleToken(tok);res()}catch(e){rej(e)}};
+        NativeGoogle.signIn();
+      });
+    }else await FB.google();
+  }
   catch(e){const c=e&&e.code||'';
     if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){}
     else if(c==='auth/operation-not-allowed')err.textContent='Google sign-in is not enabled yet. Please use email for now.';
@@ -2489,7 +2498,12 @@ async function initFB(){
       },
       async login(email,pw){await Au.signInWithEmailAndPassword(auth,email,pw)},
       async google(){
-        const r=await Au.signInWithPopup(auth,new Au.GoogleAuthProvider()),u=r.user;
+        const r=await Au.signInWithPopup(auth,new Au.GoogleAuthProvider());return this.gFinish(r.user)
+      },
+      async googleToken(tok){
+        const r=await Au.signInWithCredential(auth,Au.GoogleAuthProvider.credential(tok));return this.gFinish(r.user)
+      },
+      async gFinish(u){
         let ex=false;try{ex=(await T(Fs.getDoc(Fs.doc(db,'players',u.uid)))).exists()}catch(_){ex=true}
         if(ex)return;
         let base=String(u.displayName||(u.email||'').split('@')[0]||'Trader').replace(/[^A-Za-z0-9_ ]/g,'').trim().slice(0,14);if(this.nameKey(base).length<3)base='Trader';
